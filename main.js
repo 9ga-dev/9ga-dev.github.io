@@ -1142,6 +1142,14 @@
               run: () => jumpTo('#workstation'),
             },
             {
+              id: 'cmd-creeper',
+              title: 'クリーパー・アスキーアートへ移動',
+              desc: 'ホバー起爆ギミック付き ASCII Sandbox ターミナル',
+              badge: '移動',
+              keywords: 'creeper クリーパー ascii sandbox minecraft fuse 爆発 ギミック',
+              run: () => jumpTo('#creeper-ascii'),
+            },
+            {
               id: 'cmd-go-profile',
               title: 'Profile ページへ移動',
               desc: '自己紹介・制作物・資格と教材一覧を見る',
@@ -2324,6 +2332,467 @@
         reducedMotionQuery.addEventListener('change', () => {
           if (isReducedMotion()) {
             renderStaticTerminal();
+          }
+        });
+      }
+    }
+
+    /* =========================================================================
+       14. Lab ページ：クリーパー・アスキーアート＆ホバー起爆ギミック
+       ========================================================================= */
+    const creeperWindow = document.getElementById('creeper-terminal');
+    const creeperLinesEl = document.getElementById('creeper-terminal-lines');
+    const creeperReplayBtn = document.getElementById('creeper-replay-btn');
+    const creeperStatusPill = document.getElementById('creeper-status-pill');
+    const creeperStatusText = document.getElementById('creeper-status-text');
+    const creeperFuseTriggerBtn = document.getElementById('creeper-fuse-trigger');
+
+    if (creeperWindow && creeperLinesEl) {
+      const CREEPER_PROMPT = '9ga-dev@play:~$';
+      const CREEPER_CMD = 'ascii-render creeper.png --color';
+      const CREEPER_ROWS = [
+        '████████████████',
+        '██    ████    ██',
+        '██    ████    ██',
+        '██████    ██████',
+        '████        ████',
+        '████        ████',
+        '████  ████  ████',
+        '████████████████',
+      ];
+      const WARN_IDLE_TEXT = 'Sssss... (Hover to fuse)';
+
+      const flashOverlay = creeperWindow.querySelector('.terminal-flash');
+      let creeperRunToken = 0;
+      let creeperInView = false;
+      let creeperPlayedInView = false;
+      let creeperReadyForFuse = false;
+      let fuseState = 'idle'; // 'idle' | 'fusing' | 'exploded'
+      let fuseLocked = false;
+      let fuseTimers = [];
+
+      let artWrapEl = null;
+      let blastLayerEl = null;
+      let warnTagEl = null;
+      let warnMsgEl = null;
+
+      const clearFuseTimers = () => {
+        fuseTimers.forEach((id) => clearTimeout(id));
+        fuseTimers = [];
+      };
+
+      const setPillMode = (mode) => {
+        if (!creeperStatusPill || !creeperStatusText) return;
+        creeperStatusPill.classList.remove('is-fusing', 'is-boom');
+        if (mode === 'fusing') {
+          creeperStatusPill.classList.add('is-fusing');
+          creeperStatusText.textContent = 'FUSE';
+        } else if (mode === 'boom') {
+          creeperStatusPill.classList.add('is-boom');
+          creeperStatusText.textContent = 'BOOM';
+        } else {
+          creeperStatusText.textContent = 'LIVE';
+        }
+      };
+
+      const setWarnLine = (tagText, msgText, isBoom = false) => {
+        if (!warnTagEl || !warnMsgEl) return;
+        warnTagEl.textContent = tagText;
+        warnTagEl.className = isBoom ? 'term-boom' : 'term-warn';
+        warnMsgEl.textContent = msgText;
+        warnMsgEl.className = isBoom ? 'term-boom-msg' : 'term-warn-msg';
+      };
+
+      const buildColorizedCreeperRow = (rowStr, rowIdx) => {
+        const rowSpan = document.createElement('span');
+        rowSpan.className = 'creeper-row';
+        for (let colIdx = 0; colIdx < rowStr.length; colIdx += 1) {
+          const ch = rowStr[colIdx];
+          if (ch === '█') {
+            const px = document.createElement('span');
+            // 決定論的なモザイク緑シェード（Minecraft クリーパー風の質感）
+            const shade = ((rowIdx * 7 + colIdx * 3 + (rowIdx ^ colIdx)) % 4) + 1;
+            px.className = `creeper-px-${shade}`;
+            px.textContent = ch;
+            rowSpan.appendChild(px);
+          } else {
+            rowSpan.appendChild(document.createTextNode(ch));
+          }
+        }
+        return rowSpan;
+      };
+
+      const resetFuseVisuals = () => {
+        clearFuseTimers();
+        fuseState = 'idle';
+        fuseLocked = false;
+        setPillMode('live');
+        creeperWindow.classList.remove('is-shaken');
+        if (flashOverlay) flashOverlay.classList.remove('is-active');
+        if (artWrapEl) {
+          artWrapEl.classList.remove('is-fusing', 'is-exploded');
+        }
+        if (blastLayerEl) {
+          blastLayerEl.innerHTML = '';
+        }
+      };
+
+      const spawnExplosionParticles = () => {
+        if (!blastLayerEl) return;
+        blastLayerEl.innerHTML = '';
+
+        const label = document.createElement('span');
+        label.className = 'creeper-boom-label';
+        label.textContent = '* * BOOM! * *';
+        blastLayerEl.appendChild(label);
+
+        if (isReducedMotion()) return;
+
+        const glyphs = ['█', '▓', '▒', '░', '*', '#', '+'];
+        const colors = ['#4ADE80', '#86EFAC', '#FEF08A', '#FBBF24', '#F87171', '#FFFFFF'];
+        const count = 24;
+
+        for (let i = 0; i < count; i += 1) {
+          const shard = document.createElement('span');
+          shard.className = 'creeper-particle';
+          shard.setAttribute('aria-hidden', 'true');
+          shard.textContent = glyphs[i % glyphs.length];
+
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.28;
+          const dist = 62 + Math.random() * 88;
+          const dx = Math.cos(angle) * dist;
+          const dy = Math.sin(angle) * dist * 0.82;
+          const rot = (Math.random() > 0.5 ? 1 : -1) * (90 + Math.random() * 220);
+
+          shard.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+          shard.style.setProperty('--dy', `${dy.toFixed(1)}px`);
+          shard.style.setProperty('--rot', `${rot.toFixed(0)}deg`);
+          shard.style.setProperty('--p-color', colors[i % colors.length]);
+          blastLayerEl.appendChild(shard);
+        }
+      };
+
+      const detonateCreeper = () => {
+        if (fuseState === 'exploded' || !artWrapEl) return;
+        clearFuseTimers();
+        fuseState = 'exploded';
+        fuseLocked = false;
+        setPillMode('boom');
+        setWarnLine('[BOOM]', 'Creeper blew up ~/sandbox! (Respawning...)', true);
+
+        artWrapEl.classList.remove('is-fusing');
+        artWrapEl.classList.add('is-exploded');
+
+        if (!isReducedMotion()) {
+          creeperWindow.classList.remove('is-shaken');
+          void creeperWindow.offsetWidth;
+          creeperWindow.classList.add('is-shaken');
+
+          if (flashOverlay) {
+            flashOverlay.classList.remove('is-active');
+            void flashOverlay.offsetWidth;
+            flashOverlay.classList.add('is-active');
+          }
+        }
+
+        spawnExplosionParticles();
+
+        const respawnTimer = setTimeout(() => {
+          resetFuseVisuals();
+          setWarnLine('[WARN]', WARN_IDLE_TEXT, false);
+        }, 1900);
+        fuseTimers.push(respawnTimer);
+      };
+
+      const cancelFuse = () => {
+        if (fuseState !== 'fusing' || fuseLocked) return;
+        resetFuseVisuals();
+        setWarnLine('[WARN]', 'Sssss... (Defused — Hover to fuse)', false);
+        const restoreTimer = setTimeout(() => {
+          if (fuseState === 'idle') {
+            setWarnLine('[WARN]', WARN_IDLE_TEXT, false);
+          }
+        }, 1150);
+        fuseTimers.push(restoreTimer);
+      };
+
+      const startFuse = (lock = false) => {
+        if (!creeperReadyForFuse || !artWrapEl) return;
+        if (fuseState === 'exploded') return;
+        if (fuseState === 'fusing') {
+          if (lock) fuseLocked = true;
+          return;
+        }
+
+        clearFuseTimers();
+        fuseState = 'fusing';
+        fuseLocked = lock;
+        setPillMode('fusing');
+
+        if (isReducedMotion()) {
+          setWarnLine('[WARN]', 'Sssss... (Fusing...)', false);
+          fuseTimers.push(setTimeout(detonateCreeper, 420));
+          return;
+        }
+
+        artWrapEl.classList.remove('is-exploded');
+        artWrapEl.classList.add('is-fusing');
+        setWarnLine('[WARN]', 'Sssss... (Fusing 1.4s)', false);
+
+        fuseTimers.push(
+          setTimeout(() => {
+            if (fuseState === 'fusing') setWarnLine('[WARN]', 'Sssssss... (Fusing 0.9s)', false);
+          }, 500)
+        );
+        fuseTimers.push(
+          setTimeout(() => {
+            if (fuseState === 'fusing') setWarnLine('[WARN]', 'Ssssssssss... (0.4s!)', false);
+          }, 1000)
+        );
+        fuseTimers.push(setTimeout(detonateCreeper, 1450));
+      };
+
+      const bindCreeperArtEvents = (wrapEl) => {
+        wrapEl.addEventListener('pointerenter', (event) => {
+          if (event.pointerType === 'touch') return;
+          startFuse(false);
+        });
+        wrapEl.addEventListener('pointerleave', (event) => {
+          if (event.pointerType === 'touch') return;
+          cancelFuse();
+        });
+        wrapEl.addEventListener('click', () => {
+          startFuse(true);
+        });
+        wrapEl.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            startFuse(true);
+          }
+        });
+      };
+
+      const createCreeperArtBlock = () => {
+        const wrap = document.createElement('div');
+        wrap.className = 'creeper-art-wrap';
+        wrap.setAttribute('role', 'button');
+        wrap.setAttribute('tabindex', '0');
+        wrap.setAttribute('aria-label', 'クリーパーのアスキーアート（ホバーまたはクリックで起爆ギミック）');
+
+        const pre = document.createElement('pre');
+        pre.className = 'creeper-art';
+        pre.setAttribute('aria-label', 'クリーパーの顔アスキーアート');
+
+        const blast = document.createElement('div');
+        blast.className = 'creeper-blast-layer';
+        blast.setAttribute('aria-hidden', 'true');
+
+        wrap.append(pre, blast);
+        bindCreeperArtEvents(wrap);
+
+        artWrapEl = wrap;
+        blastLayerEl = blast;
+        return { wrap, pre };
+      };
+
+      const appendCreeperFooterLines = () => {
+        const warnLine = document.createElement('div');
+        warnLine.className = 'term-line';
+        const tag = document.createElement('span');
+        tag.className = 'term-warn';
+        tag.textContent = '[WARN]';
+        const msg = document.createElement('span');
+        msg.className = 'term-warn-msg';
+        msg.textContent = WARN_IDLE_TEXT;
+        warnLine.append(tag, document.createTextNode(' '), msg);
+        creeperLinesEl.appendChild(warnLine);
+        warnTagEl = tag;
+        warnMsgEl = msg;
+
+        const idleLine = document.createElement('div');
+        idleLine.className = 'term-line';
+        const p = document.createElement('span');
+        p.className = 'term-prompt';
+        p.textContent = CREEPER_PROMPT;
+        const c = document.createElement('span');
+        c.className = 'term-cursor';
+        c.setAttribute('aria-hidden', 'true');
+        c.textContent = '█';
+        idleLine.append(p, document.createTextNode(' '), c);
+        creeperLinesEl.appendChild(idleLine);
+      };
+
+      const renderStaticCreeper = () => {
+        creeperRunToken += 1;
+        resetFuseVisuals();
+        creeperLinesEl.innerHTML = '';
+
+        const cmdLine = document.createElement('div');
+        cmdLine.className = 'term-line';
+        const p = document.createElement('span');
+        p.className = 'term-prompt';
+        p.textContent = CREEPER_PROMPT;
+        const cmd = document.createElement('span');
+        cmd.className = 'term-cmd';
+        cmd.textContent = CREEPER_CMD;
+        cmdLine.append(p, document.createTextNode(' '), cmd);
+        creeperLinesEl.appendChild(cmdLine);
+
+        const { wrap, pre } = createCreeperArtBlock();
+        CREEPER_ROWS.forEach((row, idx) => {
+          pre.appendChild(buildColorizedCreeperRow(row, idx));
+        });
+        creeperLinesEl.appendChild(wrap);
+        appendCreeperFooterLines();
+        creeperReadyForFuse = true;
+      };
+
+      const waitCreeperMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      const playCreeperAnimation = async () => {
+        if (isReducedMotion()) {
+          renderStaticCreeper();
+          return;
+        }
+
+        const myToken = ++creeperRunToken;
+        creeperReadyForFuse = false;
+        resetFuseVisuals();
+        creeperLinesEl.innerHTML = '';
+
+        const cmdLine = document.createElement('div');
+        cmdLine.className = 'term-line';
+        const p = document.createElement('span');
+        p.className = 'term-prompt';
+        p.textContent = CREEPER_PROMPT;
+        const cmd = document.createElement('span');
+        cmd.className = 'term-cmd';
+        const typingCursor = document.createElement('span');
+        typingCursor.className = 'term-cursor is-typing';
+        typingCursor.setAttribute('aria-hidden', 'true');
+        typingCursor.textContent = '█';
+
+        cmdLine.append(p, document.createTextNode(' '), cmd, typingCursor);
+        creeperLinesEl.appendChild(cmdLine);
+
+        for (let i = 1; i <= CREEPER_CMD.length; i += 1) {
+          if (creeperRunToken !== myToken) return;
+          cmd.textContent = CREEPER_CMD.slice(0, i);
+          await waitCreeperMs(26);
+        }
+
+        await waitCreeperMs(140);
+        if (creeperRunToken !== myToken) return;
+        typingCursor.remove();
+
+        const { wrap, pre } = createCreeperArtBlock();
+        creeperLinesEl.appendChild(wrap);
+
+        for (let r = 0; r < CREEPER_ROWS.length; r += 1) {
+          if (creeperRunToken !== myToken) return;
+          pre.appendChild(buildColorizedCreeperRow(CREEPER_ROWS[r], r));
+          await waitCreeperMs(62);
+        }
+
+        await waitCreeperMs(95);
+        if (creeperRunToken !== myToken) return;
+        appendCreeperFooterLines();
+        creeperReadyForFuse = true;
+      };
+
+      // スクロール連動ガラスシマー
+      let creeperScrollTicking = false;
+      const syncCreeperScrollSheen = () => {
+        if (isReducedMotion()) return;
+        const rect = creeperWindow.getBoundingClientRect();
+        const vh = window.innerHeight || 1;
+        const raw = (vh - rect.top) / (vh + rect.height);
+        const progress = Math.max(0, Math.min(1, raw));
+        creeperWindow.style.setProperty('--term-scroll-progress', progress.toFixed(3));
+      };
+
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!creeperInView || creeperScrollTicking || isReducedMotion()) return;
+          creeperScrollTicking = true;
+          window.requestAnimationFrame(() => {
+            syncCreeperScrollSheen();
+            creeperScrollTicking = false;
+          });
+        },
+        { passive: true }
+      );
+
+      if (!isReducedMotion() && 'IntersectionObserver' in window) {
+        const creeperEntryObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((ioEntry) => {
+              if (!ioEntry.isIntersecting) return;
+              creeperInView = true;
+              syncCreeperScrollSheen();
+              if (!creeperPlayedInView) {
+                creeperPlayedInView = true;
+                playCreeperAnimation();
+              }
+            });
+          },
+          {
+            rootMargin: '0px 0px -10% 0px',
+            threshold: 0.15,
+          }
+        );
+
+        const creeperExitObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((ioEntry) => {
+              if (!ioEntry.isIntersecting && ioEntry.intersectionRatio === 0) {
+                creeperInView = false;
+                creeperPlayedInView = false;
+                creeperRunToken += 1;
+                resetFuseVisuals();
+              }
+            });
+          },
+          {
+            rootMargin: '0px',
+            threshold: 0,
+          }
+        );
+
+        creeperEntryObserver.observe(creeperWindow);
+        creeperExitObserver.observe(creeperWindow);
+      } else {
+        creeperInView = true;
+        renderStaticCreeper();
+      }
+
+      if (creeperReplayBtn) {
+        creeperReplayBtn.addEventListener('click', () => {
+          if (isReducedMotion()) {
+            renderStaticCreeper();
+            showToast('視差効果軽減モードのため全行表示中です');
+            return;
+          }
+          creeperInView = true;
+          creeperPlayedInView = true;
+          playCreeperAnimation();
+        });
+      }
+
+      if (creeperFuseTriggerBtn) {
+        creeperFuseTriggerBtn.addEventListener('click', () => {
+          if (!creeperReadyForFuse) {
+            renderStaticCreeper();
+          }
+          startFuse(true);
+        });
+      }
+
+      if (typeof reducedMotionQuery.addEventListener === 'function') {
+        reducedMotionQuery.addEventListener('change', () => {
+          if (isReducedMotion()) {
+            renderStaticCreeper();
           }
         });
       }

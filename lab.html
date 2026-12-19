@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=16">
+  <link rel="stylesheet" href="./styles.css?v=17">
 </head>
 <body id="top" data-page="lab">
   <!-- 背景演出レイヤー（ライト: 光学顕微鏡コースティクス / ダーク: 蛍光顕微鏡トポグラフィック等高線） -->
@@ -196,6 +196,7 @@
     </div>
     <ul class="drawer-list">
       <li><a class="drawer-link" href="#workstation">Workstation / PCスペック</a></li>
+      <li><a class="drawer-link" href="#creeper-ascii">クリーパー・アスキーアート</a></li>
       <li><a class="drawer-link" href="./index.html">Profile（自己紹介・制作物・資格）</a></li>
       <li>
         <a class="drawer-link" href="https://github.com/9ga-dev" target="_blank" rel="noopener noreferrer">
@@ -364,7 +365,110 @@
           </div>
         </div>
       </section>
-      <!-- 将来のセクション2・3は同じ <section class="lab-section"> を追加するだけで自動的に左右交互レイアウトになります -->
+
+      <!-- セクション2：クリーパー・アスキーアート（PC: 左解説 / 右ターミナルの左右交互2カラム） -->
+      <section
+        id="creeper-ascii"
+        class="lab-section"
+        aria-labelledby="heading-creeper-ascii"
+      >
+        <div class="lab-visual">
+          <div
+            class="terminal-window terminal-window-creeper"
+            id="creeper-terminal"
+            role="region"
+            aria-label="クリーパー・アスキーアート ターミナル出力"
+          >
+            <div class="terminal-flash" aria-hidden="true"></div>
+            <div class="terminal-titlebar">
+              <div class="terminal-lights" aria-hidden="true">
+                <span class="terminal-light terminal-light-red"></span>
+                <span class="terminal-light terminal-light-yellow"></span>
+                <span class="terminal-light terminal-light-green"></span>
+              </div>
+              <span class="terminal-title">9ga-dev@play: ~/sandbox</span>
+              <div class="terminal-controls">
+                <span class="terminal-live-pill" id="creeper-status-pill" aria-hidden="true">
+                  <span class="terminal-live-dot"></span>
+                  <span id="creeper-status-text">LIVE</span>
+                </span>
+                <button
+                  type="button"
+                  class="terminal-replay-btn"
+                  id="creeper-replay-btn"
+                  aria-label="クリーパー・アスキーアートを再生し直す"
+                  title="Replay"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35Z" fill="currentColor"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="terminal-body terminal-body-creeper" id="creeper-terminal-body" tabindex="0">
+              <div class="terminal-lines" id="creeper-terminal-lines">
+                <div class="term-line"><span class="term-prompt">9ga-dev@play:~$</span> <span class="term-cmd">ascii-render creeper.png --color</span></div>
+                <div class="creeper-art-wrap" role="button" tabindex="0" aria-label="クリーパーのアスキーアート（ホバーまたはタップで起爆）">
+                  <pre class="creeper-art" aria-label="クリーパーの顔アスキーアート">████████████████
+██    ████    ██
+██    ████    ██
+██████    ██████
+████        ████
+████        ████
+████  ████  ████
+████████████████</pre>
+                </div>
+                <div class="term-line"><span class="term-warn">[WARN]</span> <span class="term-warn-msg">Sssss... (Hover to fuse)</span></div>
+                <div class="term-line"><span class="term-prompt">9ga-dev@play:~$</span> <span class="term-cursor" aria-hidden="true">█</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-copy">
+          <p class="lab-kicker">02 / SANDBOX</p>
+          <h2 id="heading-creeper-ascii" class="section-heading lab-heading">
+            <span class="section-heading-text">クリーパー・アスキーアート</span>
+            <span class="section-heading-sub">ASCII Sandbox</span>
+          </h2>
+
+          <div class="lab-copy-card glass-surface">
+            <p class="body-text">
+              Minecraft（Fabric Mod 開発など）への興味と、ターミナル表現の遊び心を掛け合わせたインタラクティブな実験セクションです。
+            </p>
+            <p class="body-text">
+              等幅ブロック文字（<code class="inline-code">█</code>）だけで構成されたクリーパーをカラー描画し、画面内へスクロールした瞬間にコマンド入力から行単位のレンダリングまでを再生します。
+            </p>
+            <p class="body-text lab-body-last">
+              クリーパーにカーソルを合わせる（スマホではタップする）と導火線に火が付き、点滅・膨張のあとに爆発する<strong>ホバー起爆ギミック</strong>を仕込んでいます。起爆前にカーソルを離せば解除も可能です。
+            </p>
+
+            <ul class="chip-list lab-spec-chips" aria-label="ギミックの特徴">
+              <li class="chip-label">ASCII Art</li>
+              <li class="chip-label">Hover to Fuse</li>
+              <li class="chip-label">Minecraft / Fabric</li>
+              <li class="chip-label">IntersectionObserver</li>
+              <li class="chip-label">Pure JS &amp; CSS</li>
+            </ul>
+
+            <div class="lab-copy-actions">
+              <button
+                type="button"
+                class="dads-btn dads-btn-primary"
+                id="creeper-fuse-trigger"
+              >
+                起爆テスト（Sssss...）
+              </button>
+
+              <a class="dads-btn dads-btn-secondary" href="./index.html#projects">
+                制作物一覧を見る
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- 将来のセクション3以降も同じ <section class="lab-section"> を追加するだけで左右交互レイアウトになります -->
     </div>
   </main>
 
@@ -445,6 +549,6 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=15" defer></script>
+  <script src="./main.js?v=16" defer></script>
 </body>
 </html>
