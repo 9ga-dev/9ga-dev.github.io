@@ -3198,11 +3198,32 @@ input:focus-visible,
   font-weight: 600;
 }
 
-/* 右側：コマンド説明書カード */
+.shell-match {
+  color: #38BDF8;
+  font-weight: 700;
+}
+
+.shell-system {
+  color: #2DD4BF;
+  font-weight: 700;
+}
+
+.shell-mini-creeper {
+  margin: 4px 0;
+  font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.08;
+  letter-spacing: 0.04em;
+  color: #4ADE80;
+  text-shadow: 0 0 8px rgba(74, 222, 128, 0.42);
+  white-space: pre;
+}
+
+/* 右側：コマンド説明書（チートシート） */
 .shell-guide-intro {
   margin-bottom: var(--space-2);
-  font-size: 15px;
-  line-height: 1.75;
+  font-size: 14.5px;
+  line-height: 1.72;
 }
 
 .shell-kbd {
@@ -3224,90 +3245,65 @@ input:focus-visible,
 
 .shell-guide-sub {
   margin-bottom: 10px;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--color-text);
 }
 
-.shell-cmd-list {
+.shell-cheat-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: var(--space-3);
-  padding-top: 8px;
-  border-top: 1px solid var(--color-border-subtle);
+  gap: 6px;
+  margin-bottom: 12px;
 }
 
-.shell-cmd-item {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--color-border-subtle);
-}
-
-.shell-cmd-item:last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-
-.shell-cmd-code {
-  display: inline-block;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--color-primary);
-}
-
-.shell-cmd-item dd {
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--color-text-secondary);
-}
-
-.shell-quick-group {
-  padding-top: 12px;
-  border-top: 1px solid var(--color-border-subtle);
-}
-
-.shell-quick-label {
-  margin-bottom: 8px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--color-text-secondary);
-}
-
-.shell-quick-buttons {
+.shell-cheat-btn {
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-}
-
-.shell-quick-btn {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
   background-color: var(--color-surface-muted);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-subtle);
   color: var(--color-text);
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.2;
+  text-align: left;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
 }
 
-.shell-quick-btn:hover {
+.shell-cheat-btn:hover {
   background-color: var(--color-primary-tint);
   border-color: var(--color-primary);
+}
+
+.shell-cheat-btn:active {
+  transform: scale(0.985);
+}
+
+.shell-cheat-cmd {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 700;
   color: var(--color-primary);
 }
 
-.shell-quick-btn:active {
-  transform: scale(0.97);
+.shell-cheat-desc {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+.shell-secret-hint {
+  margin-top: 4px;
+  text-align: right;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  opacity: 0.85;
 }
 
 /* ==========================================================================
@@ -3874,9 +3870,11 @@ input:focus-visible,
     font-size: 16px;
   }
 
-  .shell-quick-btn {
-    min-height: 40px;
-    font-size: 12px;
+  .shell-cheat-btn {
+    min-height: 44px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
   }
 
   .creeper-art-wrap {

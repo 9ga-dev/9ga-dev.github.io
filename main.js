@@ -3006,26 +3006,21 @@
           return;
         }
 
-        // 隠しコマンド（/help には非掲載）
-        if (cmd === '/whoami') {
+        // 隠しコマンド（/help やコマンド説明書には非掲載）
+        if (cmd === '/sudo') {
           appendShellLine([
-            makeSpan('shell-egg', '9ga-dev — in silico learner / developer / gamer'),
+            makeSpan('shell-error', '[ERROR] 9ga-dev is not in the sudoers file. This incident will be reported.'),
           ]);
           appendBlankLine();
           scrollShellToBottom();
           return;
         }
 
-        if (cmd === '/theme') {
-          toggleTheme();
-          const current = getCurrentTheme();
+        if (cmd === '/apex') {
           appendShellLine([
-            makeSpan(
-              'shell-egg',
-              current === 'dark'
-                ? 'Switched to Fluorescence Microscopy (Dark) mode.'
-                : 'Switched to Optical Microscopy (Light) mode.'
-            ),
+            makeSpan('shell-match', '[MATCH]'),
+            document.createTextNode(' '),
+            makeSpan('term-val', 'パスファインダーでグラップル準備完了。チャンピオンを目指します。'),
           ]);
           appendBlankLine();
           scrollShellToBottom();
@@ -3033,28 +3028,38 @@
         }
 
         if (cmd === '/creeper') {
+          const miniArt = document.createElement('pre');
+          miniArt.className = 'shell-mini-creeper';
+          miniArt.textContent = [
+            '████████',
+            '█  ██  █',
+            '███  ███',
+            '██    ██',
+            '██ ██ ██',
+          ].join('\n');
+          shellOutput.appendChild(miniArt);
+
           appendShellLine([
-            makeSpan('term-warn', '[WARN]'),
+            makeSpan('term-boom', 'Sssssss... BOOM!'),
+          ]);
+
+          if (!isReducedMotion()) {
+            shellTerminal.classList.remove('is-shaken');
+            void shellTerminal.offsetWidth;
+            shellTerminal.classList.add('is-shaken');
+          }
+
+          appendBlankLine();
+          scrollShellToBottom();
+          return;
+        }
+
+        if (cmd === '/microscope') {
+          toggleTheme();
+          appendShellLine([
+            makeSpan('shell-system', '[SYSTEM]'),
             document.createTextNode(' '),
-            makeSpan('term-warn-msg', 'Sssss... 起爆ギミックは上のクリーパー・セクションで試せます！'),
-          ]);
-          appendBlankLine();
-          scrollShellToBottom();
-          return;
-        }
-
-        if (cmd === '/sudo') {
-          appendShellLine([
-            makeSpan('shell-error', '9ga-dev is not in the sudoers file. This incident will be reported.'),
-          ]);
-          appendBlankLine();
-          scrollShellToBottom();
-          return;
-        }
-
-        if (cmd === '/secret') {
-          appendShellLine([
-            makeSpan('shell-egg', 'Hidden commands unlocked: /whoami, /theme, /creeper, /sudo'),
+            makeSpan('term-val', 'Switched microscope mode.'),
           ]);
           appendBlankLine();
           scrollShellToBottom();
@@ -3142,14 +3147,28 @@
         shellInput.focus({ preventScroll: true });
       });
 
-      // 右側「コマンド説明書」のクリック即実行ボタン
-      document.querySelectorAll('.shell-quick-btn[data-shell-cmd]').forEach((btn) => {
+      // 右側「コマンド説明書（チートシート）」のクリック自動入力＆実行
+      let quickRunTimer = null;
+      document.querySelectorAll('[data-shell-cmd]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const cmd = btn.getAttribute('data-shell-cmd');
           if (!cmd) return;
-          shellInput.value = '';
-          executeShellCommand(cmd);
+          if (quickRunTimer !== null) {
+            clearTimeout(quickRunTimer);
+            quickRunTimer = null;
+          }
+          shellInput.value = cmd;
           shellInput.focus({ preventScroll: true });
+          if (isReducedMotion()) {
+            shellInput.value = '';
+            executeShellCommand(cmd);
+            return;
+          }
+          quickRunTimer = setTimeout(() => {
+            quickRunTimer = null;
+            shellInput.value = '';
+            executeShellCommand(cmd);
+          }, 110);
         });
       });
     }
