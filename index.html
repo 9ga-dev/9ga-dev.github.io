@@ -1,104 +1,176 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>9ga-dev | 個人ポートフォリオ</title>
-  <meta name="description" content="9ga-dev の個人ポートフォリオサイトです。自己紹介、制作物、保有資格・学習教材について掲載しています。">
+  <meta name="description" content="9ga-dev の個人ポートフォリオサイトです。in silico 計算科学の学び、制作物、保有資格・学習教材について掲載しています。">
   <script>
     (function () {
       try {
-        if (localStorage.getItem('dads-portfolio-theme') === 'dark') {
-          document.documentElement.setAttribute('data-theme', 'dark');
+        var saved = localStorage.getItem('dads-portfolio-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
         }
       } catch (e) {}
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+Mono:wght@400;700&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=5">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="./styles.css?v=6">
 </head>
 <body id="top">
+  <!-- 背景演出レイヤー（ライト: 光学顕微鏡コースティクス / ダーク: 蛍光顕微鏡トポグラフィック等高線） -->
+  <div class="ambient-bg" aria-hidden="true">
+    <!-- Light: Optical Microscopy Caustics -->
+    <div class="bg-caustics">
+      <svg class="caustics-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <defs>
+          <radialGradient id="caustic-a" cx="25%" cy="22%" r="48%">
+            <stop offset="0%" stop-color="#0D9488" stop-opacity="0.14"/>
+            <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.06"/>
+            <stop offset="100%" stop-color="#F4F7F9" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="caustic-b" cx="78%" cy="32%" r="44%">
+            <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.11"/>
+            <stop offset="60%" stop-color="#0D9488" stop-opacity="0.05"/>
+            <stop offset="100%" stop-color="#F4F7F9" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="caustic-c" cx="55%" cy="82%" r="46%">
+            <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.10"/>
+            <stop offset="100%" stop-color="#F4F7F9" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <g class="caustic-drift-1">
+          <ellipse cx="360" cy="210" rx="520" ry="340" fill="url(#caustic-a)"/>
+          <path d="M-80 260 C 210 140, 440 340, 740 210 C 1020 90, 1260 280, 1520 170" fill="none" stroke="#0D9488" stroke-opacity="0.10" stroke-width="2"/>
+          <path d="M-60 320 C 260 210, 490 410, 810 270 C 1090 150, 1300 330, 1520 240" fill="none" stroke="#0EA5E9" stroke-opacity="0.08" stroke-width="1.5"/>
+        </g>
+        <g class="caustic-drift-2">
+          <ellipse cx="1120" cy="300" rx="480" ry="320" fill="url(#caustic-b)"/>
+          <ellipse cx="780" cy="740" rx="540" ry="300" fill="url(#caustic-c)"/>
+          <path d="M-40 640 C 280 540, 560 720, 900 590 C 1180 480, 1340 640, 1500 560" fill="none" stroke="#0D9488" stroke-opacity="0.08" stroke-width="1.5"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Dark: Fluorescence Microscopy Topographic Contour Lines -->
+    <div class="bg-topo">
+      <svg class="topo-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <defs>
+          <radialGradient id="fluo-glow-1" cx="20%" cy="24%" r="42%">
+            <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.12"/>
+            <stop offset="100%" stop-color="#070B14" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="fluo-glow-2" cx="82%" cy="68%" r="44%">
+            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.11"/>
+            <stop offset="100%" stop-color="#070B14" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="1440" height="900" fill="url(#fluo-glow-1)"/>
+        <rect width="1440" height="900" fill="url(#fluo-glow-2)"/>
+        <g class="topo-drift-1" fill="none" stroke="#2DD4BF" stroke-width="1">
+          <path stroke-opacity="0.14" d="M-120 180 C 90 110, 260 250, 460 190 C 670 130, 820 40, 1080 120 C 1270 180, 1380 100, 1560 150"/>
+          <path stroke-opacity="0.11" d="M-120 250 C 120 175, 290 315, 510 245 C 710 180, 870 105, 1120 185 C 1300 240, 1400 175, 1560 220"/>
+          <path stroke-opacity="0.09" d="M-120 330 C 150 250, 340 385, 560 315 C 760 250, 930 180, 1170 260 C 1330 315, 1420 260, 1560 300"/>
+          <ellipse stroke-opacity="0.14" cx="290" cy="230" rx="180" ry="95"/>
+          <ellipse stroke-opacity="0.10" cx="290" cy="230" rx="250" ry="138"/>
+          <ellipse stroke-opacity="0.07" cx="290" cy="230" rx="325" ry="185"/>
+        </g>
+        <g class="topo-drift-2" fill="none" stroke="#38BDF8" stroke-width="1">
+          <path stroke-opacity="0.13" d="M-100 620 C 160 540, 360 690, 620 600 C 860 520, 1060 660, 1320 570 C 1420 535, 1490 560, 1560 540"/>
+          <path stroke-opacity="0.10" d="M-100 695 C 190 615, 390 760, 650 675 C 890 595, 1090 735, 1350 645 C 1440 615, 1500 635, 1560 620"/>
+          <path stroke-opacity="0.08" d="M-100 770 C 210 695, 420 830, 680 750 C 920 675, 1120 805, 1380 725 C 1460 700, 1510 715, 1560 705"/>
+          <ellipse stroke-opacity="0.14" cx="1150" cy="640" rx="170" ry="90"/>
+          <ellipse stroke-opacity="0.10" cx="1150" cy="640" rx="245" ry="135"/>
+          <ellipse stroke-opacity="0.07" cx="1150" cy="640" rx="330" ry="185"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
   <!-- キーボード操作向けスキップリンク -->
   <a class="skip-link" href="#main-content">メインコンテンツへ移動</a>
 
-  <!-- DADS ヘッダーコンテナ（スティッキーヘッダー＋スクロール進捗バー） -->
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="site-logo" href="#top" aria-label="9ga-dev ポートフォリオの先頭へ戻る">
-        <span class="site-logo-mark" aria-hidden="true">9</span>
-        <span class="site-logo-text">
-          <span class="site-logo-name">9ga-dev</span>
-          <span class="site-logo-sub">Portfolio</span>
-        </span>
-      </a>
-
-      <!-- デスクトップ向け水平メニュー（スクロールスパイ連動） -->
-      <nav class="header-nav" aria-label="グローバルナビゲーション">
-        <ul class="nav-list">
-          <li><a class="nav-link" href="#profile">自己紹介</a></li>
-          <li><a class="nav-link" href="#projects">制作物</a></li>
-          <li><a class="nav-link" href="#certifications">資格・教材</a></li>
-        </ul>
-      </nav>
-
-      <!-- ヘッダーユーティリティ（コマンドパレット・ダークモード切替・モバイルメニュー） -->
-      <div class="header-actions">
-        <button
-          type="button"
-          class="header-action-btn has-tooltip"
-          id="cmd-open-btn"
-          aria-haspopup="dialog"
-          aria-controls="command-dialog"
-          data-tooltip="クイック移動・操作（Ctrl+K）"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-            <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z" fill="currentColor"/>
-          </svg>
-          <span class="action-label">検索</span>
-          <kbd class="kbd-hint" aria-hidden="true">Ctrl K</kbd>
-        </button>
-
-        <button
-          type="button"
-          class="header-action-btn has-tooltip"
-          id="theme-toggle"
-          aria-pressed="false"
-          aria-label="ダークモードへ切り替え"
-          data-tooltip="ライト／ダーク表示を切り替え"
-        >
-          <span class="theme-icon-wrap" aria-hidden="true">
-            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" focusable="false">
-              <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-5.4-5.4c0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1Z" fill="currentColor"/>
-            </svg>
-            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" focusable="false">
-              <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-5h-1v3h2V2h-1Zm0 17h-1v3h2v-3h-1ZM4.22 5.64l1.42-1.42 2.12 2.12-1.41 1.41-2.13-2.11Zm12.02 12.02 1.41-1.41 2.13 2.12-1.42 1.42-2.12-2.13ZM2 11v2h3v-2H2Zm17 0v2h3v-2h-3ZM4.22 18.36l2.12-2.12 1.41 1.41-2.12 2.13-1.41-1.42Zm12.02-12.02 2.12-2.12 1.42 1.41-2.13 2.12-1.41-1.41Z" fill="currentColor"/>
-            </svg>
+  <!-- スティッキー＆縮むピル型ヘッダー（Shrinking Header） -->
+  <header class="site-header" id="site-header">
+    <div class="header-shell">
+      <div class="header-inner">
+        <a class="site-logo" href="#top" aria-label="9ga-dev ポートフォリオの先頭へ戻る">
+          <span class="site-logo-mark" aria-hidden="true">9</span>
+          <span class="site-logo-text">
+            <span class="site-logo-name">9ga-dev</span>
+            <span class="site-logo-sub">in silico Portfolio</span>
           </span>
-          <span class="action-label" id="theme-toggle-label">ダーク</span>
-        </button>
+        </a>
 
-        <!-- モバイル向けハンバーガーメニューボタン（44px以上のターゲット領域） -->
-        <button
-          type="button"
-          class="menu-toggle"
-          id="menu-toggle"
-          aria-controls="mobile-drawer"
-          aria-expanded="false"
-          aria-label="メニューを開く"
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-            <path d="M3 6h18v2H3V6Zm0 5h18v2H3v-2Zm0 5h18v2H3v-2Z" fill="currentColor"/>
-          </svg>
-          <span>メニュー</span>
-        </button>
+        <!-- デスクトップ向け水平メニュー（スクロールスパイ連動） -->
+        <nav class="header-nav" aria-label="グローバルナビゲーション">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="#profile">自己紹介</a></li>
+            <li><a class="nav-link" href="#projects">制作物</a></li>
+            <li><a class="nav-link" href="#certifications">資格・教材</a></li>
+          </ul>
+        </nav>
+
+        <!-- ヘッダーユーティリティ（コマンドパレット・光学⇄蛍光テーマ切替・モバイルメニュー） -->
+        <div class="header-actions">
+          <button
+            type="button"
+            class="header-action-btn has-tooltip"
+            id="cmd-open-btn"
+            aria-haspopup="dialog"
+            aria-controls="command-dialog"
+            data-tooltip="クイック移動・操作（Ctrl+K）"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z" fill="currentColor"/>
+            </svg>
+            <span class="action-label">検索</span>
+            <kbd class="kbd-hint" aria-hidden="true">Ctrl K</kbd>
+          </button>
+
+          <button
+            type="button"
+            class="header-action-btn has-tooltip"
+            id="theme-toggle"
+            aria-pressed="false"
+            aria-label="蛍光顕微鏡（ダーク）へ切り替え"
+            data-tooltip="光学顕微鏡 ⇄ 蛍光顕微鏡テーマ切替"
+          >
+            <span class="theme-icon-wrap" aria-hidden="true">
+              <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" focusable="false">
+                <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-5.4-5.4c0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1Z" fill="currentColor"/>
+              </svg>
+              <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" focusable="false">
+                <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-5h-1v3h2V2h-1Zm0 17h-1v3h2v-3h-1ZM4.22 5.64l1.42-1.42 2.12 2.12-1.41 1.41-2.13-2.11Zm12.02 12.02 1.41-1.41 2.13 2.12-1.42 1.42-2.12-2.13ZM2 11v2h3v-2H2Zm17 0v2h3v-2h-3ZM4.22 18.36l2.12-2.12 1.41 1.41-2.12 2.13-1.41-1.42Zm12.02-12.02 2.12-2.12 1.42 1.41-2.13 2.12-1.41-1.41Z" fill="currentColor"/>
+              </svg>
+            </span>
+            <span class="action-label" id="theme-toggle-label">蛍光</span>
+          </button>
+
+          <!-- モバイル向けハンバーガーメニューボタン -->
+          <button
+            type="button"
+            class="menu-toggle"
+            id="menu-toggle"
+            aria-controls="mobile-drawer"
+            aria-expanded="false"
+            aria-label="メニューを開く"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M3 6h18v2H3V6Zm0 5h18v2H3v-2Zm0 5h18v2H3v-2Z" fill="currentColor"/>
+            </svg>
+            <span>メニュー</span>
+          </button>
+        </div>
       </div>
-    </div>
 
-    <!-- スクロール進捗バー（Reading Progress Bar） -->
-    <div class="reading-progress" aria-hidden="true">
-      <div class="reading-progress-bar" id="reading-progress-bar"></div>
+      <!-- スクロール進捗バー（Reading Progress Bar） -->
+      <div class="reading-progress" aria-hidden="true">
+        <div class="reading-progress-bar" id="reading-progress-bar"></div>
+      </div>
     </div>
   </header>
 
@@ -146,7 +218,7 @@
   <main id="main-content" tabindex="-1">
     <!-- ページヒーロー（パンくずリスト＋レベル1見出し） -->
     <section class="page-hero">
-      <div class="container">
+      <div class="hero-container">
         <nav class="breadcrumb" aria-label="パンくずリスト">
           <ol class="breadcrumb-list">
             <li>
@@ -160,12 +232,14 @@
         </nav>
 
         <hgroup class="page-title-group">
-          <p class="page-shoulder">個人ポートフォリオ</p>
+          <p class="page-shoulder">
+            <span class="mode-indicator" id="mode-indicator">Optical Microscopy / Clean Lab</span>
+          </p>
           <h1 class="page-title">9ga-dev</h1>
         </hgroup>
 
         <p class="page-lead">
-          大学での計算科学の学びと、実務の効率化を見据えたスクリプト作成・個人開発の記録をまとめています。
+          大学での <em>in silico</em> 計算科学の学びと、実務の効率化を見据えたスクリプト作成・個人開発の記録をまとめています。
         </p>
 
         <div class="hero-quick-bar">
@@ -195,10 +269,10 @@
       </div>
     </section>
 
-    <!-- 2カラムメイン領域（PC: 左固定INDEX＋中央メインカラム / 960px未満: 1カラム） -->
+    <!-- 2カラムメイン領域（PC: 左固定INDEX＋右側メインカラム / 960px未満: 1カラム） -->
     <div class="page-shell">
       <aside class="sidebar-index" aria-label="ページ内目次">
-        <nav class="index-card" aria-labelledby="sidebar-index-heading">
+        <nav class="index-card glass-surface" aria-labelledby="sidebar-index-heading">
           <p class="index-card-kicker" aria-hidden="true">INDEX</p>
           <p id="sidebar-index-heading" class="index-card-heading">このページの目次</p>
           <ul class="index-list">
@@ -234,7 +308,7 @@
             <span class="section-heading-sub">Profile</span>
           </h2>
 
-          <div class="profile-body">
+          <div class="profile-panel glass-surface">
             <p class="body-text">
               大学では <em>in silico</em>（計算科学・シミュレーション）系の分野を専攻しています。就職後は事業会社の財務管理部門に配属予定のため、実務の効率化を見据えて Antigravity を活用しながらスクリプト作成や自動化を学習中です。
             </p>
@@ -300,155 +374,154 @@
 
           <div class="card-grid">
             <!-- カード1：2D生化学RPG -->
-            <article class="dads-card dads-card-featured reveal">
-            <div class="card-main">
-              <p class="card-category">Webアプリ / ブラウザゲーム</p>
-              <h3 class="card-title">2D生化学RPG（ブラウザゲーム）</h3>
-              <dl class="card-dl">
-                <div class="card-dl-item">
-                  <dt>概要</dt>
-                  <dd>生化学のテーマを取り入れて制作した、ブラウザ上でそのまま動作する2D RPGのデモ作品です。</dd>
-                </div>
-                <div class="card-dl-item">
-                  <dt>使用技術</dt>
-                  <dd>JavaScript (HTML, CSS)</dd>
-                </div>
-                <div class="card-dl-item">
-                  <dt>工夫した点</dt>
-                  <dd>環境構築不要ですぐに遊べる構成にし、画面上の情報が見やすく整理されるようUIと操作性を調整しました。</dd>
-                </div>
-              </dl>
+            <article class="dads-card dads-card-featured glass-surface holo-card reveal">
+              <div class="card-main">
+                <p class="card-category">Webアプリ / ブラウザゲーム</p>
+                <h3 class="card-title">2D生化学RPG（ブラウザゲーム）</h3>
+                <dl class="card-dl">
+                  <div class="card-dl-item">
+                    <dt>概要</dt>
+                    <dd>生化学のテーマを取り入れて制作した、ブラウザ上でそのまま動作する2D RPGのデモ作品です。</dd>
+                  </div>
+                  <div class="card-dl-item">
+                    <dt>使用技術</dt>
+                    <dd>JavaScript (HTML, CSS)</dd>
+                  </div>
+                  <div class="card-dl-item">
+                    <dt>工夫した点</dt>
+                    <dd>環境構築不要ですぐに遊べる構成にし、画面上の情報が見やすく整理されるようUIと操作性を調整しました。</dd>
+                  </div>
+                </dl>
 
-              <!-- DADS ディスクロージャー（補足情報） -->
-              <details class="dads-disclosure">
-                <summary class="disclosure-summary">
-                  <svg class="disclosure-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-                    <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
+                <details class="dads-disclosure">
+                  <summary class="disclosure-summary">
+                    <svg class="disclosure-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
+                    </svg>
+                    <span>制作背景・今後の予定</span>
+                  </summary>
+                  <div class="disclosure-body">
+                    <p>
+                      大学の学習分野である生化学の知識を遊びながら触れられる形に落とし込んだ試作デモです。今後はイベントやバランス調整の追加を予定しています。
+                    </p>
+                  </div>
+                </details>
+              </div>
+              <div class="card-sub card-sub-dual">
+                <button
+                  type="button"
+                  class="dads-btn dads-btn-secondary"
+                  data-project-id="rpg"
+                  aria-haspopup="dialog"
+                >
+                  詳細・URL
+                </button>
+                <a
+                  class="dads-btn dads-btn-primary"
+                  href="https://9ga-dev.github.io/anti-ability-demo/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>デモをプレイ</span>
+                  <svg class="icon-external" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" fill="currentColor"/>
                   </svg>
-                  <span>制作背景・今後の予定</span>
-                </summary>
-                <div class="disclosure-body">
-                  <p>
-                    大学の学習分野である生化学の知識を遊びながら触れられる形に落とし込んだ試作デモです。今後はイベントやバランス調整の追加を予定しています。
-                  </p>
-                </div>
-              </details>
-            </div>
-            <div class="card-sub card-sub-dual">
-              <button
-                type="button"
-                class="dads-btn dads-btn-secondary"
-                data-project-id="rpg"
-                aria-haspopup="dialog"
-              >
-                詳細・URL
-              </button>
-              <a
-                class="dads-btn dads-btn-primary"
-                href="https://9ga-dev.github.io/anti-ability-demo/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>デモをプレイ</span>
-                <svg class="icon-external" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-                  <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" fill="currentColor"/>
-                </svg>
-                <span class="visually-hidden">（新しいタブで開きます）</span>
-              </a>
-            </div>
-          </article>
+                  <span class="visually-hidden">（新しいタブで開きます）</span>
+                </a>
+              </div>
+            </article>
 
-          <!-- カード2：業務・日常の自動化スクリプト -->
-          <article class="dads-card reveal">
-            <div class="card-main">
-              <p class="card-category">業務効率化 / 自動化ツール</p>
-              <h3 class="card-title">業務・日常の自動化スクリプト</h3>
-              <dl class="card-dl">
-                <div class="card-dl-item">
-                  <dt>概要</dt>
-                  <dd>Python や Google Apps Script（GAS）、Discord Webhook を用いた通知自動化や、日常の手作業を減らすローカルツール群です。</dd>
-                </div>
-                <div class="card-dl-item">
-                  <dt>使用技術</dt>
-                  <dd>Python / Google Apps Script (GAS) / Linux / Discord Webhook</dd>
-                </div>
-                <div class="card-dl-item">
-                  <dt>工夫した点</dt>
-                  <dd>定期確認や繰り返し作業の抜け漏れを防ぐため、通知の自動連携とシンプルで保守しやすいスクリプト構成を意識しました。</dd>
-                </div>
-              </dl>
+            <!-- カード2：業務・日常の自動化スクリプト -->
+            <article class="dads-card glass-surface holo-card reveal">
+              <div class="card-main">
+                <p class="card-category">業務効率化 / 自動化ツール</p>
+                <h3 class="card-title">業務・日常の自動化スクリプト</h3>
+                <dl class="card-dl">
+                  <div class="card-dl-item">
+                    <dt>概要</dt>
+                    <dd>Python や Google Apps Script（GAS）、Discord Webhook を用いた通知自動化や、日常の手作業を減らすローカルツール群です。</dd>
+                  </div>
+                  <div class="card-dl-item">
+                    <dt>使用技術</dt>
+                    <dd>Python / Google Apps Script (GAS) / Linux / Discord Webhook</dd>
+                  </div>
+                  <div class="card-dl-item">
+                    <dt>工夫した点</dt>
+                    <dd>定期確認や繰り返し作業の抜け漏れを防ぐため、通知の自動連携とシンプルで保守しやすいスクリプト構成を意識しました。</dd>
+                  </div>
+                </dl>
 
-              <details class="dads-disclosure">
-                <summary class="disclosure-summary">
-                  <svg class="disclosure-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-                    <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
-                  </svg>
-                  <span>実務への応用メモ</span>
-                </summary>
-                <div class="disclosure-body">
-                  <p>
-                    財務管理部門での定型集計・リマインド・ファイル整理の自動化を想定し、エラー時に気づきやすい通知設計と設定の分離を重視しています。
-                  </p>
-                </div>
-              </details>
-            </div>
-            <div class="card-sub">
-              <button
-                type="button"
-                class="dads-btn dads-btn-secondary"
-                data-project-id="automation"
-                aria-haspopup="dialog"
-              >
-                構成・補足
-              </button>
-            </div>
-          </article>
+                <details class="dads-disclosure">
+                  <summary class="disclosure-summary">
+                    <svg class="disclosure-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
+                    </svg>
+                    <span>実務への応用メモ</span>
+                  </summary>
+                  <div class="disclosure-body">
+                    <p>
+                      財務管理部門での定型集計・リマインド・ファイル整理の自動化を想定し、エラー時に気づきやすい通知設計と設定の分離を重視しています。
+                    </p>
+                  </div>
+                </details>
+              </div>
+              <div class="card-sub">
+                <button
+                  type="button"
+                  class="dads-btn dads-btn-secondary"
+                  data-project-id="automation"
+                  aria-haspopup="dialog"
+                >
+                  構成・補足
+                </button>
+              </div>
+            </article>
 
-          <!-- カード3：Minecraft Mod 開発 -->
-          <article class="dads-card reveal">
-            <div class="card-main">
-              <p class="card-category">ゲームMod / Java</p>
-              <h3 class="card-title">Minecraft Mod 開発（Fabric / Java）</h3>
-              <dl class="card-dl">
-                <div class="card-dl-item">
-                  <dt>概要</dt>
-                  <dd>プレイ中に欲しいと感じた補助機能や、画面上のHUD表示などを Java で自作している個人開発です。</dd>
-                </div>
-                <div class="card-dl-item">
-                  <dt>使用技術</dt>
-                  <dd>Java / Fabric</dd>
-                </div>
-                <div class="card-dl-item">
-                  <dt>工夫した点</dt>
-                  <dd>ゲーム本体の視界や操作感を妨げないよう、必要な情報だけを分かりやすく配置するHUD設計を心がけました。</dd>
-                </div>
-              </dl>
+            <!-- カード3：Minecraft Mod 開発 -->
+            <article class="dads-card glass-surface holo-card reveal">
+              <div class="card-main">
+                <p class="card-category">ゲームMod / Java</p>
+                <h3 class="card-title">Minecraft Mod 開発（Fabric / Java）</h3>
+                <dl class="card-dl">
+                  <div class="card-dl-item">
+                    <dt>概要</dt>
+                    <dd>プレイ中に欲しいと感じた補助機能や、画面上のHUD表示などを Java で自作している個人開発です。</dd>
+                  </div>
+                  <div class="card-dl-item">
+                    <dt>使用技術</dt>
+                    <dd>Java / Fabric</dd>
+                  </div>
+                  <div class="card-dl-item">
+                    <dt>工夫した点</dt>
+                    <dd>ゲーム本体の視界や操作感を妨げないよう、必要な情報だけを分かりやすく配置するHUD設計を心がけました。</dd>
+                  </div>
+                </dl>
 
-              <details class="dads-disclosure">
-                <summary class="disclosure-summary">
-                  <svg class="disclosure-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-                    <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
-                  </svg>
-                  <span>設計上の意識ポイント</span>
-                </summary>
-                <div class="disclosure-body">
-                  <p>
-                    バニラ環境との違和感を減らしつつ、Fabric のイベント仕組みに沿って軽量に動作するクライアント側機能の実装に取り組んでいます。
-                  </p>
-                </div>
-              </details>
-            </div>
-            <div class="card-sub">
-              <button
-                type="button"
-                class="dads-btn dads-btn-secondary"
-                data-project-id="minecraft"
-                aria-haspopup="dialog"
-              >
-                構成・補足
-              </button>
-            </div>
-          </article>
+                <details class="dads-disclosure">
+                  <summary class="disclosure-summary">
+                    <svg class="disclosure-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
+                    </svg>
+                    <span>設計上の意識ポイント</span>
+                  </summary>
+                  <div class="disclosure-body">
+                    <p>
+                      バニラ環境との違和感を減らしつつ、Fabric のイベント仕組みに沿って軽量に動作するクライアント側機能の実装に取り組んでいます。
+                    </p>
+                  </div>
+                </details>
+              </div>
+              <div class="card-sub">
+                <button
+                  type="button"
+                  class="dads-btn dads-btn-secondary"
+                  data-project-id="minecraft"
+                  aria-haspopup="dialog"
+                >
+                  構成・補足
+                </button>
+              </div>
+            </article>
           </div>
         </section>
 
@@ -462,232 +535,261 @@
           <!-- 保有資格一覧（DADS テーブル） -->
           <div id="certifications-list" class="subsection">
             <h3 class="subsection-heading">保有資格</h3>
-          <div class="table-wrapper" role="region" aria-label="保有資格一覧" tabindex="0">
-            <table class="dads-table">
-              <thead>
-                <tr>
-                  <th scope="col">資格名</th>
-                  <th scope="col">分野</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>日商簿記 2級</td>
-                  <td>簿記・会計</td>
-                </tr>
-                <tr>
-                  <td>統計検定 2級</td>
-                  <td>統計・データ分析</td>
-                </tr>
-                <tr>
-                  <td>統計検定 3級</td>
-                  <td>統計・データ分析</td>
-                </tr>
-                <tr>
-                  <td>ITパスポート</td>
-                  <td>IT基礎</td>
-                </tr>
-                <tr>
-                  <td>MOS Excel 365 Expert</td>
-                  <td>表計算・実務</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="table-wrapper glass-surface" role="region" aria-label="保有資格一覧" tabindex="0">
+              <table class="dads-table">
+                <thead>
+                  <tr>
+                    <th scope="col">資格名</th>
+                    <th scope="col">分野</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>日商簿記 2級</td>
+                    <td>簿記・会計</td>
+                  </tr>
+                  <tr>
+                    <td>統計検定 2級</td>
+                    <td>統計・データ分析</td>
+                  </tr>
+                  <tr>
+                    <td>統計検定 3級</td>
+                    <td>統計・データ分析</td>
+                  </tr>
+                  <tr>
+                    <td>ITパスポート</td>
+                    <td>IT基礎</td>
+                  </tr>
+                  <tr>
+                    <td>MOS Excel 365 Expert</td>
+                    <td>表計算・実務</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
 
-        <!-- 資格勉強で使った教材エリア（DADS アコーディオン） -->
-        <div id="study-materials" class="subsection">
-          <h3 class="subsection-heading">資格勉強で使った教材</h3>
-          <p class="section-intro">
-            各資格の項目をクリックすると、学習に使用した講義・テキスト・問題集の一覧を確認できます。
-          </p>
-
-          <div class="dads-accordion-group">
-            <!-- 日商簿記 1級 -->
-            <details class="dads-accordion" open>
-              <summary class="dads-accordion-summary">
-                <span class="accordion-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
-                    <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
-                  </svg>
-                </span>
-                <span class="accordion-heading-wrap">
-                  <span class="accordion-title">日商簿記 1級</span>
-                  <span class="status-badge status-badge-studying">勉強中</span>
-                </span>
-              </summary>
-              <div class="dads-accordion-body">
-                <dl class="study-dl">
-                  <div class="study-dl-row">
-                    <dt>講義・教材</dt>
-                    <dd>CPAラーニング（日商簿記1級 商業簿記・工業簿記）</dd>
-                  </div>
-                  <div class="study-dl-row">
-                    <dt>テキスト・問題集</dt>
-                    <dd>みんなが欲しかった！簿記の教科書・問題集 日商1級（商業簿記・会計学 1〜3／工業簿記・原価計算 1〜3）</dd>
-                  </div>
-                  <div class="study-dl-row">
-                    <dt>演習・理論</dt>
-                    <dd>
-                      <ul class="dads-bullet-list">
-                        <li>合格するための過去問題集 日商簿記1級</li>
-                        <li>究極の計算と仕訳集 日商簿記1級</li>
-                        <li>究極の会計学理論集 日商簿記1級</li>
-                      </ul>
-                    </dd>
-                  </div>
-                </dl>
+          <!-- 資格勉強で使った教材エリア（FLIPフィルター＋リキッドグラス・アコーディオンカード） -->
+          <div id="study-materials" class="subsection">
+            <div class="study-header-bar">
+              <div>
+                <h3 class="subsection-heading">資格勉強で使った教材</h3>
+                <p class="section-intro study-intro">
+                  ステータスで絞り込み、各カードをクリックして使用した講義・テキスト・問題集を確認できます。
+                </p>
               </div>
-            </details>
 
-            <!-- 日商簿記 2級 -->
-            <details class="dads-accordion">
-              <summary class="dads-accordion-summary">
-                <span class="accordion-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
-                    <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
-                  </svg>
-                </span>
-                <span class="accordion-heading-wrap">
-                  <span class="accordion-title">日商簿記 2級</span>
-                  <span class="status-badge status-badge-acquired">取得済み</span>
-                </span>
-              </summary>
-              <div class="dads-accordion-body">
-                <dl class="study-dl">
-                  <div class="study-dl-row">
-                    <dt>動画講義</dt>
-                    <dd>ふくしままさゆき（YouTube）</dd>
-                  </div>
-                  <div class="study-dl-row">
-                    <dt>テキスト・問題集</dt>
-                    <dd>みんなが欲しかった！簿記の教科書・問題集 日商2級（商業簿記・工業簿記）</dd>
-                  </div>
-                  <div class="study-dl-row">
-                    <dt>演習・仕訳</dt>
-                    <dd>
-                      <ul class="dads-bullet-list">
-                        <li>合格するための本試験問題集 日商簿記2級</li>
-                        <li>究極の仕訳集 日商簿記2級</li>
-                      </ul>
-                    </dd>
-                  </div>
-                </dl>
+              <!-- ステータスフィルタータブ（FLIP アニメーション連動） -->
+              <div class="filter-tabs" role="group" aria-label="資格ステータスで絞り込み">
+                <button type="button" class="filter-tab is-active" data-filter="all" aria-pressed="true">
+                  すべて <span class="filter-count">6</span>
+                </button>
+                <button type="button" class="filter-tab" data-filter="acquired" aria-pressed="false">
+                  取得済み <span class="filter-count">5</span>
+                </button>
+                <button type="button" class="filter-tab" data-filter="studying" aria-pressed="false">
+                  勉強中 <span class="filter-count">1</span>
+                </button>
               </div>
-            </details>
+            </div>
 
-            <!-- 統計検定 2級 -->
-            <details class="dads-accordion">
-              <summary class="dads-accordion-summary">
-                <span class="accordion-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
-                    <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
-                  </svg>
-                </span>
-                <span class="accordion-heading-wrap">
-                  <span class="accordion-title">統計検定 2級</span>
-                  <span class="status-badge status-badge-acquired">取得済み</span>
-                </span>
-              </summary>
-              <div class="dads-accordion-body">
-                <dl class="study-dl">
-                  <div class="study-dl-row">
-                    <dt>テキスト</dt>
-                    <dd>
-                      <ul class="dads-bullet-list">
-                        <li>統計学基礎（日本統計学会公式認定）</li>
-                        <li>統計学入門（東京大学教養学部統計学教室）</li>
-                        <li>入門統計学</li>
-                      </ul>
-                    </dd>
+            <div class="study-card-grid" id="study-card-grid">
+              <!-- 日商簿記 1級 -->
+              <div class="study-card glass-surface holo-card" data-status="studying">
+                <details class="dads-accordion" open>
+                  <summary class="dads-accordion-summary">
+                    <span class="accordion-icon" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
+                        <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
+                      </svg>
+                    </span>
+                    <span class="accordion-heading-wrap">
+                      <span class="accordion-title">日商簿記 1級</span>
+                      <span class="status-badge status-badge-studying">勉強中</span>
+                    </span>
+                  </summary>
+                  <div class="dads-accordion-body">
+                    <dl class="study-dl">
+                      <div class="study-dl-row">
+                        <dt>講義・教材</dt>
+                        <dd>CPAラーニング（日商簿記1級 商業簿記・工業簿記）</dd>
+                      </div>
+                      <div class="study-dl-row">
+                        <dt>テキスト・問題集</dt>
+                        <dd>みんなが欲しかった！簿記の教科書・問題集 日商1級（商業簿記・会計学 1〜3／工業簿記・原価計算 1〜3）</dd>
+                      </div>
+                      <div class="study-dl-row">
+                        <dt>演習・理論</dt>
+                        <dd>
+                          <ul class="dads-bullet-list">
+                            <li>合格するための過去問題集 日商簿記1級</li>
+                            <li>究極の計算と仕訳集 日商簿記1級</li>
+                            <li>究極の会計学理論集 日商簿記1級</li>
+                          </ul>
+                        </dd>
+                      </div>
+                    </dl>
                   </div>
-                  <div class="study-dl-row">
-                    <dt>問題集</dt>
-                    <dd>統計検定2級 公式問題集（2012-2014 / 2015-2017 / 2018-2021）</dd>
-                  </div>
-                </dl>
+                </details>
               </div>
-            </details>
 
-            <!-- 統計検定 3級 -->
-            <details class="dads-accordion">
-              <summary class="dads-accordion-summary">
-                <span class="accordion-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
-                    <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
-                  </svg>
-                </span>
-                <span class="accordion-heading-wrap">
-                  <span class="accordion-title">統計検定 3級</span>
-                  <span class="status-badge status-badge-acquired">取得済み</span>
-                </span>
-              </summary>
-              <div class="dads-accordion-body">
-                <dl class="study-dl">
-                  <div class="study-dl-row">
-                    <dt>テキスト</dt>
-                    <dd>データの分析（日本統計学会公式認定）</dd>
+              <!-- 日商簿記 2級 -->
+              <div class="study-card glass-surface holo-card" data-status="acquired">
+                <details class="dads-accordion">
+                  <summary class="dads-accordion-summary">
+                    <span class="accordion-icon" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
+                        <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
+                      </svg>
+                    </span>
+                    <span class="accordion-heading-wrap">
+                      <span class="accordion-title">日商簿記 2級</span>
+                      <span class="status-badge status-badge-acquired">取得済み</span>
+                    </span>
+                  </summary>
+                  <div class="dads-accordion-body">
+                    <dl class="study-dl">
+                      <div class="study-dl-row">
+                        <dt>動画講義</dt>
+                        <dd>ふくしままさゆき（YouTube）</dd>
+                      </div>
+                      <div class="study-dl-row">
+                        <dt>テキスト・問題集</dt>
+                        <dd>みんなが欲しかった！簿記の教科書・問題集 日商2級（商業簿記・工業簿記）</dd>
+                      </div>
+                      <div class="study-dl-row">
+                        <dt>演習・仕訳</dt>
+                        <dd>
+                          <ul class="dads-bullet-list">
+                            <li>合格するための本試験問題集 日商簿記2級</li>
+                            <li>究極の仕訳集 日商簿記2級</li>
+                          </ul>
+                        </dd>
+                      </div>
+                    </dl>
                   </div>
-                  <div class="study-dl-row">
-                    <dt>問題集</dt>
-                    <dd>統計検定3級・4級 公式問題集（CBT対応版）</dd>
-                  </div>
-                </dl>
+                </details>
               </div>
-            </details>
 
-            <!-- ITパスポート -->
-            <details class="dads-accordion">
-              <summary class="dads-accordion-summary">
-                <span class="accordion-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
-                    <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
-                  </svg>
-                </span>
-                <span class="accordion-heading-wrap">
-                  <span class="accordion-title">ITパスポート</span>
-                  <span class="status-badge status-badge-acquired">取得済み</span>
-                </span>
-              </summary>
-              <div class="dads-accordion-body">
-                <dl class="study-dl">
-                  <div class="study-dl-row">
-                    <dt>テキスト</dt>
-                    <dd>いちばんやさしい ITパスポート 絶対合格の教科書＋出る順問題集</dd>
+              <!-- 統計検定 2級 -->
+              <div class="study-card glass-surface holo-card" data-status="acquired">
+                <details class="dads-accordion">
+                  <summary class="dads-accordion-summary">
+                    <span class="accordion-icon" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
+                        <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
+                      </svg>
+                    </span>
+                    <span class="accordion-heading-wrap">
+                      <span class="accordion-title">統計検定 2級</span>
+                      <span class="status-badge status-badge-acquired">取得済み</span>
+                    </span>
+                  </summary>
+                  <div class="dads-accordion-body">
+                    <dl class="study-dl">
+                      <div class="study-dl-row">
+                        <dt>テキスト</dt>
+                        <dd>
+                          <ul class="dads-bullet-list">
+                            <li>統計学基礎（日本統計学会公式認定）</li>
+                            <li>統計学入門（東京大学教養学部統計学教室）</li>
+                            <li>入門統計学</li>
+                          </ul>
+                        </dd>
+                      </div>
+                      <div class="study-dl-row">
+                        <dt>問題集</dt>
+                        <dd>統計検定2級 公式問題集（2012-2014 / 2015-2017 / 2018-2021）</dd>
+                      </div>
+                    </dl>
                   </div>
-                  <div class="study-dl-row">
-                    <dt>動画講義</dt>
-                    <dd>ITすきま教室（YouTube）</dd>
-                  </div>
-                </dl>
+                </details>
               </div>
-            </details>
 
-            <!-- MOS Excel 365 Expert -->
-            <details class="dads-accordion">
-              <summary class="dads-accordion-summary">
-                <span class="accordion-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
-                    <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
-                  </svg>
-                </span>
-                <span class="accordion-heading-wrap">
-                  <span class="accordion-title">MOS Excel 365 Expert</span>
-                  <span class="status-badge status-badge-acquired">取得済み</span>
-                </span>
-              </summary>
-              <div class="dads-accordion-body">
-                <dl class="study-dl">
-                  <div class="study-dl-row">
-                    <dt>テキスト・問題集</dt>
-                    <dd>よくわかるマスター MOS Excel 365 Expert 対策テキスト＆問題集（富士通ラーニングメディア）</dd>
+              <!-- 統計検定 3級 -->
+              <div class="study-card glass-surface holo-card" data-status="acquired">
+                <details class="dads-accordion">
+                  <summary class="dads-accordion-summary">
+                    <span class="accordion-icon" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
+                        <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
+                      </svg>
+                    </span>
+                    <span class="accordion-heading-wrap">
+                      <span class="accordion-title">統計検定 3級</span>
+                      <span class="status-badge status-badge-acquired">取得済み</span>
+                    </span>
+                  </summary>
+                  <div class="dads-accordion-body">
+                    <dl class="study-dl">
+                      <div class="study-dl-row">
+                        <dt>テキスト</dt>
+                        <dd>データの分析（日本統計学会公式認定）</dd>
+                      </div>
+                      <div class="study-dl-row">
+                        <dt>問題集</dt>
+                        <dd>統計検定3級・4級 公式問題集（CBT対応版）</dd>
+                      </div>
+                    </dl>
                   </div>
-                </dl>
+                </details>
               </div>
-            </details>
+
+              <!-- ITパスポート -->
+              <div class="study-card glass-surface holo-card" data-status="acquired">
+                <details class="dads-accordion">
+                  <summary class="dads-accordion-summary">
+                    <span class="accordion-icon" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
+                        <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
+                      </svg>
+                    </span>
+                    <span class="accordion-heading-wrap">
+                      <span class="accordion-title">ITパスポート</span>
+                      <span class="status-badge status-badge-acquired">取得済み</span>
+                    </span>
+                  </summary>
+                  <div class="dads-accordion-body">
+                    <dl class="study-dl">
+                      <div class="study-dl-row">
+                        <dt>テキスト</dt>
+                        <dd>いちばんやさしい ITパスポート 絶対合格の教科書＋出る順問題集</dd>
+                      </div>
+                      <div class="study-dl-row">
+                        <dt>動画講義</dt>
+                        <dd>ITすきま教室（YouTube）</dd>
+                      </div>
+                    </dl>
+                  </div>
+                </details>
+              </div>
+
+              <!-- MOS Excel 365 Expert -->
+              <div class="study-card glass-surface holo-card" data-status="acquired">
+                <details class="dads-accordion">
+                  <summary class="dads-accordion-summary">
+                    <span class="accordion-icon" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
+                        <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
+                      </svg>
+                    </span>
+                    <span class="accordion-heading-wrap">
+                      <span class="accordion-title">MOS Excel 365 Expert</span>
+                      <span class="status-badge status-badge-acquired">取得済み</span>
+                    </span>
+                  </summary>
+                  <div class="dads-accordion-body">
+                    <dl class="study-dl">
+                      <div class="study-dl-row">
+                        <dt>テキスト・問題集</dt>
+                        <dd>よくわかるマスター MOS Excel 365 Expert 対策テキスト＆問題集（富士通ラーニングメディア）</dd>
+                      </div>
+                    </dl>
+                  </div>
+                </details>
+              </div>
+            </div>
           </div>
-        </div>
         </section>
       </div>
     </div>
@@ -695,7 +797,7 @@
 
   <!-- フッター -->
   <footer class="site-footer">
-    <div class="container footer-inner">
+    <div class="footer-container footer-inner">
       <div class="footer-top">
         <a class="footer-link" href="#top">ページの先頭へ戻る</a>
         <a class="footer-link footer-link-external" href="https://github.com/9ga-dev" target="_blank" rel="noopener noreferrer">
@@ -718,9 +820,7 @@
     </div>
   </footer>
 
-  <!-- =========================================================================
-       コマンドパレット（Command Palette: Ctrl+K / Cmd+K）
-       ========================================================================= -->
+  <!-- コマンドパレット（Command Palette: Ctrl+K / Cmd+K） -->
   <dialog class="dads-dialog command-dialog" id="command-dialog" aria-labelledby="command-dialog-title">
     <div class="dialog-sheet-handle" aria-hidden="true"></div>
     <div class="command-header">
@@ -733,7 +833,7 @@
           type="search"
           id="command-input"
           class="command-input"
-          placeholder="セクション移動・操作を検索（例: 制作物, RPG, ダーク, コピー）"
+          placeholder="セクション移動・操作を検索（例: 制作物, RPG, 蛍光, コピー）"
           autocomplete="off"
           aria-label="コマンドやセクションを検索"
           aria-controls="command-list"
@@ -751,9 +851,7 @@
     </div>
   </dialog>
 
-  <!-- =========================================================================
-       制作物詳細ダイアログ（PC: DADSモーダル / スマホ: ボトムシート）
-       ========================================================================= -->
+  <!-- 制作物詳細ダイアログ（PC: モーダル / スマホ: ボトムシート） -->
   <dialog class="dads-dialog project-dialog" id="project-dialog" aria-labelledby="project-dialog-title">
     <div class="dialog-sheet-handle" aria-hidden="true"></div>
     <div class="project-dialog-body">
@@ -782,6 +880,6 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=5" defer></script>
+  <script src="./main.js?v=6" defer></script>
 </body>
 </html>
