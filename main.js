@@ -1152,7 +1152,7 @@
             {
               id: 'cmd-shell',
               title: 'インタラクティブ・ターミナルへ移動',
-              desc: '/help /ls /cat で遊べる仮想シェル＆コマンド説明書',
+              desc: 'help / ls / cat で遊べる仮想シェル＆コマンド説明書',
               badge: '移動',
               keywords: 'shell terminal interactive コマンド pokemon minecraft apex mhrise cat ls help',
               run: () => jumpTo('#interactive-terminal'),
@@ -2807,7 +2807,7 @@
     }
 
     /* =========================================================================
-       15. Lab ページ：インタラクティブ・ターミナル（履歴保持・先頭 / 必須・仮想FS）
+       15. Lab ページ：インタラクティブ・ターミナル（履歴保持・標準シェル形式・仮想FS）
        ========================================================================= */
     const shellTerminal = document.getElementById('lab-shell-terminal');
     const shellBody = document.getElementById('lab-shell-body');
@@ -2817,7 +2817,7 @@
 
     if (shellTerminal && shellBody && shellOutput && shellForm && shellInput) {
       const SHELL_PROMPT = '9ga-dev@lab:~$';
-      const PUBLIC_COMMANDS = ['/help', '/ls', '/cat', '/clear'];
+      const PUBLIC_COMMANDS = ['help', 'ls', 'cat', 'clear'];
 
       const VIRTUAL_FILES = {
         'pokemonGO.txt': [
@@ -2927,8 +2927,8 @@
         historyIndex = -1;
         draftCommand = '';
 
-        // /clear は画面を消去して終了
-        if (trimmed === '/clear') {
+        // clear は画面を消去して終了
+        if (trimmed === 'clear') {
           shellOutput.innerHTML = '';
           scrollShellToBottom();
           return;
@@ -2936,38 +2936,26 @@
 
         appendEchoLine(trimmed);
 
-        // 全コマンド先頭 / 必須チェック
-        if (!trimmed.startsWith('/')) {
-          appendShellLine([
-            makeSpan('shell-error', `command not found: ${trimmed}`),
-            document.createTextNode(' '),
-            makeSpan('shell-hint', '(ヒント: コマンドは / から始めます。/help を試してください)'),
-          ]);
-          appendBlankLine();
-          scrollShellToBottom();
-          return;
-        }
-
         const parts = trimmed.split(/\s+/);
         const cmd = parts[0];
         const arg = parts.slice(1).join(' ');
 
-        if (cmd === '/help') {
+        if (cmd === 'help') {
           appendShellLine([makeSpan('shell-file-header', 'Available Commands:')]);
           appendShellLine([
-            makeSpan('term-key', '  /help           : '),
+            makeSpan('term-key', '  help           : '),
             makeSpan('term-val', '使える通常コマンド一覧を表示'),
           ]);
           appendShellLine([
-            makeSpan('term-key', '  /ls             : '),
+            makeSpan('term-key', '  ls             : '),
             makeSpan('term-val', '仮想ファイル一覧を表示'),
           ]);
           appendShellLine([
-            makeSpan('term-key', '  /cat <filename> : '),
+            makeSpan('term-key', '  cat <filename> : '),
             makeSpan('term-val', '指定したファイルの中身を出力'),
           ]);
           appendShellLine([
-            makeSpan('term-key', '  /clear          : '),
+            makeSpan('term-key', '  clear          : '),
             makeSpan('term-val', 'ターミナルの表示履歴を消去'),
           ]);
           appendBlankLine();
@@ -2975,7 +2963,7 @@
           return;
         }
 
-        if (cmd === '/ls') {
+        if (cmd === 'ls') {
           const grid = document.createElement('div');
           grid.className = 'term-line shell-ls-grid';
           FILE_NAMES.forEach((fname) => {
@@ -2987,12 +2975,12 @@
           return;
         }
 
-        if (cmd === '/cat') {
+        if (cmd === 'cat') {
           if (!arg) {
             appendShellLine([
-              makeSpan('shell-error', 'usage: /cat <ファイル名>'),
+              makeSpan('shell-error', 'usage: cat <ファイル名>'),
               document.createTextNode(' '),
-              makeSpan('shell-hint', '(例: /cat pokemonGO.txt)'),
+              makeSpan('shell-hint', '(例: cat pokemonGO.txt)'),
             ]);
           } else if (Object.prototype.hasOwnProperty.call(VIRTUAL_FILES, arg)) {
             renderFileContent(VIRTUAL_FILES[arg]);
@@ -3006,8 +2994,8 @@
           return;
         }
 
-        // 隠しコマンド（/help やコマンド説明書には非掲載）
-        if (cmd === '/sudo') {
+        // 隠しコマンド（help やコマンド説明書には非掲載）
+        if (cmd === 'sudo') {
           appendShellLine([
             makeSpan('shell-error', '[ERROR] 9ga-dev is not in the sudoers file. This incident will be reported.'),
           ]);
@@ -3016,7 +3004,7 @@
           return;
         }
 
-        if (cmd === '/apex') {
+        if (cmd === 'apex') {
           appendShellLine([
             makeSpan('shell-match', '[MATCH]'),
             document.createTextNode(' '),
@@ -3027,7 +3015,7 @@
           return;
         }
 
-        if (cmd === '/creeper') {
+        if (cmd === 'creeper') {
           const miniArt = document.createElement('pre');
           miniArt.className = 'shell-mini-creeper';
           miniArt.textContent = [
@@ -3054,7 +3042,7 @@
           return;
         }
 
-        if (cmd === '/microscope') {
+        if (cmd === 'microscope') {
           toggleTheme();
           appendShellLine([
             makeSpan('shell-system', '[SYSTEM]'),
@@ -3066,11 +3054,11 @@
           return;
         }
 
-        // 未知のスラッシュコマンド
+        // 未定義コマンド
         appendShellLine([
-          makeSpan('shell-error', `command not found: ${cmd}`),
+          makeSpan('shell-error', `command not found: ${trimmed}`),
           document.createTextNode(' '),
-          makeSpan('shell-hint', '(ヒント: /help でコマンド一覧を確認できます)'),
+          makeSpan('shell-hint', '(help でコマンド一覧を確認できます)'),
         ]);
         appendBlankLine();
         scrollShellToBottom();
@@ -3117,23 +3105,23 @@
         if (event.key === 'Tab') {
           const val = shellInput.value;
           if (!val) return;
-          // /cat <file> 補完
-          const catMatch = val.match(/^\/cat\s+(\S*)$/);
+          // cat <file> 補完
+          const catMatch = val.match(/^cat\s+(\S*)$/);
           if (catMatch) {
             const prefix = catMatch[1];
             const matches = FILE_NAMES.filter((f) => f.toLowerCase().startsWith(prefix.toLowerCase()));
             if (matches.length === 1) {
               event.preventDefault();
-              shellInput.value = `/cat ${matches[0]}`;
+              shellInput.value = `cat ${matches[0]}`;
             }
             return;
           }
           // 通常コマンド補完
-          if (val.startsWith('/') && !val.includes(' ')) {
+          if (!val.includes(' ')) {
             const matches = PUBLIC_COMMANDS.filter((c) => c.startsWith(val.toLowerCase()));
             if (matches.length === 1) {
               event.preventDefault();
-              shellInput.value = matches[0] === '/cat' ? '/cat ' : matches[0];
+              shellInput.value = matches[0] === 'cat' ? 'cat ' : matches[0];
             }
           }
         }

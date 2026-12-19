@@ -501,14 +501,14 @@
             <div class="terminal-body terminal-body-shell" id="lab-shell-body">
               <div class="shell-output" id="lab-shell-output">
                 <div class="term-line"><span class="term-status">9ga-dev Interactive Lab Shell</span> <span class="term-muted">v1.0</span></div>
-                <div class="term-line"><span class="term-muted">すべてのコマンドは先頭に / を付けて Enter で実行します（まずは /help や /ls を入力）</span></div>
+                <div class="term-line"><span class="term-muted">コマンドを入力して Enter で実行します（まずは help や ls を入力）</span></div>
                 <div class="term-line term-blank" aria-hidden="true">&nbsp;</div>
               </div>
 
               <form class="shell-input-row" id="lab-shell-form" autocomplete="off">
                 <label class="shell-prompt-label" for="lab-shell-input">
                   <span class="term-prompt">9ga-dev@lab:~$</span>
-                  <span class="visually-hidden">スラッシュコマンドを入力してください（例: /help）</span>
+                  <span class="visually-hidden">コマンドを入力してください（例: help）</span>
                 </label>
                 <input
                   type="text"
@@ -534,50 +534,50 @@
 
           <div class="lab-copy-card glass-surface shell-guide-card">
             <p class="body-text shell-guide-intro">
-              先頭に <code class="inline-code">/</code> を付けたコマンドを入力して、仮想ファイルにまとめたゲームプロフィール等を閲覧できます。実行履歴はリロードまで保持され、ターミナル内をスクロールして見返せます（<kbd class="shell-kbd">↑</kbd><kbd class="shell-kbd">↓</kbd> で履歴呼出、<kbd class="shell-kbd">Tab</kbd> で補完）。
+              コマンドを入力して、仮想ファイルにまとめたゲームプロフィール等を閲覧できます。実行履歴はリロードまで保持され、ターミナル内をスクロールして見返せます（<kbd class="shell-kbd">↑</kbd><kbd class="shell-kbd">↓</kbd> で履歴呼出、<kbd class="shell-kbd">Tab</kbd> で補完）。
             </p>
 
             <h3 class="shell-guide-sub">コマンド一覧（クリックで即実行）</h3>
             <ul class="shell-cheat-list">
               <li>
-                <button type="button" class="shell-cheat-btn" data-shell-cmd="/ls">
-                  <code class="shell-cheat-cmd">/ls</code>
+                <button type="button" class="shell-cheat-btn" data-shell-cmd="ls">
+                  <code class="shell-cheat-cmd">ls</code>
                   <span class="shell-cheat-desc">仮想ファイル一覧を表示</span>
                 </button>
               </li>
               <li>
-                <button type="button" class="shell-cheat-btn" data-shell-cmd="/cat pokemonGO.txt">
-                  <code class="shell-cheat-cmd">/cat pokemonGO.txt</code>
+                <button type="button" class="shell-cheat-btn" data-shell-cmd="cat pokemonGO.txt">
+                  <code class="shell-cheat-cmd">cat pokemonGO.txt</code>
                   <span class="shell-cheat-desc">Pokémon GO プロフィールを表示</span>
                 </button>
               </li>
               <li>
-                <button type="button" class="shell-cheat-btn" data-shell-cmd="/cat minecraft.txt">
-                  <code class="shell-cheat-cmd">/cat minecraft.txt</code>
+                <button type="button" class="shell-cheat-btn" data-shell-cmd="cat minecraft.txt">
+                  <code class="shell-cheat-cmd">cat minecraft.txt</code>
                   <span class="shell-cheat-desc">Minecraft プロフィールを表示</span>
                 </button>
               </li>
               <li>
-                <button type="button" class="shell-cheat-btn" data-shell-cmd="/cat apex.txt">
-                  <code class="shell-cheat-cmd">/cat apex.txt</code>
+                <button type="button" class="shell-cheat-btn" data-shell-cmd="cat apex.txt">
+                  <code class="shell-cheat-cmd">cat apex.txt</code>
                   <span class="shell-cheat-desc">Apex Legends プロフィールを表示</span>
                 </button>
               </li>
               <li>
-                <button type="button" class="shell-cheat-btn" data-shell-cmd="/cat mhrise_sb.txt">
-                  <code class="shell-cheat-cmd">/cat mhrise_sb.txt</code>
+                <button type="button" class="shell-cheat-btn" data-shell-cmd="cat mhrise_sb.txt">
+                  <code class="shell-cheat-cmd">cat mhrise_sb.txt</code>
                   <span class="shell-cheat-desc">モンハンライズ: サンブレイク記録を表示</span>
                 </button>
               </li>
               <li>
-                <button type="button" class="shell-cheat-btn" data-shell-cmd="/help">
-                  <code class="shell-cheat-cmd">/help</code>
+                <button type="button" class="shell-cheat-btn" data-shell-cmd="help">
+                  <code class="shell-cheat-cmd">help</code>
                   <span class="shell-cheat-desc">使える通常コマンド一覧を表示</span>
                 </button>
               </li>
               <li>
-                <button type="button" class="shell-cheat-btn" data-shell-cmd="/clear">
-                  <code class="shell-cheat-cmd">/clear</code>
+                <button type="button" class="shell-cheat-btn" data-shell-cmd="clear">
+                  <code class="shell-cheat-cmd">clear</code>
                   <span class="shell-cheat-desc">ターミナルの表示履歴を消去</span>
                 </button>
               </li>
@@ -667,6 +667,6 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=18" defer></script>
+  <script src="./main.js?v=19" defer></script>
 </body>
 </html>
