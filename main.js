@@ -162,26 +162,29 @@
   }
 
   /* =========================================================================
-     4. ワンクリックコピー（Click to Copy）
+     4. ワンクリックコピー（Click to Copy: 1.5秒間「✓ コピー済み」＋トースト）
      ========================================================================= */
   const bindCopyButton = (btn) => {
+    const labelEl = btn.querySelector('.copy-btn-text');
+    const originalText = labelEl ? labelEl.textContent : '';
+    let resetTimer = null;
+
     btn.addEventListener('click', async () => {
       const text = btn.getAttribute('data-copy-text');
       const label = btn.getAttribute('data-copy-label') || 'テキスト';
       if (!text) return;
 
-      const labelEl = btn.querySelector('.copy-btn-text');
-      const originalText = labelEl ? labelEl.textContent : '';
-
       try {
         await copyToClipboard(text);
+        if (resetTimer) clearTimeout(resetTimer);
         btn.classList.add('is-copied');
-        if (labelEl) labelEl.textContent = 'コピーしました';
+        if (labelEl) labelEl.textContent = 'コピー済み';
         showToast(`${label}をコピーしました`);
-        setTimeout(() => {
+        resetTimer = setTimeout(() => {
           btn.classList.remove('is-copied');
           if (labelEl) labelEl.textContent = originalText;
-        }, 1800);
+          resetTimer = null;
+        }, 1500);
       } catch (e) {
         showToast('コピーに失敗しました');
       }
@@ -189,6 +192,67 @@
   };
 
   document.querySelectorAll('.copy-btn').forEach(bindCopyButton);
+
+  /* =========================================================================
+     4.5 アコーディオンの滑らかな開閉アニメーション（prefers-reduced-motion 対応）
+     ========================================================================= */
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('.dads-accordion').forEach((details) => {
+    const summary = details.querySelector('.dads-accordion-summary');
+    const body = details.querySelector('.dads-accordion-body');
+    if (!summary || !body || typeof body.animate !== 'function') return;
+
+    let currentAnim = null;
+
+    summary.addEventListener('click', (event) => {
+      if (reducedMotionQuery.matches) return;
+      event.preventDefault();
+
+      if (currentAnim) {
+        currentAnim.cancel();
+        currentAnim = null;
+      }
+
+      const isClosing = details.open;
+      const computed = window.getComputedStyle(body);
+      const padTop = computed.paddingTop;
+      const padBottom = computed.paddingBottom;
+
+      if (isClosing) {
+        const startHeight = body.offsetHeight;
+        currentAnim = body.animate(
+          [
+            { height: `${startHeight}px`, paddingTop: padTop, paddingBottom: padBottom, opacity: 1 },
+            { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 },
+          ],
+          { duration: 220, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
+        );
+        currentAnim.onfinish = () => {
+          details.open = false;
+          currentAnim = null;
+        };
+        currentAnim.oncancel = () => {
+          currentAnim = null;
+        };
+      } else {
+        details.open = true;
+        const endHeight = body.scrollHeight;
+        currentAnim = body.animate(
+          [
+            { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 },
+            { height: `${endHeight}px`, paddingTop: padTop, paddingBottom: padBottom, opacity: 1 },
+          ],
+          { duration: 240, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
+        );
+        currentAnim.onfinish = () => {
+          currentAnim = null;
+        };
+        currentAnim.oncancel = () => {
+          currentAnim = null;
+        };
+      }
+    });
+  });
 
   /* =========================================================================
      5. モバイル向けドロワーメニュー

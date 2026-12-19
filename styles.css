@@ -15,7 +15,9 @@
   --color-primary-hover: #00118f;
   --color-primary-active: #000060;
   --color-primary-tint: #e8f1fe;
+  --color-primary-tint-hover: #d4e4fc;
   --color-primary-btn-text: #ffffff;
+  --shadow-card-hover: 0 6px 18px rgba(0, 23, 193, 0.08), 0 2px 6px rgba(26, 26, 28, 0.06);
 
   --color-text: #1a1a1c;          /* 白に対して 17.4:1 */
   --color-text-secondary: #4d4d4d;/* 白に対して 8.5:1 */
@@ -76,10 +78,12 @@
   --color-primary-hover: #a6cbff;
   --color-primary-active: #c2dcff;
   --color-primary-tint: #172844;
+  --color-primary-tint-hover: #21375c;
   --color-primary-btn-bg: #2a6ef0;
   --color-primary-btn-hover: #215cd4;
   --color-primary-btn-active: #1a4bb3;
   --color-primary-btn-text: #ffffff;
+  --shadow-card-hover: 0 8px 22px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(124, 179, 255, 0.12);
 
   --color-text: #f0f4f8;          /* #0f141c に対して 16.5:1 */
   --color-text-secondary: #bcc6d4;/* #0f141c に対して 10.8:1 */
@@ -332,7 +336,7 @@ input:focus-visible,
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s cubic-bezier(0.2, 0, 0, 1);
 }
 
 .header-action-btn:hover {
@@ -342,7 +346,7 @@ input:focus-visible,
 }
 
 .header-action-btn:active {
-  transform: translateY(1px);
+  transform: scale(0.97);
 }
 
 .kbd-hint {
@@ -359,26 +363,46 @@ input:focus-visible,
   line-height: 1.2;
 }
 
-/* テーマ切替アイコン表示制御 */
-.icon-moon,
-.icon-sun {
+/* テーマ切替アイコン表示制御（回転＋フェードの滑らかな切替） */
+.theme-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
 }
 
+.icon-moon,
+.icon-sun {
+  position: absolute;
+  inset: 0;
+  flex-shrink: 0;
+  transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.2, 0, 0, 1);
+}
+
 .icon-moon {
-  display: inline-block;
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
 }
 
 .icon-sun {
-  display: none;
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.75);
+  pointer-events: none;
 }
 
 [data-theme="dark"] .icon-sun {
-  display: inline-block;
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+  pointer-events: auto;
 }
 
 [data-theme="dark"] .icon-moon {
-  display: none;
+  opacity: 0;
+  transform: rotate(45deg) scale(0.75);
+  pointer-events: none;
 }
 
 /* 控えめなツールチップ（PCホバー・フォーカス時） */
@@ -448,6 +472,13 @@ input:focus-visible,
 
 .menu-toggle:hover {
   background-color: var(--color-surface-muted);
+}
+
+.menu-toggle:active,
+.drawer-close:active,
+.dialog-esc-btn:active,
+.toast-close:active {
+  transform: scale(0.97);
 }
 
 /* モバイルドロワー */
@@ -660,7 +691,7 @@ input:focus-visible,
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s cubic-bezier(0.2, 0, 0, 1);
 }
 
 .copy-btn-inline {
@@ -675,7 +706,13 @@ input:focus-visible,
 }
 
 .copy-btn:active {
-  transform: translateY(1px);
+  transform: scale(0.97);
+}
+
+.copy-btn .icon-copy,
+.copy-btn .icon-check {
+  flex-shrink: 0;
+  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.2, 0, 0, 1);
 }
 
 .copy-btn .icon-check {
@@ -683,9 +720,9 @@ input:focus-visible,
 }
 
 .copy-btn.is-copied {
-  background-color: var(--color-primary-tint);
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+  background-color: var(--color-status-acquired-bg);
+  border-color: var(--color-status-acquired-border);
+  color: var(--color-status-acquired-text);
 }
 
 .copy-btn.is-copied .icon-copy {
@@ -694,6 +731,18 @@ input:focus-visible,
 
 .copy-btn.is-copied .icon-check {
   display: inline-block;
+  animation: copy-check-pop 0.24s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes copy-check-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* ==========================================================================
@@ -938,6 +987,14 @@ input:focus-visible,
   font-size: 15px;
   font-weight: 700;
   line-height: 1.2;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.chip-label:hover {
+  background-color: var(--color-primary-tint-hover);
+  border-color: var(--color-primary-hover);
+  color: var(--color-primary-hover);
+  transform: translateY(-1px);
 }
 
 /* ==========================================================================
@@ -960,11 +1017,13 @@ input:focus-visible,
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   overflow: hidden;
-  transition: border-color 0.15s ease;
+  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .dads-card:hover {
+  transform: translateY(-2px);
   border-color: var(--color-primary);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .card-main {
@@ -1092,11 +1151,11 @@ input:focus-visible,
   letter-spacing: 0.02em;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.12s cubic-bezier(0.2, 0, 0, 1);
 }
 
 .dads-btn:active {
-  transform: translateY(1px);
+  transform: scale(0.97);
 }
 
 .dads-btn-primary {
@@ -1316,6 +1375,7 @@ input:focus-visible,
 
 .dads-accordion-body {
   padding: 4px 16px 20px 62px;
+  overflow: hidden;
 }
 
 .study-dl {
@@ -1721,14 +1781,31 @@ input:focus-visible,
   }
 
   .dads-dialog[open],
-  .toast-item {
-    animation: none;
+  .toast-item,
+  .copy-btn.is-copied .icon-check {
+    animation: none !important;
+  }
+
+  .dads-card:hover,
+  .chip-label:hover,
+  .dads-btn:active,
+  .header-action-btn:active,
+  .copy-btn:active,
+  .menu-toggle:active,
+  .drawer-close:active,
+  .dialog-esc-btn:active,
+  .toast-close:active,
+  .icon-moon,
+  .icon-sun,
+  [data-theme="dark"] .icon-moon,
+  [data-theme="dark"] .icon-sun {
+    transform: none !important;
   }
 
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
+    transition: none !important;
   }
 }
 
