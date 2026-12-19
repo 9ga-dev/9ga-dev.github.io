@@ -1245,6 +1245,183 @@ input:focus-visible,
   line-height: 1.45;
 }
 
+/* ==========================================================================
+   インラインゲーム埋め込みプレイヤー（16:9 iframe＋スクロール干渉防止オーバーレイ）
+   ========================================================================== */
+.game-embed {
+  margin-bottom: var(--space-3);
+  border-radius: 16px;
+  border: 1px solid var(--color-glass-border);
+  background-color: var(--color-glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-glass);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.game-embed.is-playing {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.game-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  background-color: var(--color-surface-muted);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.game-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.game-status-pill::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: var(--color-border);
+  transition: background-color 0.2s ease;
+}
+
+.game-embed.is-playing .game-status-pill {
+  color: var(--color-primary);
+}
+
+.game-embed.is-playing .game-status-pill::before {
+  background-color: var(--color-accent);
+}
+
+.game-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.game-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 13px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.game-ctrl-btn:hover {
+  background-color: var(--color-primary-tint);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.game-ctrl-btn:active {
+  transform: scale(0.97);
+}
+
+.game-ctrl-primary {
+  background-color: var(--color-primary-btn-bg);
+  color: var(--color-primary-btn-text);
+  border-color: var(--color-primary-btn-bg);
+}
+
+.game-ctrl-primary:hover {
+  background-color: var(--color-primary-btn-hover);
+  border-color: var(--color-primary-btn-hover);
+  color: var(--color-primary-btn-text);
+}
+
+.game-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #070B14;
+  overflow: hidden;
+}
+
+.game-stage:fullscreen,
+.game-stage:-webkit-full-screen {
+  width: 100vw;
+  height: 100vh;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+.game-iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.game-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  cursor: pointer;
+}
+
+.game-overlay[hidden] {
+  display: none;
+}
+
+.game-overlay-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(15, 23, 42, 0.88);
+  color: #FFFFFF;
+  border: 1px solid rgba(45, 212, 191, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  transition: transform 0.16s cubic-bezier(0.2, 0, 0, 1), background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.game-overlay:hover .game-overlay-badge {
+  transform: translateY(-2px);
+  background-color: rgba(15, 23, 42, 0.96);
+  border-color: #2DD4BF;
+}
+
+.game-overlay:active .game-overlay-badge {
+  transform: scale(0.97);
+}
+
 .card-dl {
   display: flex;
   flex-direction: column;
@@ -1996,6 +2173,9 @@ input:focus-visible,
   .dialog-esc-btn:active,
   .toast-close:active,
   .filter-tab:active,
+  .game-ctrl-btn:active,
+  .game-overlay:hover .game-overlay-badge,
+  .game-overlay:active .game-overlay-badge,
   .icon-moon,
   .icon-sun,
   [data-theme="dark"] .icon-moon,
@@ -2103,6 +2283,45 @@ input:focus-visible,
 
   .card-sub .dads-btn {
     width: 100%;
+  }
+
+  /* スマホ時はタイトル画面プレビューを残しつつ「全画面／別タブでプレイ」を目立たせる */
+  .game-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .game-toolbar-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .game-ctrl-btn {
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .game-ctrl-primary {
+    grid-column: 1 / -1;
+  }
+
+  .game-ctrl-external {
+    background-color: var(--color-primary-tint);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .game-overlay {
+    padding: 10px;
+  }
+
+  .game-overlay-badge {
+    font-size: 12.5px;
+    padding: 6px 12px;
   }
 
   .dads-accordion-summary {

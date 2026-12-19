@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=7">
+  <link rel="stylesheet" href="./styles.css?v=8">
 </head>
 <body id="top">
   <!-- 背景演出レイヤー（ライト: 光学顕微鏡コースティクス / ダーク: 蛍光顕微鏡トポグラフィック等高線） -->
@@ -373,11 +373,71 @@
           </div>
 
           <div class="card-grid">
-            <!-- カード1：2D生化学RPG -->
+            <!-- カード1：2D生化学RPG（インライン埋め込みプレイ対応） -->
             <article class="dads-card dads-card-featured glass-surface holo-card reveal">
               <div class="card-main">
                 <p class="card-category">Webアプリ / ブラウザゲーム</p>
                 <h3 class="card-title">2D生化学RPG（ブラウザゲーム）</h3>
+
+                <!-- インライン埋め込みゲームプレイヤー -->
+                <div class="game-embed" id="rpg-embed">
+                  <div class="game-toolbar">
+                    <span class="game-status-pill" id="rpg-status-pill">プレビュー中</span>
+                    <div class="game-toolbar-actions">
+                      <button type="button" class="game-ctrl-btn game-ctrl-primary" id="rpg-fullscreen-btn">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                          <path d="M7 14H5v5h5v-2H7v-3Zm-2-4h2V7h3V5H5v5Zm12 7h-3v2h5v-5h-2v3ZM14 5v2h3v3h2V5h-5Z" fill="currentColor"/>
+                        </svg>
+                        <span id="rpg-fullscreen-label">全画面でプレイ</span>
+                      </button>
+                      <button type="button" class="game-ctrl-btn" id="rpg-reload-btn">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                          <path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35Z" fill="currentColor"/>
+                        </svg>
+                        <span>リロード</span>
+                      </button>
+                      <a
+                        class="game-ctrl-btn game-ctrl-external"
+                        href="https://9ga-dev.github.io/anti-ability-demo/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                          <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" fill="currentColor"/>
+                        </svg>
+                        <span>別タブで開く</span>
+                        <span class="visually-hidden">（新しいタブで開きます）</span>
+                      </a>
+                    </div>
+                  </div>
+
+                  <div class="game-stage" id="rpg-stage">
+                    <iframe
+                      id="rpg-iframe"
+                      class="game-iframe"
+                      src="https://9ga-dev.github.io/anti-ability-demo/"
+                      title="2D生化学RPG（ブラウザゲーム）プレイ画面"
+                      loading="lazy"
+                      allow="fullscreen; autoplay"
+                      allowfullscreen
+                    ></iframe>
+
+                    <button
+                      type="button"
+                      class="game-overlay"
+                      id="rpg-overlay"
+                      aria-label="クリックして2D生化学RPGをプレイ"
+                    >
+                      <span class="game-overlay-badge">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                          <path d="M8 5v14l11-7L8 5Z" fill="currentColor"/>
+                        </svg>
+                        <span>クリックしてプレイ</span>
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
                 <dl class="card-dl">
                   <div class="card-dl-item">
                     <dt>概要</dt>
@@ -880,6 +940,6 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=6" defer></script>
+  <script src="./main.js?v=7" defer></script>
 </body>
 </html>
