@@ -2030,6 +2030,102 @@ input:focus-visible,
 }
 
 /* ==========================================================================
+   3D蛍光タンパク質（GFP）顕微鏡観察窓ウィジェット（PCカード／スマホ丸型窓）
+   ========================================================================== */
+.gfp-widget {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 90;
+  width: 184px;
+  border-radius: 22px;
+  padding: 10px 10px 12px;
+  overflow: visible;
+  --gfp-energy: 0;
+  --gfp-aura-color: rgba(13, 148, 136, 0.30);
+  --gfp-aura-secondary: rgba(56, 189, 248, 0.22);
+  --gfp-scale-x: 1;
+  --gfp-scale-y: 1;
+  transform: scale(var(--gfp-scale-x), var(--gfp-scale-y));
+  transform-origin: center bottom;
+  box-shadow:
+    var(--shadow-glass),
+    0 0 calc(14px + var(--gfp-energy) * 30px) var(--gfp-aura-color);
+  transition: border-color 0.25s ease;
+}
+
+[data-theme="dark"] .gfp-widget {
+  --gfp-aura-color: rgba(45, 212, 191, 0.32);
+  --gfp-aura-secondary: rgba(56, 189, 248, 0.26);
+}
+
+.gfp-widget.is-energized {
+  border-color: var(--gfp-aura-color);
+}
+
+.gfp-aura {
+  position: absolute;
+  inset: -18px;
+  z-index: -1;
+  border-radius: 34px;
+  pointer-events: none;
+  opacity: calc(0.28 + var(--gfp-energy) * 0.72);
+  transform: scale(calc(0.92 + var(--gfp-energy) * 0.28));
+  background: radial-gradient(
+    circle at 50% 48%,
+    var(--gfp-aura-color) 0%,
+    var(--gfp-aura-secondary) 44%,
+    transparent 74%
+  );
+  filter: blur(14px);
+}
+
+.gfp-stage-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
+.gfp-canvas {
+  display: block;
+  width: 164px;
+  height: 152px;
+  border-radius: 14px;
+}
+
+.gfp-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.gfp-label-main {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--color-primary);
+}
+
+.gfp-label-sub {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+/* ==========================================================================
    トースト通知 & フッター
    ========================================================================== */
 .toast-container {
@@ -2197,6 +2293,8 @@ input:focus-visible,
   .game-ctrl-btn:active,
   .game-overlay:hover .game-overlay-badge,
   .game-overlay:active .game-overlay-badge,
+  .gfp-widget,
+  .gfp-aura,
   .icon-moon,
   .icon-sun,
   [data-theme="dark"] .icon-moon,
@@ -2242,6 +2340,57 @@ input:focus-visible,
   }
 
   .kbd-hint {
+    display: none;
+  }
+
+  /* スマホ・タブレット（959px以下）：画面右下のコンパクト丸型フローティング観察窓 */
+  .gfp-widget {
+    right: 14px;
+    bottom: 18px;
+    width: 68px;
+    height: 68px;
+    padding: 0;
+    border-radius: 9999px;
+  }
+
+  .gfp-aura {
+    inset: -12px;
+    border-radius: 9999px;
+  }
+
+  .gfp-stage-btn {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+    gap: 0;
+    border-radius: 9999px;
+  }
+
+  .gfp-canvas {
+    width: 66px;
+    height: 66px;
+    border-radius: 9999px;
+  }
+
+  .gfp-label {
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    transform: translateX(-50%);
+    padding: 1px 7px;
+    border-radius: 9999px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-glass-border);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+  }
+
+  .gfp-label-main {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  .gfp-label-sub {
     display: none;
   }
 }

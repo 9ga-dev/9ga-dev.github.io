@@ -163,6 +163,7 @@
         localStorage.setItem(THEME_KEY, nextTheme);
       } catch (e) {}
       syncThemeUI(nextTheme);
+      window.dispatchEvent(new CustomEvent('portfolio-theme-change', { detail: { theme: nextTheme } }));
       showToast(
         nextTheme === 'dark'
           ? '蛍光顕微鏡テーマ（ダーク）に切り替えました'
@@ -1011,6 +1012,436 @@
           }
         }
       });
+    }
+    /* =========================================================================
+       12. 3D蛍光タンパク質（GFP）スクロール連動観察窓ウィジェット
+           - 11本鎖 βバレル＋中央 αヘリックス＋発色団コアを Canvas 3D 描画
+           - スクロール速度連動回転・慣性減速・蛍光オーラ＆パーティクル・自動スリープ
+       ========================================================================= */
+    const gfpWidget = document.getElementById('gfp-widget');
+    const gfpCanvas = document.getElementById('gfp-canvas');
+    const gfpStageBtn = document.getElementById('gfp-stage-btn');
+
+    if (gfpWidget && gfpCanvas && gfpStageBtn) {
+      const ctx = gfpCanvas.getContext('2d');
+      if (ctx) {
+        // 3D GFP 構造データ生成（11本 βストランド＋ターンループ＋中央 αヘリックス）
+        const segments = [];
+        const STRANDS = 11;
+        const BARREL_R = 0.62;
+        const HALF_H = 0.72;
+        const TWIST = 0.42;
+
+        const barrelPoint = (strandIdx, t) => {
+          const baseAngle = (Math.PI * 2 * strandIdx) / STRANDS;
+          const y = -HALF_H + t * (HALF_H * 2);
+          const theta = baseAngle + y * TWIST;
+          // わずかに中央が膨らむ樽型プロファイル
+          const bulge = 1 + 0.08 * Math.cos((t - 0.5) * Math.PI);
+          return {
+            x: Math.cos(theta) * BARREL_R * bulge,
+            y,
+            z: Math.sin(theta) * BARREL_R * bulge,
+          };
+        };
+
+        // 11本の βストランドリボン
+        for (let s = 0; s < STRANDS; s++) {
+          const steps = 7;
+          for (let i = 0; i < steps; i++) {
+            const t0 = i / steps;
+            const t1 = (i + 1) / steps;
+            segments.push({
+              kind: 'strand',
+              strand: s,
+              t: (t0 + t1) * 0.5,
+              a: barrelPoint(s, t0),
+              b: barrelPoint(s, t1),
+            });
+          }
+
+          // 上下の隣接ストランドを繋ぐ βターンループ
+          const next = (s + 1) % STRANDS;
+          const isTop = s % 2 === 0;
+          const endT = isTop ? 1 : 0;
+          const p0 = barrelPoint(s, endT);
+          const p2 = barrelPoint(next, endT);
+          const archY = isTop ? HALF_H + 0.14 : -HALF_H - 0.14;
+          const mid = {
+            x: (p0.x + p2.x) * 0.48,
+            y: archY,
+            z: (p0.z + p2.z) * 0.48,
+          };
+          segments.push({ kind: 'loop', strand: s, t: endT, a: p0, b: mid });
+          segments.push({ kind: 'loop', strand: s, t: endT, a: mid, b: p2 });
+        }
+
+        // 中央を貫く αヘリックス（発色団を保持）
+        const HELIX_STEPS = 30;
+        const HELIX_R = 0.17;
+        const HELIX_TURNS = 3.5;
+        let prevH = null;
+        for (let i = 0; i <= HELIX_STEPS; i++) {
+          const t = i / HELIX_STEPS;
+          const angle = t * Math.PI * 2 * HELIX_TURNS;
+          const pt = {
+            x: Math.cos(angle) * HELIX_R,
+            y: -0.58 + t * 1.16,
+            z: Math.sin(angle) * HELIX_R,
+          };
+          if (prevH) {
+            segments.push({ kind: 'helix', strand: 0, t, a: prevH, b: pt });
+          }
+          prevH = pt;
+        }
+
+        // 状態管理（回転角・角速度・蛍光エネルギー・色相位相・ぷるんバウンス・パーティクル）
+        let rotY = 0.45;
+        let rotX = 0.28;
+        let velY = 0;
+        let velX = 0;
+        let energy = 0;
+        let huePhase = 0;
+        let bouncePos = 0;
+        let bounceVel = 0;
+        let lastScrollY = window.scrollY;
+        let rafId = null;
+        const particles = [];
+
+        let cssW = 164;
+        let cssH = 152;
+
+        const syncCanvasSize = () => {
+          const rect = gfpCanvas.getBoundingClientRect();
+          cssW = Math.max(60, Math.round(rect.width) || 164);
+          cssH = Math.max(60, Math.round(rect.height) || 152);
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          gfpCanvas.width = Math.round(cssW * dpr);
+          gfpCanvas.height = Math.round(cssH * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+
+        const spawnParticles = (count, boost = 1) => {
+          if (isReducedMotion()) return;
+          const cx = cssW * 0.5;
+          const cy = cssH * 0.5;
+          const maxR = Math.min(cssW, cssH) * 0.22;
+          for (let i = 0; i < count; i++) {
+            if (particles.length >= 28) particles.shift();
+            const ang = Math.random() * Math.PI * 2;
+            const spd = (0.45 + Math.random() * 1.15) * boost;
+            const paletteHues = [165, 192, 272, 318];
+            const hue = paletteHues[Math.floor(Math.random() * paletteHues.length)] + (Math.random() * 18 - 9);
+            particles.push({
+              x: cx + Math.cos(ang) * (Math.random() * maxR),
+              y: cy + Math.sin(ang) * (Math.random() * maxR),
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 0.25,
+              r: 1.3 + Math.random() * 2.1,
+              life: 1,
+              decay: 0.022 + Math.random() * 0.018,
+              hue,
+            });
+          }
+        };
+
+        const project = (p, cosY, sinY, cosX, sinX, scale, cx, cy) => {
+          const x1 = p.x * cosY + p.z * sinY;
+          const z1 = -p.x * sinY + p.z * cosY;
+          const y2 = p.y * cosX - z1 * sinX;
+          const z2 = p.y * sinX + z1 * cosX;
+          const perspective = 3.2 / (3.35 - z2);
+          return {
+            x: cx + x1 * scale * perspective,
+            y: cy + y2 * scale * perspective,
+            z: z2,
+            p: perspective,
+          };
+        };
+
+        const lerp = (a, b, t) => a + (b - a) * t;
+
+        const getFluorescentHue = (offsetDeg) => {
+          const isDark = getCurrentTheme() === 'dark';
+          const restHue = isDark ? 186 : 173; // Dark: Cyan / Light: Teal
+          // シアン(190) ⇄ エメラルド(158) ⇄ 紫(272) ⇄ マゼンタ(322)
+          const cycleStops = [190, 158, 272, 322, 190];
+          const pos = (((huePhase + offsetDeg) % 360) + 360) % 360;
+          const scaled = (pos / 360) * 4;
+          const idx = Math.floor(scaled);
+          const frac = scaled - idx;
+          const activeHue = lerp(cycleStops[idx], cycleStops[idx + 1], frac);
+          return lerp(restHue, activeHue, Math.min(energy * 1.15, 1));
+        };
+
+        const syncWidgetCSS = () => {
+          const isDark = getCurrentTheme() === 'dark';
+          const h1 = getFluorescentHue(0);
+          const h2 = getFluorescentHue(95);
+          const sat = isDark ? 88 : 76;
+          const light = isDark ? 60 : 44;
+          const alpha1 = (isDark ? 0.28 : 0.22) + energy * 0.44;
+          const alpha2 = (isDark ? 0.22 : 0.16) + energy * 0.34;
+
+          gfpWidget.style.setProperty('--gfp-energy', energy.toFixed(3));
+          gfpWidget.style.setProperty(
+            '--gfp-aura-color',
+            `hsla(${h1.toFixed(1)}, ${sat}%, ${light}%, ${alpha1.toFixed(3)})`
+          );
+          gfpWidget.style.setProperty(
+            '--gfp-aura-secondary',
+            `hsla(${h2.toFixed(1)}, ${sat}%, ${light}%, ${alpha2.toFixed(3)})`
+          );
+          gfpWidget.style.setProperty('--gfp-scale-x', (1 + bouncePos).toFixed(4));
+          gfpWidget.style.setProperty('--gfp-scale-y', (1 - bouncePos * 0.72).toFixed(4));
+          gfpWidget.classList.toggle('is-energized', energy > 0.08);
+        };
+
+        const renderFrame = () => {
+          ctx.clearRect(0, 0, cssW, cssH);
+          const cx = cssW * 0.5;
+          const cy = cssH * 0.5;
+          const scale = Math.min(cssW, cssH) * 0.38;
+          const isDark = getCurrentTheme() === 'dark';
+          const compact = cssW < 90;
+
+          const cosY = Math.cos(rotY);
+          const sinY = Math.sin(rotY);
+          const cosX = Math.cos(rotX);
+          const sinX = Math.sin(rotX);
+
+          // 1. キャンバス内部の蛍光オーラ背景
+          const auraH1 = getFluorescentHue(0);
+          const auraH2 = getFluorescentHue(110);
+          const auraGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.min(cssW, cssH) * (0.42 + energy * 0.12));
+          auraGrad.addColorStop(0, `hsla(${auraH1}, 90%, ${isDark ? 62 : 48}%, ${(0.18 + energy * 0.28).toFixed(3)})`);
+          auraGrad.addColorStop(0.55, `hsla(${auraH2}, 85%, ${isDark ? 56 : 46}%, ${(0.07 + energy * 0.16).toFixed(3)})`);
+          auraGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = auraGrad;
+          ctx.fillRect(0, 0, cssW, cssH);
+
+          // 2. 背面〜前面へ Zソートして 3D リボン描画
+          const projected = segments.map((seg) => {
+            const pa = project(seg.a, cosY, sinY, cosX, sinX, scale, cx, cy);
+            const pb = project(seg.b, cosY, sinY, cosX, sinX, scale, cx, cy);
+            return { seg, pa, pb, z: (pa.z + pb.z) * 0.5 };
+          });
+
+          // 発色団コア（中心原点）をソート対象に含める
+          const coreP = project({ x: 0, y: 0, z: 0 }, cosY, sinY, cosX, sinX, scale, cx, cy);
+          projected.push({ isCore: true, pa: coreP, z: coreP.z });
+          projected.sort((u, v) => u.z - v.z);
+
+          ctx.lineCap = 'round';
+          for (const item of projected) {
+            if (item.isCore) {
+              const coreR = (compact ? 6.5 : 13) * (1 + energy * 0.35);
+              const coreHue = getFluorescentHue(35);
+              const g = ctx.createRadialGradient(item.pa.x, item.pa.y, 1, item.pa.x, item.pa.y, coreR);
+              g.addColorStop(0, `hsla(${coreHue}, 100%, ${isDark ? 88 : 74}%, ${(0.88 + energy * 0.12).toFixed(2)})`);
+              g.addColorStop(0.45, `hsla(${coreHue}, 95%, ${isDark ? 64 : 48}%, ${(0.45 + energy * 0.3).toFixed(2)})`);
+              g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+              ctx.fillStyle = g;
+              ctx.beginPath();
+              ctx.arc(item.pa.x, item.pa.y, coreR, 0, Math.PI * 2);
+              ctx.fill();
+              continue;
+            }
+
+            const depthNorm = Math.min(Math.max((item.z + 0.85) / 1.7, 0), 1);
+            const { seg, pa, pb } = item;
+            const hueOffset = seg.kind === 'helix' ? 40 : seg.strand * 22 + seg.t * 48;
+            const hue = getFluorescentHue(hueOffset);
+            const sat = isDark ? 88 : 74;
+            const lightBase = isDark ? 42 + depthNorm * 30 : 32 + depthNorm * 22;
+            const alpha = seg.kind === 'loop' ? 0.32 + depthNorm * 0.36 : 0.44 + depthNorm * 0.52;
+
+            let lineW = compact ? 2.4 : 4.6;
+            if (seg.kind === 'helix') lineW = compact ? 2.1 : 3.8;
+            if (seg.kind === 'loop') lineW = compact ? 1.2 : 1.9;
+            lineW *= (0.72 + depthNorm * 0.42);
+
+            // 控えめな蛍光グロー層（前面・エネルギー上昇時）
+            if (seg.kind !== 'loop' && (energy > 0.06 || isDark)) {
+              ctx.strokeStyle = `hsla(${hue}, 95%, ${isDark ? 65 : 50}%, ${(alpha * (0.16 + energy * 0.25)).toFixed(3)})`;
+              ctx.lineWidth = lineW * 2.1;
+              ctx.beginPath();
+              ctx.moveTo(pa.x, pa.y);
+              ctx.lineTo(pb.x, pb.y);
+              ctx.stroke();
+            }
+
+            // リボン本体
+            ctx.strokeStyle = `hsla(${hue}, ${sat}%, ${lightBase}%, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = lineW;
+            ctx.beginPath();
+            ctx.moveTo(pa.x, pa.y);
+            ctx.lineTo(pb.x, pb.y);
+            ctx.stroke();
+
+            // リボン中央のスペキュラハイライト
+            if (seg.kind === 'strand' && depthNorm > 0.45) {
+              ctx.strokeStyle = `hsla(${hue}, 100%, ${isDark ? 86 : 78}%, ${((depthNorm - 0.45) * 0.72).toFixed(3)})`;
+              ctx.lineWidth = Math.max(0.8, lineW * 0.28);
+              ctx.beginPath();
+              ctx.moveTo(pa.x, pa.y);
+              ctx.lineTo(pb.x, pb.y);
+              ctx.stroke();
+            }
+          }
+
+          // 3. 蛍光パーティクル（スクロール中・タップ時にふわっと放出）
+          for (const pt of particles) {
+            const pGrad = ctx.createRadialGradient(pt.x, pt.y, 0.2, pt.x, pt.y, pt.r * 2.6);
+            pGrad.addColorStop(0, `hsla(${pt.hue}, 100%, ${isDark ? 82 : 62}%, ${(pt.life * 0.95).toFixed(3)})`);
+            pGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = pGrad;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.r * 2.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        };
+
+        const tick = () => {
+          rotY += velY;
+          rotX += velX;
+          // X軸は極端に傾きすぎないよう緩やかに基準角度へ戻す
+          rotX += (0.28 - rotX) * 0.035;
+
+          // 滑らかな慣性減衰（Inertia / Smooth damping）
+          velY *= 0.92;
+          velX *= 0.90;
+          energy *= 0.955;
+
+          // 色相変化の速度はスクロールエネルギーに連動
+          huePhase = (huePhase + 1.4 + energy * 9.5) % 360;
+
+          // ぷるん！弾性スプリング物理
+          const stiffness = 0.24;
+          const damping = 0.74;
+          bounceVel += -bouncePos * stiffness;
+          bounceVel *= damping;
+          bouncePos += bounceVel;
+
+          // パーティクル更新
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const pt = particles[i];
+            pt.x += pt.vx;
+            pt.y += pt.vy;
+            pt.vx *= 0.97;
+            pt.vy *= 0.97;
+            pt.life -= pt.decay;
+            if (pt.life <= 0) {
+              particles.splice(i, 1);
+            }
+          }
+
+          syncWidgetCSS();
+          renderFrame();
+
+          const stillActive =
+            Math.abs(velY) > 0.0006 ||
+            Math.abs(velX) > 0.0006 ||
+            energy > 0.004 ||
+            Math.abs(bouncePos) > 0.001 ||
+            Math.abs(bounceVel) > 0.001 ||
+            particles.length > 0;
+
+          if (stillActive && !isReducedMotion()) {
+            rafId = window.requestAnimationFrame(tick);
+          } else {
+            velY = 0;
+            velX = 0;
+            energy = 0;
+            bouncePos = 0;
+            bounceVel = 0;
+            particles.length = 0;
+            rafId = null;
+            syncWidgetCSS();
+            renderFrame();
+          }
+        };
+
+        const wakeLoop = () => {
+          if (isReducedMotion()) {
+            energy = 0;
+            bouncePos = 0;
+            syncWidgetCSS();
+            renderFrame();
+            return;
+          }
+          if (rafId === null) {
+            rafId = window.requestAnimationFrame(tick);
+          }
+        };
+
+        const triggerBounceSpin = (strength = 1) => {
+          if (isReducedMotion()) {
+            rotY += 0.35;
+            syncWidgetCSS();
+            renderFrame();
+            return;
+          }
+          bounceVel = 0.16 * strength;
+          velY += 0.13 * strength;
+          velX += 0.035 * strength;
+          energy = Math.min(1, Math.max(energy, 0.58 * strength));
+          spawnParticles(6, strength);
+          wakeLoop();
+        };
+
+        // スクロール連動：速度と量に応じて回転＆オーラ＆パーティクル発生
+        window.addEventListener(
+          'scroll',
+          () => {
+            const currentY = window.scrollY;
+            const delta = currentY - lastScrollY;
+            lastScrollY = currentY;
+            if (Math.abs(delta) < 0.5) return;
+
+            if (isReducedMotion()) return;
+
+            const clamped = Math.max(-140, Math.min(140, delta));
+            velY += clamped * 0.0032;
+            velX += clamped * 0.0008;
+            velY = Math.max(-0.38, Math.min(0.38, velY));
+            velX = Math.max(-0.12, Math.min(0.12, velX));
+
+            const speedBoost = Math.min(Math.abs(clamped) / 42, 1);
+            energy = Math.min(1, Math.max(energy, 0.28 + speedBoost * 0.72));
+
+            if (Math.abs(delta) > 6 && Math.random() < 0.55 + speedBoost * 0.35) {
+              spawnParticles(speedBoost > 0.5 ? 2 : 1, 0.7 + speedBoost * 0.6);
+            }
+            wakeLoop();
+          },
+          { passive: true }
+        );
+
+        // ホバー＆タップで「ぷるん」と弾んで回転
+        gfpStageBtn.addEventListener('mouseenter', () => triggerBounceSpin(0.85));
+        gfpStageBtn.addEventListener('click', () => triggerBounceSpin(1.15));
+
+        window.addEventListener('portfolio-theme-change', () => {
+          syncWidgetCSS();
+          renderFrame();
+        });
+
+        window.addEventListener(
+          'resize',
+          () => {
+            syncCanvasSize();
+            syncWidgetCSS();
+            renderFrame();
+          },
+          { passive: true }
+        );
+
+        // 初期描画（静止1フレーム描いて即スリープ）
+        syncCanvasSize();
+        syncWidgetCSS();
+        renderFrame();
+      }
     }
   };
 
