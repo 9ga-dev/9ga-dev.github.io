@@ -258,36 +258,102 @@
   }
 
   /* =========================================================================
-     6. スクロールスパイ（現在閲覧中セクションのナビ強調）
+     6. スクロールスパイ（左INDEXカード＋上部ヘッダーナビ連動）
      ========================================================================= */
   const navLinks = Array.from(document.querySelectorAll('.header-nav .nav-link[href^="#"]'));
-  const observedSections = navLinks
-    .map((link) => document.querySelector(link.getAttribute('href')))
-    .filter(Boolean);
+  const indexLinks = Array.from(document.querySelectorAll('.sidebar-index .index-link[data-spy-target]'));
 
-  if ('IntersectionObserver' in window && observedSections.length > 0) {
-    const navObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const activeHref = `#${entry.target.id}`;
-            navLinks.forEach((link) => {
-              if (link.getAttribute('href') === activeHref) {
-                link.setAttribute('aria-current', 'location');
-              } else {
-                link.removeAttribute('aria-current');
-              }
-            });
-          }
-        });
+  const spyTargets = [
+    { id: 'profile', navId: 'profile' },
+    { id: 'projects', navId: 'projects' },
+    { id: 'certifications', navId: 'certifications' },
+    { id: 'certifications-list', navId: 'certifications' },
+    { id: 'study-materials', navId: 'certifications' },
+  ]
+    .map((item) => ({ ...item, el: document.getElementById(item.id) }))
+    .filter((item) => item.el);
+
+  const setActiveSpy = (targetId) => {
+    const matched = spyTargets.find((t) => t.id === targetId);
+    const activeNavId = matched ? matched.navId : targetId;
+
+    indexLinks.forEach((link) => {
+      const isCurrent = link.getAttribute('data-spy-target') === targetId;
+      link.classList.toggle('is-active', isCurrent);
+      if (isCurrent) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+
+    navLinks.forEach((link) => {
+      if (link.getAttribute('href') === `#${activeNavId}`) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  };
+
+  if ('IntersectionObserver' in window && spyTargets.length > 0) {
+    const syncActiveSpy = () => {
+      if (window.scrollY < 80) {
+        setActiveSpy(spyTargets[0].id);
+        return;
+      }
+      const nearBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+      if (nearBottom) {
+        setActiveSpy(spyTargets[spyTargets.length - 1].id);
+        return;
+      }
+
+      const thresholdY = 140;
+      let currentId = spyTargets[0].id;
+      for (const item of spyTargets) {
+        if (item.el.getBoundingClientRect().top <= thresholdY) {
+          currentId = item.id;
+        }
+      }
+      setActiveSpy(currentId);
+    };
+
+    const spyObserver = new IntersectionObserver(
+      () => {
+        syncActiveSpy();
       },
       {
-        rootMargin: '-28% 0px -55% 0px',
-        threshold: 0,
+        rootMargin: '-12% 0px -65% 0px',
+        threshold: [0, 0.1, 0.5],
       }
     );
 
-    observedSections.forEach((sec) => navObserver.observe(sec));
+    spyTargets.forEach((item) => spyObserver.observe(item.el));
+
+    let spyTicking = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!spyTicking) {
+          window.requestAnimationFrame(() => {
+            syncActiveSpy();
+            spyTicking = false;
+          });
+          spyTicking = true;
+        }
+      },
+      { passive: true }
+    );
+
+    indexLinks.forEach((link) => {
+      link.addEventListener('click', () => {
+        const id = link.getAttribute('data-spy-target');
+        if (id) setActiveSpy(id);
+      });
+    });
+
+    syncActiveSpy();
   }
 
   /* =========================================================================

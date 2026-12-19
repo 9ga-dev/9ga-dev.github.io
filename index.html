@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+Mono:wght@400;700&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=3">
+  <link rel="stylesheet" href="./styles.css?v=4">
 </head>
 <body id="top">
   <!-- キーボード操作向けスキップリンク -->
@@ -193,83 +193,112 @@
       </div>
     </section>
 
-    <!-- 1. 自己紹介（Profile） -->
-    <section id="profile" class="section reveal" aria-labelledby="heading-profile">
-      <div class="container">
-        <h2 id="heading-profile" class="section-heading">
-          <span class="section-heading-text">自己紹介</span>
-          <span class="section-heading-sub">Profile</span>
-        </h2>
-
-        <div class="profile-body">
-          <p class="body-text">
-            大学では <em>in silico</em>（計算科学・シミュレーション）系の分野を専攻しています。就職後は事業会社の財務管理部門に配属予定のため、実務の効率化を見据えて Antigravity を活用しながらスクリプト作成や自動化を学習中です。
-          </p>
-
-          <dl class="dads-dl">
-            <div class="dads-dl-row">
-              <dt>ハンドルネーム</dt>
-              <dd class="dd-with-action">
-                <code class="inline-code">9ga-dev</code>
-                <button
-                  type="button"
-                  class="copy-btn copy-btn-inline"
-                  data-copy-text="9ga-dev"
-                  data-copy-label="ハンドルネーム"
-                >
-                  <svg class="icon-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-                    <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z" fill="currentColor"/>
-                  </svg>
-                  <svg class="icon-check" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-                    <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z" fill="currentColor"/>
-                  </svg>
-                  <span class="copy-btn-text">コピー</span>
-                </button>
-              </dd>
-            </div>
-            <div class="dads-dl-row">
-              <dt>大学での専攻</dt>
-              <dd><em>in silico</em>（計算科学・シミュレーション）系分野</dd>
-            </div>
-            <div class="dads-dl-row">
-              <dt>今後の予定・関心</dt>
-              <dd>事業会社の財務管理部門へ配属予定。Antigravity を活用した業務スクリプト作成・自動化を学習中</dd>
-            </div>
-          </dl>
-        </div>
-
-        <div class="subsection">
-          <h3 class="subsection-heading">技術スタック</h3>
-          <ul class="chip-list" aria-label="技術スタック一覧">
-            <li class="chip-label">Python</li>
-            <li class="chip-label">Java</li>
-            <li class="chip-label">JavaScript (HTML, CSS)</li>
-            <li class="chip-label">Google Apps Script</li>
-            <li class="chip-label">Linux (WSL Ubuntu)</li>
-            <li class="chip-label">Git &amp; GitHub</li>
-            <li class="chip-label">Antigravity</li>
+    <!-- 2カラムメイン領域（PC: 左固定INDEX＋中央メインカラム / 960px未満: 1カラム） -->
+    <div class="page-shell">
+      <aside class="sidebar-index" aria-label="ページ内目次">
+        <nav class="index-card" aria-labelledby="sidebar-index-heading">
+          <p class="index-card-kicker" aria-hidden="true">INDEX</p>
+          <p id="sidebar-index-heading" class="index-card-heading">このページの目次</p>
+          <ul class="index-list">
+            <li>
+              <a class="index-link is-active" href="#profile" data-spy-target="profile" aria-current="location">自己紹介</a>
+            </li>
+            <li>
+              <a class="index-link" href="#projects" data-spy-target="projects">制作物</a>
+            </li>
+            <li>
+              <a class="index-link" href="#certifications" data-spy-target="certifications">資格・教材</a>
+              <ul class="index-sublist">
+                <li>
+                  <a class="index-link index-sublink" href="#certifications-list" data-spy-target="certifications-list">保有資格</a>
+                </li>
+                <li>
+                  <a class="index-link index-sublink" href="#study-materials" data-spy-target="study-materials">資格勉強で使った教材</a>
+                </li>
+              </ul>
+            </li>
           </ul>
-        </div>
-      </div>
-    </section>
+          <div class="index-card-footer">
+            <a class="index-top-link" href="#top">ページの先頭へ戻る</a>
+          </div>
+        </nav>
+      </aside>
 
-    <!-- 2. 制作物の解説（Projects） -->
-    <section id="projects" class="section section-tinted" aria-labelledby="heading-projects">
-      <div class="container">
-        <div class="reveal">
-          <h2 id="heading-projects" class="section-heading">
-            <span class="section-heading-text">制作物</span>
-            <span class="section-heading-sub">Projects</span>
+      <div class="main-column">
+        <!-- 1. 自己紹介（Profile） -->
+        <section id="profile" class="content-section reveal" aria-labelledby="heading-profile">
+          <h2 id="heading-profile" class="section-heading">
+            <span class="section-heading-text">自己紹介</span>
+            <span class="section-heading-sub">Profile</span>
           </h2>
 
-          <p class="section-intro">
-            個人で制作・学習しているブラウザゲーム、自動化ツール、ゲームModの概要です。各カードから技術的な補足や詳細パネルも確認できます。
-          </p>
-        </div>
+          <div class="profile-body">
+            <p class="body-text">
+              大学では <em>in silico</em>（計算科学・シミュレーション）系の分野を専攻しています。就職後は事業会社の財務管理部門に配属予定のため、実務の効率化を見据えて Antigravity を活用しながらスクリプト作成や自動化を学習中です。
+            </p>
 
-        <div class="card-grid">
-          <!-- カード1：2D生化学RPG -->
-          <article class="dads-card reveal">
+            <dl class="dads-dl">
+              <div class="dads-dl-row">
+                <dt>ハンドルネーム</dt>
+                <dd class="dd-with-action">
+                  <code class="inline-code">9ga-dev</code>
+                  <button
+                    type="button"
+                    class="copy-btn copy-btn-inline"
+                    data-copy-text="9ga-dev"
+                    data-copy-label="ハンドルネーム"
+                  >
+                    <svg class="icon-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z" fill="currentColor"/>
+                    </svg>
+                    <svg class="icon-check" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z" fill="currentColor"/>
+                    </svg>
+                    <span class="copy-btn-text">コピー</span>
+                  </button>
+                </dd>
+              </div>
+              <div class="dads-dl-row">
+                <dt>大学での専攻</dt>
+                <dd><em>in silico</em>（計算科学・シミュレーション）系分野</dd>
+              </div>
+              <div class="dads-dl-row">
+                <dt>今後の予定・関心</dt>
+                <dd>事業会社の財務管理部門へ配属予定。Antigravity を活用した業務スクリプト作成・自動化を学習中</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="subsection">
+            <h3 class="subsection-heading">技術スタック</h3>
+            <ul class="chip-list" aria-label="技術スタック一覧">
+              <li class="chip-label">Python</li>
+              <li class="chip-label">Java</li>
+              <li class="chip-label">JavaScript (HTML, CSS)</li>
+              <li class="chip-label">Google Apps Script</li>
+              <li class="chip-label">Linux (WSL Ubuntu)</li>
+              <li class="chip-label">Git &amp; GitHub</li>
+              <li class="chip-label">Antigravity</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 2. 制作物の解説（Projects） -->
+        <section id="projects" class="content-section" aria-labelledby="heading-projects">
+          <div class="reveal">
+            <h2 id="heading-projects" class="section-heading">
+              <span class="section-heading-text">制作物</span>
+              <span class="section-heading-sub">Projects</span>
+            </h2>
+
+            <p class="section-intro">
+              個人で制作・学習しているブラウザゲーム、自動化ツール、ゲームModの概要です。各カードから技術的な補足や詳細パネルも確認できます。
+            </p>
+          </div>
+
+          <div class="card-grid">
+            <!-- カード1：2D生化学RPG -->
+            <article class="dads-card dads-card-featured reveal">
             <div class="card-main">
               <p class="card-category">Webアプリ / ブラウザゲーム</p>
               <h3 class="card-title">2D生化学RPG（ブラウザゲーム）</h3>
@@ -418,21 +447,19 @@
               </button>
             </div>
           </article>
-        </div>
-      </div>
-    </section>
+          </div>
+        </section>
 
-    <!-- 3. 資格・教材（Certifications & Study Materials） -->
-    <section id="certifications" class="section reveal" aria-labelledby="heading-certifications">
-      <div class="container">
-        <h2 id="heading-certifications" class="section-heading">
-          <span class="section-heading-text">資格・教材</span>
-          <span class="section-heading-sub">Certifications &amp; Study Materials</span>
-        </h2>
+        <!-- 3. 資格・教材（Certifications & Study Materials） -->
+        <section id="certifications" class="content-section reveal" aria-labelledby="heading-certifications">
+          <h2 id="heading-certifications" class="section-heading">
+            <span class="section-heading-text">資格・教材</span>
+            <span class="section-heading-sub">Certifications &amp; Study Materials</span>
+          </h2>
 
-        <!-- 保有資格一覧（DADS テーブル） -->
-        <div class="subsection">
-          <h3 class="subsection-heading">保有資格</h3>
+          <!-- 保有資格一覧（DADS テーブル） -->
+          <div id="certifications-list" class="subsection">
+            <h3 class="subsection-heading">保有資格</h3>
           <div class="table-wrapper" role="region" aria-label="保有資格一覧" tabindex="0">
             <table class="dads-table">
               <thead>
@@ -468,7 +495,7 @@
         </div>
 
         <!-- 資格勉強で使った教材エリア（DADS アコーディオン） -->
-        <div class="subsection">
+        <div id="study-materials" class="subsection">
           <h3 class="subsection-heading">資格勉強で使った教材</h3>
           <p class="section-intro">
             各資格の項目をクリックすると、学習に使用した講義・テキスト・問題集の一覧を確認できます。
@@ -659,8 +686,9 @@
             </details>
           </div>
         </div>
+        </section>
       </div>
-    </section>
+    </div>
   </main>
 
   <!-- フッター -->
@@ -752,6 +780,6 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=3" defer></script>
+  <script src="./main.js?v=4" defer></script>
 </body>
 </html>
