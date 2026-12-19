@@ -2042,21 +2042,24 @@ input:focus-visible,
   padding: 10px 10px 12px;
   overflow: visible;
   --gfp-energy: 0;
-  --gfp-aura-color: rgba(13, 148, 136, 0.30);
-  --gfp-aura-secondary: rgba(56, 189, 248, 0.22);
+  --gfp-flash: 0;
+  --gfp-aura-color: rgba(219, 39, 119, 0.24);
+  --gfp-aura-secondary: rgba(13, 148, 136, 0.18);
+  --gfp-label-color: #9F1239;
   --gfp-scale-x: 1;
   --gfp-scale-y: 1;
   transform: scale(var(--gfp-scale-x), var(--gfp-scale-y));
   transform-origin: center bottom;
   box-shadow:
     var(--shadow-glass),
-    0 0 calc(14px + var(--gfp-energy) * 30px) var(--gfp-aura-color);
+    0 0 calc(14px + var(--gfp-energy) * 28px + var(--gfp-flash) * 46px) var(--gfp-aura-color);
   transition: border-color 0.25s ease;
 }
 
 [data-theme="dark"] .gfp-widget {
-  --gfp-aura-color: rgba(45, 212, 191, 0.32);
-  --gfp-aura-secondary: rgba(56, 189, 248, 0.26);
+  --gfp-aura-color: rgba(56, 189, 248, 0.30);
+  --gfp-aura-secondary: rgba(45, 212, 191, 0.24);
+  --gfp-label-color: #38BDF8;
 }
 
 .gfp-widget.is-energized {
@@ -2069,8 +2072,8 @@ input:focus-visible,
   z-index: -1;
   border-radius: 34px;
   pointer-events: none;
-  opacity: calc(0.28 + var(--gfp-energy) * 0.72);
-  transform: scale(calc(0.92 + var(--gfp-energy) * 0.28));
+  opacity: clamp(0, calc(0.26 + var(--gfp-energy) * 0.62 + var(--gfp-flash) * 0.55), 1);
+  transform: scale(calc(0.92 + var(--gfp-energy) * 0.24 + var(--gfp-flash) * 0.44));
   background: radial-gradient(
     circle at 50% 48%,
     var(--gfp-aura-color) 0%,
@@ -2112,16 +2115,32 @@ input:focus-visible,
 
 .gfp-label-main {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--color-primary);
+  letter-spacing: 0.04em;
+  color: var(--gfp-label-color, var(--color-primary));
+  transition: color 0.25s ease;
+}
+
+.gfp-label.is-swapping {
+  animation: gfp-label-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes gfp-label-pop {
+  0% {
+    opacity: 0.35;
+    transform: translateY(4px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .gfp-label-sub {
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
   color: var(--color-text-secondary);
 }
 
@@ -2386,8 +2405,9 @@ input:focus-visible,
   }
 
   .gfp-label-main {
-    font-size: 10px;
-    letter-spacing: 0.05em;
+    font-size: 9.5px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
   }
 
   .gfp-label-sub {
