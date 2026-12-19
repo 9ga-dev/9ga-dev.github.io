@@ -981,12 +981,12 @@
         category: '業務効率化 / 自動化ツール',
         title: '業務・日常の自動化スクリプト',
         summary:
-          'Python や Google Apps Script（GAS）、Discord Webhook を活用した通知自動化や、日常の定型手作業を減らすためのローカルツール群です。',
-        tech: ['Python', 'Google Apps Script (GAS)', 'Linux (WSL Ubuntu)', 'Discord Webhook'],
+          'Google Apps Script（GAS）と Discord Webhook を用いて、YouTube の通知を Discord に表示するスクリプトを作成しました。スプレッドシートで通知の欲しい YouTuber を手動で登録・管理できるように設計しています。',
+        tech: ['Google Apps Script (GAS)', 'Google スプレッドシート', 'Discord Webhook'],
         points: [
-          '手作業による確認漏れ・転記ミスを防ぐための定期通知の自動化',
-          '就職後の財務管理部門での応用も見据え、設定と処理を分けた保守しやすい構成',
-          'Antigravity を活用しながら実務を想定したスクリプト設計を継続学習中',
+          'スプレッドシートで通知の欲しい YouTuber を手動で登録・管理できる柔軟な設計',
+          'GAS と Discord Webhook を連携させ、YouTube の更新通知を自動で Discord へ配信',
+          'AIエージェントを活用しながら、実務の定型自動化にも応用しやすい保守的な構成を意識',
         ],
         primaryUrl: 'https://github.com/9ga-dev',
         primaryLabel: 'GitHubを見る',
@@ -1419,6 +1419,69 @@
     const gfpLabel = document.getElementById('gfp-label');
     const gfpLabelMain = document.getElementById('gfp-label-main');
     const gfpLabelSub = document.getElementById('gfp-label-sub');
+    let onGfpBounceSpin = null;
+
+    // ページ共通：右下の3D蛍光タンパク質ウィジェット押下で最上部へ戻る（Canvas状態に依存せず確実に登録）
+    if (gfpWidget) {
+      const scrollToPageTop = () => {
+        if (typeof onGfpBounceSpin === 'function') {
+          onGfpBounceSpin(1.15);
+        }
+        window.scrollTo({
+          top: 0,
+          behavior: isReducedMotion() ? 'auto' : 'smooth',
+        });
+      };
+
+      let gfpPointerDown = null;
+      let gfpSuppressNextClick = false;
+
+      gfpWidget.addEventListener('pointerdown', (event) => {
+        gfpPointerDown = { x: event.clientX, y: event.clientY };
+        gfpSuppressNextClick = false;
+      });
+
+      window.addEventListener(
+        'pointerup',
+        (event) => {
+          if (!gfpPointerDown) return;
+          const dist = Math.hypot(event.clientX - gfpPointerDown.x, event.clientY - gfpPointerDown.y);
+          gfpSuppressNextClick = dist >= 5;
+          gfpPointerDown = null;
+        },
+        { passive: true }
+      );
+
+      window.addEventListener(
+        'pointercancel',
+        () => {
+          gfpPointerDown = null;
+          gfpSuppressNextClick = false;
+        },
+        { passive: true }
+      );
+
+      gfpWidget.addEventListener('mouseenter', () => {
+        if (typeof onGfpBounceSpin === 'function') {
+          onGfpBounceSpin(0.85);
+        }
+      });
+
+      gfpWidget.addEventListener('click', () => {
+        const shouldSuppress = gfpSuppressNextClick;
+        gfpSuppressNextClick = false;
+        gfpPointerDown = null;
+        if (shouldSuppress) return;
+        scrollToPageTop();
+      });
+
+      gfpWidget.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          scrollToPageTop();
+        }
+      });
+    }
 
     if (gfpWidget && gfpCanvas && gfpStageBtn) {
       const ctx = gfpCanvas.getContext('2d');
@@ -2002,52 +2065,7 @@
           { passive: true }
         );
 
-        // クリック（移動距離 5px 未満）または Enter / Space でページ最上部へスムーズスクロール
-        const scrollToPageTop = () => {
-          triggerBounceSpin(1.15);
-          window.scrollTo({
-            top: 0,
-            behavior: isReducedMotion() ? 'auto' : 'smooth',
-          });
-        };
-
-        let gfpPointerDown = null;
-        let gfpDragged = false;
-
-        gfpWidget.addEventListener('pointerdown', (event) => {
-          gfpPointerDown = { x: event.clientX, y: event.clientY };
-          gfpDragged = false;
-        });
-
-        gfpWidget.addEventListener('pointermove', (event) => {
-          if (!gfpPointerDown) return;
-          const dist = Math.hypot(event.clientX - gfpPointerDown.x, event.clientY - gfpPointerDown.y);
-          if (dist >= 5) {
-            gfpDragged = true;
-          }
-        });
-
-        gfpWidget.addEventListener('pointercancel', () => {
-          gfpPointerDown = null;
-          gfpDragged = false;
-        });
-
-        gfpWidget.addEventListener('mouseenter', () => triggerBounceSpin(0.85));
-
-        gfpWidget.addEventListener('click', () => {
-          const wasDragged = gfpDragged;
-          gfpPointerDown = null;
-          gfpDragged = false;
-          if (wasDragged) return;
-          scrollToPageTop();
-        });
-
-        gfpWidget.addEventListener('keydown', (event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            scrollToPageTop();
-          }
-        });
+        onGfpBounceSpin = triggerBounceSpin;
 
         window.addEventListener('portfolio-theme-change', (event) => {
           const nextTheme = event.detail && event.detail.theme ? event.detail.theme : getCurrentTheme();

@@ -2282,12 +2282,13 @@ input:focus-visible,
   position: fixed;
   right: 20px;
   bottom: 24px;
-  z-index: 90;
+  z-index: 95;
   width: 184px;
   border-radius: 22px;
   padding: 10px 10px 12px;
   overflow: visible;
   cursor: pointer;
+  pointer-events: auto;
   user-select: none;
   --gfp-energy: 0;
   --gfp-flash: 0;
@@ -2314,8 +2315,8 @@ input:focus-visible,
 }
 
 .gfp-widget:active {
-  --gfp-hover-y: -1px;
-  --gfp-hover-scale: 0.98;
+  --gfp-hover-y: -3px;
+  --gfp-hover-scale: 0.99;
 }
 
 [data-theme="dark"] .gfp-widget {
