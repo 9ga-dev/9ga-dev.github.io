@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=20">
+  <link rel="stylesheet" href="./styles.css?v=21">
 </head>
 <body id="top">
   <!-- 背景演出レイヤー（ライト: 光学顕微鏡コースティクス / ダーク: 蛍光顕微鏡トポグラフィック等高線） -->
@@ -980,26 +980,28 @@
     </div>
   </dialog>
 
-  <!-- 3D蛍光タンパク質（ライト: mCherry ⇄ ダーク: mTurquoise2）スクロール連動観察窓 -->
-  <aside class="gfp-widget glass-surface" id="gfp-widget" aria-label="3D蛍光タンパク質 観察窓">
+  <!-- 3D蛍光タンパク質（ライト: mCherry ⇄ ダーク: mTurquoise2）スクロール連動観察窓＆トップへ戻るボタン -->
+  <aside
+    class="gfp-widget glass-surface"
+    id="gfp-widget"
+    role="button"
+    tabindex="0"
+    aria-label="ページ上部へ戻る"
+  >
+    <span class="gfp-top-badge" aria-hidden="true">↑ TOP</span>
     <div class="gfp-aura" id="gfp-aura" aria-hidden="true"></div>
-    <button
-      type="button"
-      class="gfp-stage-btn"
-      id="gfp-stage-btn"
-      aria-label="mCherry（赤色蛍光タンパク質・Em 610 nm）モデルを回転させる"
-    >
+    <div class="gfp-stage-btn" id="gfp-stage-btn">
       <canvas class="gfp-canvas" id="gfp-canvas" width="164" height="152" aria-hidden="true"></canvas>
       <span class="gfp-label" id="gfp-label">
         <span class="gfp-label-main" id="gfp-label-main">mCherry</span>
         <span class="gfp-label-sub" id="gfp-label-sub">Em: 610 nm</span>
       </span>
-    </button>
+    </div>
   </aside>
 
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=20" defer></script>
+  <script src="./main.js?v=21" defer></script>
 </body>
 </html>

@@ -1564,7 +1564,6 @@
           if (gfpLabelSub) {
             gfpLabelSub.textContent = prof.wavelength;
           }
-          gfpStageBtn.setAttribute('aria-label', prof.ariaLabel);
           gfpWidget.style.setProperty('--gfp-label-color', prof.labelColor);
 
           if (animatePop && gfpLabel && !isReducedMotion()) {
@@ -2003,8 +2002,52 @@
           { passive: true }
         );
 
-        gfpStageBtn.addEventListener('mouseenter', () => triggerBounceSpin(0.85));
-        gfpStageBtn.addEventListener('click', () => triggerBounceSpin(1.15));
+        // クリック（移動距離 5px 未満）または Enter / Space でページ最上部へスムーズスクロール
+        const scrollToPageTop = () => {
+          triggerBounceSpin(1.15);
+          window.scrollTo({
+            top: 0,
+            behavior: isReducedMotion() ? 'auto' : 'smooth',
+          });
+        };
+
+        let gfpPointerDown = null;
+        let gfpDragged = false;
+
+        gfpWidget.addEventListener('pointerdown', (event) => {
+          gfpPointerDown = { x: event.clientX, y: event.clientY };
+          gfpDragged = false;
+        });
+
+        gfpWidget.addEventListener('pointermove', (event) => {
+          if (!gfpPointerDown) return;
+          const dist = Math.hypot(event.clientX - gfpPointerDown.x, event.clientY - gfpPointerDown.y);
+          if (dist >= 5) {
+            gfpDragged = true;
+          }
+        });
+
+        gfpWidget.addEventListener('pointercancel', () => {
+          gfpPointerDown = null;
+          gfpDragged = false;
+        });
+
+        gfpWidget.addEventListener('mouseenter', () => triggerBounceSpin(0.85));
+
+        gfpWidget.addEventListener('click', () => {
+          const wasDragged = gfpDragged;
+          gfpPointerDown = null;
+          gfpDragged = false;
+          if (wasDragged) return;
+          scrollToPageTop();
+        });
+
+        gfpWidget.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            scrollToPageTop();
+          }
+        });
 
         window.addEventListener('portfolio-theme-change', (event) => {
           const nextTheme = event.detail && event.detail.theme ? event.detail.theme : getCurrentTheme();

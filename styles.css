@@ -2287,6 +2287,8 @@ input:focus-visible,
   border-radius: 22px;
   padding: 10px 10px 12px;
   overflow: visible;
+  cursor: pointer;
+  user-select: none;
   --gfp-energy: 0;
   --gfp-flash: 0;
   --gfp-aura-color: rgba(219, 39, 119, 0.24);
@@ -2294,12 +2296,26 @@ input:focus-visible,
   --gfp-label-color: #9F1239;
   --gfp-scale-x: 1;
   --gfp-scale-y: 1;
-  transform: scale(var(--gfp-scale-x), var(--gfp-scale-y));
+  --gfp-hover-y: 0px;
+  --gfp-hover-scale: 1;
+  transform: translateY(var(--gfp-hover-y)) scale(calc(var(--gfp-scale-x) * var(--gfp-hover-scale)), calc(var(--gfp-scale-y) * var(--gfp-hover-scale)));
   transform-origin: center bottom;
   box-shadow:
     var(--shadow-glass),
     0 0 calc(14px + var(--gfp-energy) * 28px + var(--gfp-flash) * 46px) var(--gfp-aura-color);
-  transition: border-color 0.25s ease;
+  transition: border-color 0.25s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+
+.gfp-widget:hover,
+.gfp-widget:focus-visible {
+  --gfp-hover-y: -5px;
+  --gfp-hover-scale: 1.03;
+  border-color: var(--color-accent);
+}
+
+.gfp-widget:active {
+  --gfp-hover-y: -1px;
+  --gfp-hover-scale: 0.98;
 }
 
 [data-theme="dark"] .gfp-widget {
@@ -2310,6 +2326,44 @@ input:focus-visible,
 
 .gfp-widget.is-energized {
   border-color: var(--gfp-aura-color);
+}
+
+.gfp-top-badge {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  z-index: 2;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--color-accent);
+  color: var(--color-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.16);
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] .gfp-top-badge {
+  background-color: rgba(11, 18, 34, 0.88);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #38BDF8;
+  box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.5), 0 0 12px rgba(45, 212, 191, 0.22);
+}
+
+.gfp-widget:hover .gfp-top-badge,
+.gfp-widget:focus-visible .gfp-top-badge {
+  opacity: 1;
+  transform: translate(-50%, -8px);
 }
 
 .gfp-aura {
