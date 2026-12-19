@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=15">
+  <link rel="stylesheet" href="./styles.css?v=16">
 </head>
 <body id="top">
   <!-- 背景演出レイヤー（ライト: 光学顕微鏡コースティクス / ダーク: 蛍光顕微鏡トポグラフィック等高線） -->
@@ -105,12 +105,11 @@
           </span>
         </a>
 
-        <!-- デスクトップ向け水平メニュー（スクロールスパイ連動） -->
-        <nav class="header-nav" aria-label="グローバルナビゲーション">
-          <ul class="nav-list">
-            <li><a class="nav-link" href="#profile">自己紹介</a></li>
-            <li><a class="nav-link" href="#projects">制作物</a></li>
-            <li><a class="nav-link" href="#certifications">資格・教材</a></li>
+        <!-- デスクトップ向け水平メニュー（ページ切替タブ: Profile / Lab） -->
+        <nav class="header-nav" aria-label="ページ切り替え">
+          <ul class="nav-list page-switcher">
+            <li><a class="nav-link page-tab is-active" href="./index.html" aria-current="page">Profile</a></li>
+            <li><a class="nav-link page-tab" href="./lab.html">Lab</a></li>
           </ul>
         </nav>
 
@@ -191,10 +190,15 @@
         <span>閉じる</span>
       </button>
     </div>
+    <div class="drawer-page-switch" role="navigation" aria-label="ページ切り替え">
+      <a class="drawer-page-tab is-active" href="./index.html" aria-current="page">Profile</a>
+      <a class="drawer-page-tab" href="./lab.html">Lab</a>
+    </div>
     <ul class="drawer-list">
       <li><a class="drawer-link" href="#profile">自己紹介</a></li>
       <li><a class="drawer-link" href="#projects">制作物</a></li>
       <li><a class="drawer-link" href="#certifications">資格・教材</a></li>
+      <li><a class="drawer-link" href="./lab.html">Lab（Workstation / PCスペック）</a></li>
       <li>
         <a class="drawer-link" href="https://github.com/9ga-dev" target="_blank" rel="noopener noreferrer">
           <span>GitHub（9ga-dev）</span>
@@ -898,6 +902,7 @@
     <div class="footer-container footer-inner">
       <div class="footer-top">
         <a class="footer-link" href="#top">ページの先頭へ戻る</a>
+        <a class="footer-link" href="./lab.html">Lab（Workstation）</a>
         <a class="footer-link footer-link-external" href="https://github.com/9ga-dev" target="_blank" rel="noopener noreferrer">
           <span>GitHub（9ga-dev）</span>
           <svg class="icon-external" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
@@ -995,6 +1000,6 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=14" defer></script>
+  <script src="./main.js?v=15" defer></script>
 </body>
 </html>

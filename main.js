@@ -1116,14 +1116,54 @@
     let lastCommandTrigger = null;
     let activeCommandIndex = 0;
 
+    const isLabPage = document.body.getAttribute('data-page') === 'lab';
+
     const jumpTo = (selector) => {
-      triggerFocusForTarget(selector);
       const target = document.querySelector(selector);
-      if (!target) return;
-      target.scrollIntoView({ behavior: isReducedMotion() ? 'auto' : 'smooth' });
+      if (target) {
+        triggerFocusForTarget(selector);
+        target.scrollIntoView({ behavior: isReducedMotion() ? 'auto' : 'smooth' });
+        return;
+      }
+      if (isLabPage && selector.startsWith('#')) {
+        window.location.href = `./index.html${selector}`;
+      }
     };
 
     const getCommands = () => [
+      ...(isLabPage
+        ? [
+            {
+              id: 'cmd-workstation',
+              title: 'Workstation（PCスペック）へ移動',
+              desc: 'Ryzen 7 9700X / RTX 5070 / WSL2 開発環境ターミナル',
+              badge: '移動',
+              keywords: 'workstation lab pc spec スペック ryzen 9700x rtx 5070 wsl2 terminal',
+              run: () => jumpTo('#workstation'),
+            },
+            {
+              id: 'cmd-go-profile',
+              title: 'Profile ページへ移動',
+              desc: '自己紹介・制作物・資格と教材一覧を見る',
+              badge: 'ページ',
+              keywords: 'profile home index 自己紹介 制作物 資格 ポートフォリオ',
+              run: () => {
+                window.location.href = './index.html';
+              },
+            },
+          ]
+        : [
+            {
+              id: 'cmd-go-lab',
+              title: 'Lab ページを開く（Workstation / PCスペック）',
+              desc: 'メイン開発環境と動的ターミナルを見る',
+              badge: 'ページ',
+              keywords: 'lab workstation pc spec スペック ryzen 9700x rtx 5070 terminal',
+              run: () => {
+                window.location.href = './lab.html';
+              },
+            },
+          ]),
       {
         id: 'cmd-profile',
         title: '自己紹介（Profile）へ移動',
@@ -1971,6 +2011,321 @@
         syncLabelUI(false);
         syncWidgetCSS();
         renderFrame();
+      }
+    }
+
+    /* =========================================================================
+       13. Lab ページ：スクロール連動・常時動的 Workstation ターミナル
+       ========================================================================= */
+    const termWindow = document.getElementById('workstation-terminal');
+    const termLinesEl = document.getElementById('workstation-terminal-lines');
+    const termReplayBtn = document.getElementById('terminal-replay-btn');
+
+    if (termWindow && termLinesEl) {
+      const PROMPT_TEXT = '9ga-dev@workstation:~$';
+      const TERMINAL_SCRIPT = [
+        { type: 'cmd', text: 'neofetch --workstation' },
+        { type: 'kv', key: 'OS       :', val: 'Windows 11 + WSL2 (Ubuntu)' },
+        { type: 'kv', key: 'Host     :', val: 'Dospara BTO Custom Desktop' },
+        { type: 'kv', key: 'CPU      :', val: 'AMD Ryzen 7 9700X (8C / 16T)' },
+        { type: 'kv', key: 'GPU      :', val: 'NVIDIA GeForce RTX 5070 (12GB GDDR7)' },
+        { type: 'kv', key: 'Memory   :', val: '32GB DDR5' },
+        { type: 'kv', key: 'Storage  :', val: '500GB NVMe SSD' },
+        { type: 'kv', key: 'Display  :', val: 'Dual Monitor Setup' },
+        { type: 'kv', key: 'Sub PC   :', val: '14-inch Laptop (Mobile / Study)' },
+        { type: 'blank' },
+        {
+          type: 'cmd',
+          text: 'nvidia-smi --query-gpu=name,memory.total,temperature.gpu,pstate --format=csv',
+        },
+        { type: 'muted', text: 'name, memory.total, temperature.gpu, pstate' },
+        { type: 'gpu-csv', temp: 42 },
+        { type: 'blank' },
+        { type: 'cmd', text: 'uptime -p' },
+        { type: 'val', text: 'up 9ga-dev lab environment — ready for dev & gaming' },
+        { type: 'idle-prompt' },
+      ];
+
+      let runToken = 0;
+      let hasPlayedInView = false;
+      let isInView = false;
+      let liveTempTimer = null;
+      let liveTempEl = null;
+      const GPU_TEMPS = [42, 43, 42, 41, 42, 44, 43, 42];
+      let tempIndex = 0;
+
+      const stopLiveTelemetry = () => {
+        if (liveTempTimer !== null) {
+          clearInterval(liveTempTimer);
+          liveTempTimer = null;
+        }
+      };
+
+      const startLiveTelemetry = () => {
+        stopLiveTelemetry();
+        if (isReducedMotion() || !liveTempEl) return;
+        liveTempTimer = setInterval(() => {
+          if (document.hidden || !isInView || !liveTempEl) return;
+          tempIndex = (tempIndex + 1) % GPU_TEMPS.length;
+          liveTempEl.textContent = `${GPU_TEMPS[tempIndex]} C`;
+          liveTempEl.classList.add('is-updated');
+          setTimeout(() => {
+            if (liveTempEl) liveTempEl.classList.remove('is-updated');
+          }, 520);
+        }, 3200);
+      };
+
+      const buildLineElement = (step) => {
+        const line = document.createElement('div');
+        line.className = step.type === 'blank' ? 'term-line term-blank' : 'term-line';
+
+        if (step.type === 'blank') {
+          line.setAttribute('aria-hidden', 'true');
+          line.innerHTML = '&nbsp;';
+          return { line };
+        }
+
+        if (step.type === 'cmd') {
+          const prompt = document.createElement('span');
+          prompt.className = 'term-prompt';
+          prompt.textContent = PROMPT_TEXT;
+
+          const space = document.createTextNode(' ');
+          const cmd = document.createElement('span');
+          cmd.className = 'term-cmd';
+          cmd.textContent = step.text;
+
+          line.append(prompt, space, cmd);
+          return { line, cmd };
+        }
+
+        if (step.type === 'kv') {
+          const k = document.createElement('span');
+          k.className = 'term-key';
+          k.textContent = step.key;
+
+          const space = document.createTextNode(' ');
+          const v = document.createElement('span');
+          v.className = 'term-val';
+          v.textContent = step.val;
+
+          line.append(k, space, v);
+          return { line };
+        }
+
+        if (step.type === 'muted') {
+          const m = document.createElement('span');
+          m.className = 'term-muted';
+          m.textContent = step.text;
+          line.append(m);
+          return { line };
+        }
+
+        if (step.type === 'gpu-csv') {
+          const v = document.createElement('span');
+          v.className = 'term-val';
+          v.append(document.createTextNode('NVIDIA GeForce RTX 5070, 12288 MiB, '));
+
+          const t = document.createElement('span');
+          t.className = 'term-temp';
+          t.textContent = `${step.temp} C`;
+          v.append(t);
+
+          v.append(document.createTextNode(', P0 '));
+
+          const st = document.createElement('span');
+          st.className = 'term-status';
+          st.textContent = '[READY]';
+          v.append(st);
+
+          line.append(v);
+          return { line, tempEl: t };
+        }
+
+        if (step.type === 'val') {
+          const v = document.createElement('span');
+          v.className = 'term-val';
+          v.textContent = step.text;
+          line.append(v);
+          return { line };
+        }
+
+        // idle-prompt
+        const prompt = document.createElement('span');
+        prompt.className = 'term-prompt';
+        prompt.textContent = PROMPT_TEXT;
+        const space = document.createTextNode(' ');
+        const cursor = document.createElement('span');
+        cursor.className = 'term-cursor';
+        cursor.setAttribute('aria-hidden', 'true');
+        cursor.textContent = '█';
+        line.append(prompt, space, cursor);
+        return { line };
+      };
+
+      const renderStaticTerminal = () => {
+        runToken += 1;
+        stopLiveTelemetry();
+        termLinesEl.innerHTML = '';
+        liveTempEl = null;
+        tempIndex = 0;
+
+        TERMINAL_SCRIPT.forEach((step) => {
+          const built = buildLineElement(step);
+          if (built.tempEl) liveTempEl = built.tempEl;
+          termLinesEl.appendChild(built.line);
+        });
+      };
+
+      const waitMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      const playTerminalAnimation = async () => {
+        if (isReducedMotion()) {
+          renderStaticTerminal();
+          return;
+        }
+
+        const myToken = ++runToken;
+        stopLiveTelemetry();
+        termLinesEl.innerHTML = '';
+        liveTempEl = null;
+        tempIndex = 0;
+
+        const typingCursor = document.createElement('span');
+        typingCursor.className = 'term-cursor is-typing';
+        typingCursor.setAttribute('aria-hidden', 'true');
+        typingCursor.textContent = '█';
+
+        for (const step of TERMINAL_SCRIPT) {
+          if (runToken !== myToken) return;
+
+          if (step.type === 'cmd') {
+            const built = buildLineElement({ type: 'cmd', text: '' });
+            termLinesEl.appendChild(built.line);
+            built.line.appendChild(typingCursor);
+
+            // 長いコマンドはやや速く、短いコマンドはリズミカルにタイピング
+            const charDelay = step.text.length > 40 ? 15 : 28;
+            for (let i = 1; i <= step.text.length; i += 1) {
+              if (runToken !== myToken) return;
+              built.cmd.textContent = step.text.slice(0, i);
+              await waitMs(charDelay);
+            }
+
+            await waitMs(130);
+            if (runToken !== myToken) return;
+            typingCursor.remove();
+            continue;
+          }
+
+          if (step.type === 'blank') {
+            const built = buildLineElement(step);
+            termLinesEl.appendChild(built.line);
+            await waitMs(90);
+            continue;
+          }
+
+          if (step.type === 'idle-prompt') {
+            const built = buildLineElement(step);
+            termLinesEl.appendChild(built.line);
+            startLiveTelemetry();
+            continue;
+          }
+
+          const built = buildLineElement(step);
+          if (built.tempEl) liveTempEl = built.tempEl;
+          termLinesEl.appendChild(built.line);
+          await waitMs(52);
+        }
+      };
+
+      // スクロール量に連動したガラス光沢シマー
+      let termScrollTicking = false;
+      const syncTerminalScrollSheen = () => {
+        if (isReducedMotion()) return;
+        const rect = termWindow.getBoundingClientRect();
+        const vh = window.innerHeight || 1;
+        const raw = (vh - rect.top) / (vh + rect.height);
+        const progress = Math.max(0, Math.min(1, raw));
+        termWindow.style.setProperty('--term-scroll-progress', progress.toFixed(3));
+      };
+
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!isInView || termScrollTicking || isReducedMotion()) return;
+          termScrollTicking = true;
+          window.requestAnimationFrame(() => {
+            syncTerminalScrollSheen();
+            termScrollTicking = false;
+          });
+        },
+        { passive: true }
+      );
+
+      if (!isReducedMotion() && 'IntersectionObserver' in window) {
+        const termEntryObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((ioEntry) => {
+              if (!ioEntry.isIntersecting) return;
+              isInView = true;
+              syncTerminalScrollSheen();
+              if (!hasPlayedInView) {
+                hasPlayedInView = true;
+                playTerminalAnimation();
+              } else {
+                startLiveTelemetry();
+              }
+            });
+          },
+          {
+            rootMargin: '0px 0px -8% 0px',
+            threshold: 0.15,
+          }
+        );
+
+        const termExitObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((ioEntry) => {
+              if (!ioEntry.isIntersecting && ioEntry.intersectionRatio === 0) {
+                isInView = false;
+                hasPlayedInView = false;
+                stopLiveTelemetry();
+              }
+            });
+          },
+          {
+            rootMargin: '0px',
+            threshold: 0,
+          }
+        );
+
+        termEntryObserver.observe(termWindow);
+        termExitObserver.observe(termWindow);
+      } else {
+        isInView = true;
+        renderStaticTerminal();
+      }
+
+      if (termReplayBtn) {
+        termReplayBtn.addEventListener('click', () => {
+          if (isReducedMotion()) {
+            renderStaticTerminal();
+            showToast('視差効果軽減モードのため全行表示中です');
+            return;
+          }
+          isInView = true;
+          hasPlayedInView = true;
+          playTerminalAnimation();
+        });
+      }
+
+      if (typeof reducedMotionQuery.addEventListener === 'function') {
+        reducedMotionQuery.addEventListener('change', () => {
+          if (isReducedMotion()) {
+            renderStaticTerminal();
+          }
+        });
       }
     }
   };

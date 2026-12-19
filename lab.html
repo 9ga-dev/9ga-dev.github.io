@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab | 9ga-dev 個人ポートフォリオ</title>
+  <meta name="description" content="9ga-dev の実験・開発環境ページ（Lab）。メインのワークステーション（PCスペック）と開発環境をインタラクティブなターミナルで紹介しています。">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('dads-portfolio-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="./styles.css?v=16">
+</head>
+<body id="top" data-page="lab">
+  <!-- 背景演出レイヤー（ライト: 光学顕微鏡コースティクス / ダーク: 蛍光顕微鏡トポグラフィック等高線） -->
+  <div class="ambient-bg" aria-hidden="true">
+    <!-- Light: Optical Microscopy Caustics -->
+    <div class="bg-caustics">
+      <svg class="caustics-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <defs>
+          <radialGradient id="caustic-a" cx="25%" cy="22%" r="48%">
+            <stop offset="0%" stop-color="#0D9488" stop-opacity="0.14"/>
+            <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.06"/>
+            <stop offset="100%" stop-color="#F4F7F9" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="caustic-b" cx="78%" cy="32%" r="44%">
+            <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.11"/>
+            <stop offset="60%" stop-color="#0D9488" stop-opacity="0.05"/>
+            <stop offset="100%" stop-color="#F4F7F9" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="caustic-c" cx="55%" cy="82%" r="46%">
+            <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.10"/>
+            <stop offset="100%" stop-color="#F4F7F9" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <g class="caustic-drift-1">
+          <ellipse cx="360" cy="210" rx="520" ry="340" fill="url(#caustic-a)"/>
+          <path d="M-80 260 C 210 140, 440 340, 740 210 C 1020 90, 1260 280, 1520 170" fill="none" stroke="#0D9488" stroke-opacity="0.10" stroke-width="2"/>
+          <path d="M-60 320 C 260 210, 490 410, 810 270 C 1090 150, 1300 330, 1520 240" fill="none" stroke="#0EA5E9" stroke-opacity="0.08" stroke-width="1.5"/>
+        </g>
+        <g class="caustic-drift-2">
+          <ellipse cx="1120" cy="300" rx="480" ry="320" fill="url(#caustic-b)"/>
+          <ellipse cx="780" cy="740" rx="540" ry="300" fill="url(#caustic-c)"/>
+          <path d="M-40 640 C 280 540, 560 720, 900 590 C 1180 480, 1340 640, 1500 560" fill="none" stroke="#0D9488" stroke-opacity="0.08" stroke-width="1.5"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Dark: Fluorescence Microscopy Topographic Contour Lines -->
+    <div class="bg-topo">
+      <svg class="topo-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <defs>
+          <radialGradient id="fluo-glow-1" cx="20%" cy="24%" r="42%">
+            <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.12"/>
+            <stop offset="100%" stop-color="#070B14" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="fluo-glow-2" cx="82%" cy="68%" r="44%">
+            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.11"/>
+            <stop offset="100%" stop-color="#070B14" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="1440" height="900" fill="url(#fluo-glow-1)"/>
+        <rect width="1440" height="900" fill="url(#fluo-glow-2)"/>
+        <g class="topo-drift-1" fill="none" stroke="#2DD4BF" stroke-width="1">
+          <path stroke-opacity="0.14" d="M-120 180 C 90 110, 260 250, 460 190 C 670 130, 820 40, 1080 120 C 1270 180, 1380 100, 1560 150"/>
+          <path stroke-opacity="0.11" d="M-120 250 C 120 175, 290 315, 510 245 C 710 180, 870 105, 1120 185 C 1300 240, 1400 175, 1560 220"/>
+          <path stroke-opacity="0.09" d="M-120 330 C 150 250, 340 385, 560 315 C 760 250, 930 180, 1170 260 C 1330 315, 1420 260, 1560 300"/>
+          <ellipse stroke-opacity="0.14" cx="290" cy="230" rx="180" ry="95"/>
+          <ellipse stroke-opacity="0.10" cx="290" cy="230" rx="250" ry="138"/>
+          <ellipse stroke-opacity="0.07" cx="290" cy="230" rx="325" ry="185"/>
+        </g>
+        <g class="topo-drift-2" fill="none" stroke="#38BDF8" stroke-width="1">
+          <path stroke-opacity="0.13" d="M-100 620 C 160 540, 360 690, 620 600 C 860 520, 1060 660, 1320 570 C 1420 535, 1490 560, 1560 540"/>
+          <path stroke-opacity="0.10" d="M-100 695 C 190 615, 390 760, 650 675 C 890 595, 1090 735, 1350 645 C 1440 615, 1500 635, 1560 620"/>
+          <path stroke-opacity="0.08" d="M-100 770 C 210 695, 420 830, 680 750 C 920 675, 1120 805, 1380 725 C 1460 700, 1510 715, 1560 705"/>
+          <ellipse stroke-opacity="0.14" cx="1150" cy="640" rx="170" ry="90"/>
+          <ellipse stroke-opacity="0.10" cx="1150" cy="640" rx="245" ry="135"/>
+          <ellipse stroke-opacity="0.07" cx="1150" cy="640" rx="330" ry="185"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- キーボード操作向けスキップリンク -->
+  <a class="skip-link" href="#main-content">メインコンテンツへ移動</a>
+
+  <!-- スティッキー＆縮むピル型ヘッダー（Shrinking Header） -->
+  <header class="site-header" id="site-header">
+    <div class="header-shell">
+      <div class="header-inner">
+        <a class="site-logo" href="./index.html" aria-label="9ga-dev ポートフォリオ（Profile）へ戻る">
+          <span class="site-logo-mark" aria-hidden="true">9</span>
+          <span class="site-logo-text">
+            <span class="site-logo-name">9ga-dev</span>
+            <span class="site-logo-sub">in silico Portfolio</span>
+          </span>
+        </a>
+
+        <!-- デスクトップ向け水平メニュー（ページ切替タブ: Profile / Lab） -->
+        <nav class="header-nav" aria-label="ページ切り替え">
+          <ul class="nav-list page-switcher">
+            <li><a class="nav-link page-tab" href="./index.html">Profile</a></li>
+            <li><a class="nav-link page-tab is-active" href="./lab.html" aria-current="page">Lab</a></li>
+          </ul>
+        </nav>
+
+        <!-- ヘッダーユーティリティ（コマンドパレット・光学⇄蛍光テーマ切替・モバイルメニュー） -->
+        <div class="header-actions">
+          <button
+            type="button"
+            class="header-action-btn has-tooltip"
+            id="cmd-open-btn"
+            aria-haspopup="dialog"
+            aria-controls="command-dialog"
+            data-tooltip="クイック移動・操作（Ctrl+K）"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z" fill="currentColor"/>
+            </svg>
+            <span class="action-label">検索</span>
+            <kbd class="kbd-hint" aria-hidden="true">Ctrl K</kbd>
+          </button>
+
+          <button
+            type="button"
+            class="header-action-btn has-tooltip"
+            id="theme-toggle"
+            aria-pressed="false"
+            aria-label="蛍光顕微鏡（ダーク）へ切り替え"
+            data-tooltip="光学顕微鏡 ⇄ 蛍光顕微鏡テーマ切替"
+          >
+            <span class="theme-icon-wrap" aria-hidden="true">
+              <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" focusable="false">
+                <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-5.4-5.4c0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1Z" fill="currentColor"/>
+              </svg>
+              <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" focusable="false">
+                <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-5h-1v3h2V2h-1Zm0 17h-1v3h2v-3h-1ZM4.22 5.64l1.42-1.42 2.12 2.12-1.41 1.41-2.13-2.11Zm12.02 12.02 1.41-1.41 2.13 2.12-1.42 1.42-2.12-2.13ZM2 11v2h3v-2H2Zm17 0v2h3v-2h-3ZM4.22 18.36l2.12-2.12 1.41 1.41-2.12 2.13-1.41-1.42Zm12.02-12.02 2.12-2.12 1.42 1.41-2.13 2.12-1.41-1.41Z" fill="currentColor"/>
+              </svg>
+            </span>
+            <span class="action-label" id="theme-toggle-label">蛍光</span>
+          </button>
+
+          <!-- モバイル向けハンバーガーメニューボタン -->
+          <button
+            type="button"
+            class="menu-toggle"
+            id="menu-toggle"
+            aria-controls="mobile-drawer"
+            aria-expanded="false"
+            aria-label="メニューを開く"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M3 6h18v2H3V6Zm0 5h18v2H3v-2Zm0 5h18v2H3v-2Z" fill="currentColor"/>
+            </svg>
+            <span>メニュー</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- スクロール進捗バー（Reading Progress Bar） -->
+      <div class="reading-progress" aria-hidden="true">
+        <div class="reading-progress-bar" id="reading-progress-bar"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- モバイル向けドロワーメニュー -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <nav class="mobile-drawer" id="mobile-drawer" aria-label="モバイルナビゲーション" hidden>
+    <div class="drawer-header">
+      <span class="drawer-title">メニュー</span>
+      <button
+        type="button"
+        class="drawer-close"
+        id="drawer-close"
+        aria-label="メニューを閉じる"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+          <path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z" fill="currentColor"/>
+        </svg>
+        <span>閉じる</span>
+      </button>
+    </div>
+    <div class="drawer-page-switch" role="navigation" aria-label="ページ切り替え">
+      <a class="drawer-page-tab" href="./index.html">Profile</a>
+      <a class="drawer-page-tab is-active" href="./lab.html" aria-current="page">Lab</a>
+    </div>
+    <ul class="drawer-list">
+      <li><a class="drawer-link" href="#workstation">Workstation / PCスペック</a></li>
+      <li><a class="drawer-link" href="./index.html">Profile（自己紹介・制作物・資格）</a></li>
+      <li>
+        <a class="drawer-link" href="https://github.com/9ga-dev" target="_blank" rel="noopener noreferrer">
+          <span>GitHub（9ga-dev）</span>
+          <svg class="icon-external" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+            <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" fill="currentColor"/>
+          </svg>
+          <span class="visually-hidden">（新しいタブで開きます）</span>
+        </a>
+      </li>
+    </ul>
+    <div class="drawer-utilities">
+      <button type="button" class="dads-btn dads-btn-secondary drawer-util-btn" id="drawer-cmd-btn">
+        クイック検索を開く
+      </button>
+      <button type="button" class="dads-btn dads-btn-secondary drawer-util-btn" id="drawer-copy-url-btn">
+        このサイトのURLをコピー
+      </button>
+    </div>
+  </nav>
+
+  <main id="main-content" tabindex="-1">
+    <!-- Lab ページヒーロー（コンパクト設計） -->
+    <section class="page-hero lab-hero">
+      <div class="hero-container">
+        <nav class="breadcrumb" aria-label="パンくずリスト">
+          <ol class="breadcrumb-list">
+            <li>
+              <a class="breadcrumb-link" href="https://github.com/9ga-dev" target="_blank" rel="noopener noreferrer">
+                GitHub
+                <span class="visually-hidden">（新しいタブで開きます）</span>
+              </a>
+            </li>
+            <li>
+              <a class="breadcrumb-link" href="./index.html">個人ポートフォリオ</a>
+            </li>
+            <li aria-current="page">Lab</li>
+          </ol>
+        </nav>
+
+        <hgroup class="page-title-group">
+          <p class="page-shoulder">
+            <span class="mode-indicator" id="mode-indicator">Optical Microscopy / Clean Lab</span>
+          </p>
+          <h1 class="page-title">Lab</h1>
+        </hgroup>
+
+        <p class="page-lead">
+          日々の開発・<em>in silico</em> 学習・検証を支えるハードウェア環境とツール構成をまとめています。
+        </p>
+      </div>
+    </section>
+
+    <!-- Lab ショーケース領域（将来セクション2・3を左右交互に追加しやすい構造） -->
+    <div class="lab-showcase">
+      <!-- セクション1：Workstation / PCスペック（PC: 左ターミナル / 右解説の2カラム） -->
+      <section
+        id="workstation"
+        class="lab-section"
+        aria-labelledby="heading-workstation"
+      >
+        <div class="lab-visual">
+          <div
+            class="terminal-window"
+            id="workstation-terminal"
+            role="region"
+            aria-label="Workstation PCスペック ターミナル出力"
+          >
+            <div class="terminal-titlebar">
+              <div class="terminal-lights" aria-hidden="true">
+                <span class="terminal-light terminal-light-red"></span>
+                <span class="terminal-light terminal-light-yellow"></span>
+                <span class="terminal-light terminal-light-green"></span>
+              </div>
+              <span class="terminal-title">9ga-dev@workstation: ~</span>
+              <div class="terminal-controls">
+                <span class="terminal-live-pill" aria-hidden="true">
+                  <span class="terminal-live-dot"></span>
+                  <span>LIVE</span>
+                </span>
+                <button
+                  type="button"
+                  class="terminal-replay-btn"
+                  id="terminal-replay-btn"
+                  aria-label="ターミナル出力を再生し直す"
+                  title="再生し直す"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35Z" fill="currentColor"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="terminal-body" id="workstation-terminal-body" tabindex="0">
+              <div class="terminal-lines" id="workstation-terminal-lines">
+                <div class="term-line"><span class="term-prompt">9ga-dev@workstation:~$</span> <span class="term-cmd">neofetch --workstation</span></div>
+                <div class="term-line"><span class="term-key">OS       :</span> <span class="term-val">Windows 11 + WSL2 (Ubuntu)</span></div>
+                <div class="term-line"><span class="term-key">Host     :</span> <span class="term-val">Dospara BTO Custom Desktop</span></div>
+                <div class="term-line"><span class="term-key">CPU      :</span> <span class="term-val">AMD Ryzen 7 9700X (8C / 16T)</span></div>
+                <div class="term-line"><span class="term-key">GPU      :</span> <span class="term-val">NVIDIA GeForce RTX 5070 (12GB GDDR7)</span></div>
+                <div class="term-line"><span class="term-key">Memory   :</span> <span class="term-val">32GB DDR5</span></div>
+                <div class="term-line"><span class="term-key">Storage  :</span> <span class="term-val">500GB NVMe SSD</span></div>
+                <div class="term-line"><span class="term-key">Display  :</span> <span class="term-val">Dual Monitor Setup</span></div>
+                <div class="term-line"><span class="term-key">Sub PC   :</span> <span class="term-val">14-inch Laptop (Mobile / Study)</span></div>
+                <div class="term-line term-blank" aria-hidden="true">&nbsp;</div>
+                <div class="term-line"><span class="term-prompt">9ga-dev@workstation:~$</span> <span class="term-cmd">nvidia-smi --query-gpu=name,memory.total,temperature.gpu,pstate --format=csv</span></div>
+                <div class="term-line"><span class="term-muted">name, memory.total, temperature.gpu, pstate</span></div>
+                <div class="term-line"><span class="term-val">NVIDIA GeForce RTX 5070, 12288 MiB, <span class="term-temp">42 C</span>, P0 <span class="term-status">[READY]</span></span></div>
+                <div class="term-line term-blank" aria-hidden="true">&nbsp;</div>
+                <div class="term-line"><span class="term-prompt">9ga-dev@workstation:~$</span> <span class="term-cmd">uptime -p</span></div>
+                <div class="term-line"><span class="term-val">up 9ga-dev lab environment — ready for dev &amp; gaming</span></div>
+                <div class="term-line"><span class="term-prompt">9ga-dev@workstation:~$</span> <span class="term-cursor" aria-hidden="true">█</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-copy">
+          <p class="lab-kicker">01 / WORKSTATION</p>
+          <h2 id="heading-workstation" class="section-heading lab-heading">
+            <span class="section-heading-text">PCスペック</span>
+            <span class="section-heading-sub">Workstation</span>
+          </h2>
+
+          <div class="lab-copy-card glass-surface">
+            <p class="body-text">
+              Dospara の BTO カスタムデスクトップをベースに、<strong>Windows 11 + WSL2（Ubuntu）</strong>のハイブリッド構成で日々の開発・スクリプト検証・<em>in silico</em> 計算科学の学習を行っています。
+            </p>
+            <p class="body-text">
+              <strong>AMD Ryzen 7 9700X（8C / 16T）</strong>と <strong>32GB DDR5</strong>、<strong>GeForce RTX 5070（12GB GDDR7）</strong>の組み合わせにより、Linux 環境での並列処理やローカル開発から、デュアルモニターでのマルチタスク・ゲーム用途まで余裕を持って動作します。
+            </p>
+            <p class="body-text lab-body-last">
+              大学や外出先では <strong>14インチノートPC</strong> をサブ機として併用し、GitHub 経由で設定やコードを同期しています。
+            </p>
+
+            <ul class="chip-list lab-spec-chips" aria-label="主要スペックハイライト">
+              <li class="chip-label">Ryzen 7 9700X</li>
+              <li class="chip-label">RTX 5070 12GB</li>
+              <li class="chip-label">32GB DDR5</li>
+              <li class="chip-label">Win 11 + WSL2</li>
+              <li class="chip-label">Dual Monitor</li>
+              <li class="chip-label">14&quot; Sub PC</li>
+            </ul>
+
+            <div class="lab-copy-actions">
+              <button
+                type="button"
+                class="copy-btn"
+                data-copy-text="OS: Windows 11 + WSL2 (Ubuntu) / CPU: AMD Ryzen 7 9700X / GPU: NVIDIA GeForce RTX 5070 (12GB GDDR7) / Memory: 32GB DDR5 / Storage: 500GB NVMe SSD / Display: Dual Monitor / Sub PC: 14-inch Laptop"
+                data-copy-label="PCスペック"
+              >
+                <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                  <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z" fill="currentColor"/>
+                </svg>
+                <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                  <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z" fill="currentColor"/>
+                </svg>
+                <span class="copy-btn-text">スペックをコピー</span>
+              </button>
+
+              <a class="dads-btn dads-btn-secondary" href="./index.html">
+                Profile へ戻る
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- 将来のセクション2・3は同じ <section class="lab-section"> を追加するだけで自動的に左右交互レイアウトになります -->
+    </div>
+  </main>
+
+  <!-- フッター -->
+  <footer class="site-footer">
+    <div class="footer-container footer-inner">
+      <div class="footer-top">
+        <a class="footer-link" href="#top">ページの先頭へ戻る</a>
+        <a class="footer-link" href="./index.html">Profile（自己紹介・制作物）</a>
+        <a class="footer-link footer-link-external" href="https://github.com/9ga-dev" target="_blank" rel="noopener noreferrer">
+          <span>GitHub（9ga-dev）</span>
+          <svg class="icon-external" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+            <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" fill="currentColor"/>
+          </svg>
+          <span class="visually-hidden">（新しいタブで開きます）</span>
+        </a>
+        <button type="button" class="footer-action-link" id="footer-cmd-btn">
+          クイック検索（Ctrl+K）
+        </button>
+      </div>
+
+      <p class="footer-disclaimer">
+        本サイトは個人のポートフォリオです。UI設計にデジタル庁デザインシステム（DADS）を参考にしています（デジタル庁の公式サイトではありません）。
+      </p>
+
+      <p class="footer-copyright">&copy; 9ga-dev</p>
+    </div>
+  </footer>
+
+  <!-- コマンドパレット（Command Palette: Ctrl+K / Cmd+K） -->
+  <dialog class="dads-dialog command-dialog" id="command-dialog" aria-labelledby="command-dialog-title">
+    <div class="dialog-sheet-handle" aria-hidden="true"></div>
+    <div class="command-header">
+      <h2 id="command-dialog-title" class="visually-hidden">クイック検索・コマンドパレット</h2>
+      <div class="command-input-wrap">
+        <svg class="command-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+          <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z" fill="currentColor"/>
+        </svg>
+        <input
+          type="search"
+          id="command-input"
+          class="command-input"
+          placeholder="ページ移動・操作を検索（例: Profile, Workstation, 蛍光, コピー）"
+          autocomplete="off"
+          aria-label="コマンドやページを検索"
+          aria-controls="command-list"
+          aria-autocomplete="list"
+        >
+        <button type="button" class="dialog-esc-btn" id="command-close-btn">閉じる</button>
+      </div>
+    </div>
+    <ul id="command-list" class="command-list" role="listbox" aria-label="クイック操作一覧"></ul>
+    <p id="command-empty" class="command-empty" hidden>該当する項目は見つかりませんでした。</p>
+    <div class="command-footer" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 選択</span>
+      <span><kbd>Enter</kbd> 実行</span>
+      <span><kbd>Esc</kbd> 閉じる</span>
+    </div>
+  </dialog>
+
+  <!-- 3D蛍光タンパク質（ライト: mCherry ⇄ ダーク: mTurquoise2）スクロール連動観察窓 -->
+  <aside class="gfp-widget glass-surface" id="gfp-widget" aria-label="3D蛍光タンパク質 観察窓">
+    <div class="gfp-aura" id="gfp-aura" aria-hidden="true"></div>
+    <button
+      type="button"
+      class="gfp-stage-btn"
+      id="gfp-stage-btn"
+      aria-label="mCherry（赤色蛍光タンパク質・Em 610 nm）モデルを回転させる"
+    >
+      <canvas class="gfp-canvas" id="gfp-canvas" width="164" height="152" aria-hidden="true"></canvas>
+      <span class="gfp-label" id="gfp-label">
+        <span class="gfp-label-main" id="gfp-label-main">mCherry</span>
+        <span class="gfp-label-sub" id="gfp-label-sub">Em: 610 nm</span>
+      </span>
+    </button>
+  </aside>
+
+  <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
+  <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="./main.js?v=15" defer></script>
+</body>
+</html>
