@@ -75,7 +75,7 @@
 
     if (siteHeader || progressBar) {
       const SCROLL_PILL_THRESHOLD = 40;
-      const AUTO_HIDE_DELAY = 2000;
+      const AUTO_HIDE_DELAY = 1000;
       let scrollTicking = false;
       let hideTimer = null;
       let isHeaderHovered = false;
