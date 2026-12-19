@@ -344,6 +344,15 @@ input:focus-visible,
 }
 
 /* テーマ切替アイコン表示制御 */
+.icon-moon,
+.icon-sun {
+  flex-shrink: 0;
+}
+
+.icon-moon {
+  display: inline-block;
+}
+
 .icon-sun {
   display: none;
 }

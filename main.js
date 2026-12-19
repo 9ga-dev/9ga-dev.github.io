@@ -1,6 +1,7 @@
 (() => {
   'use strict';
 
+  const init = () => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* =========================================================================
@@ -680,5 +681,12 @@
         }
       }
     });
+  }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
   }
 })();
