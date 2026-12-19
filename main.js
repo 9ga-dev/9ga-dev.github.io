@@ -6,45 +6,49 @@
     const isReducedMotion = () => reducedMotionQuery.matches;
 
     /* =========================================================================
-       0. ユーティリティ：トースト通知・クリップボードコピー
+       0. ユーティリティ：スリム高透過トースト通知（1.2秒で自動フェードアウト）
        ========================================================================= */
     const toastContainer = document.getElementById('toast-container');
+    let toastFadeTimer = null;
+    let toastRemoveTimer = null;
 
     const showToast = (message) => {
       if (!toastContainer) return;
 
+      if (toastFadeTimer !== null) {
+        clearTimeout(toastFadeTimer);
+        toastFadeTimer = null;
+      }
+      if (toastRemoveTimer !== null) {
+        clearTimeout(toastRemoveTimer);
+        toastRemoveTimer = null;
+      }
+
       toastContainer.innerHTML = '';
       const item = document.createElement('div');
       item.className = 'toast-item';
-
-      const text = document.createElement('span');
-      text.textContent = message;
-
-      const closeBtn = document.createElement('button');
-      closeBtn.type = 'button';
-      closeBtn.className = 'toast-close';
-      closeBtn.textContent = '閉じる';
-      closeBtn.setAttribute('aria-label', '通知を閉じる');
-
-      let timerId = null;
-      const dismiss = () => {
-        if (timerId) clearTimeout(timerId);
-        if (item.parentNode === toastContainer) {
-          toastContainer.removeChild(item);
-        }
-      };
-
-      closeBtn.addEventListener('click', dismiss);
-      item.addEventListener('mouseenter', () => {
-        if (timerId) clearTimeout(timerId);
-      });
-      item.addEventListener('mouseleave', () => {
-        timerId = setTimeout(dismiss, 2400);
-      });
-
-      item.append(text, closeBtn);
+      item.textContent = message;
       toastContainer.appendChild(item);
-      timerId = setTimeout(dismiss, 3600);
+
+      const DISPLAY_MS = 1200;
+      const FADE_MS = isReducedMotion() ? 0 : 220;
+
+      toastFadeTimer = setTimeout(() => {
+        toastFadeTimer = null;
+        if (FADE_MS === 0) {
+          if (item.parentNode === toastContainer) {
+            toastContainer.removeChild(item);
+          }
+          return;
+        }
+        item.classList.add('is-leaving');
+        toastRemoveTimer = setTimeout(() => {
+          toastRemoveTimer = null;
+          if (item.parentNode === toastContainer) {
+            toastContainer.removeChild(item);
+          }
+        }, FADE_MS);
+      }, DISPLAY_MS);
     };
 
     const copyToClipboard = async (text) => {
@@ -273,8 +277,8 @@
       window.dispatchEvent(new CustomEvent('portfolio-theme-change', { detail: { theme: nextTheme } }));
       showToast(
         nextTheme === 'dark'
-          ? '蛍光顕微鏡テーマ（ダーク）に切り替えました'
-          : '光学顕微鏡テーマ（ライト）に切り替えました'
+          ? '蛍光顕微鏡（ダーク）に切替'
+          : '光学顕微鏡（ライト）に切替'
       );
     };
 

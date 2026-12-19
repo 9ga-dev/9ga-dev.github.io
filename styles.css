@@ -2163,7 +2163,7 @@ input:focus-visible,
 }
 
 /* ==========================================================================
-   トースト通知 & フッター
+   トースト通知（高透過リキッドグラス1行ピル型・pointer-events: none） & フッター
    ========================================================================== */
 .toast-container {
   position: fixed;
@@ -2173,51 +2173,67 @@ input:focus-visible,
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  width: min(440px, calc(100% - 24px));
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  max-width: calc(100% - 24px);
   pointer-events: none;
 }
 
 .toast-item {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 18px;
-  background-color: var(--color-surface);
+  gap: 8px;
+  max-width: 100%;
+  padding: 7px 15px;
+  background-color: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   color: var(--color-text);
-  border: 1px solid var(--color-accent);
-  border-left-width: 5px;
-  border-radius: 16px;
-  box-shadow: var(--shadow-pill);
-  font-size: 14.5px;
+  border: 1px solid var(--color-glass-border);
+  border-radius: 9999px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+  font-size: 13.5px;
   font-weight: 600;
-  pointer-events: auto;
-  animation: toast-in 0.2s ease-out;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  animation: toast-in 0.18s ease-out;
+}
+
+[data-theme="dark"] .toast-item {
+  background-color: rgba(15, 23, 42, 0.45);
+  border-color: rgba(56, 189, 248, 0.28);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.toast-item::before {
+  content: '';
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--color-accent);
+}
+
+.toast-item.is-leaving {
+  opacity: 0;
+  transform: translateY(-6px);
 }
 
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(-6px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-.toast-close {
-  min-height: 36px;
-  padding: 4px 12px;
-  background-color: var(--color-surface-muted);
-  color: var(--color-text);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
 }
 
 .site-footer {
@@ -2389,6 +2405,12 @@ input:focus-visible,
 
   .kbd-hint {
     display: none;
+  }
+
+  /* スマホ・タブレット（959px以下）：トーストは画面上部中央（ヘッダー直下）へ配置し右下の蛍光タンパク質と干渉防止 */
+  .toast-container {
+    top: 72px;
+    bottom: auto;
   }
 
   /* スマホ・タブレット（959px以下）：画面右下のコンパクト丸型フローティング観察窓 */
