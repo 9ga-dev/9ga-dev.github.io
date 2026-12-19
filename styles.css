@@ -1101,6 +1101,7 @@ input:focus-visible,
   gap: 16px;
   width: 100%;
   max-width: 100%;
+  min-width: 0;
   padding: 10px 16px;
   margin-block: 8px 4px;
   border-radius: var(--radius-pill);
@@ -1226,11 +1227,17 @@ input:focus-visible,
   transform: translate(-50%, -50%) scale(1.15);
 }
 
-/* Focus Shift 対象セクション（初期は顕微鏡ピントズレ、発火後にくっきり＆完了後 filter: none） */
+/* Focus Shift 対象セクション（画面外はピントズレ待機、発火後に滑らかにくっきり＆完了後 filter: none） */
 .js-focus-ready .focus-section {
   filter: blur(8px);
   opacity: 0.35;
   transform: translateY(14px);
+}
+
+.js-focus-ready .focus-section.is-focused {
+  filter: blur(0px);
+  opacity: 1;
+  transform: translateY(0);
   will-change: filter, opacity, transform;
   transition:
     filter 0.62s cubic-bezier(0.22, 1, 0.36, 1),
@@ -1238,16 +1245,11 @@ input:focus-visible,
     transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.js-focus-ready .focus-section.is-focused {
-  filter: blur(0px);
-  opacity: 1;
-  transform: translateY(0);
-}
-
 .js-focus-ready .focus-section.is-focus-settled {
   filter: none;
   opacity: 1;
   transform: none;
+  transition: none;
   will-change: auto;
 }
 
@@ -2754,7 +2756,8 @@ input:focus-visible,
   }
 
   .focus-ruler {
-    min-width: 56px;
+    min-width: 48px;
+    flex: 1 1 48px;
   }
 
   .profile-panel,

@@ -238,7 +238,7 @@
     }
 
     /* =========================================================================
-       2.5 顕微鏡 Focus Shift 演出（ピント合わせアニメーション・1回発火＆完了後 filter: none）
+       2.5 顕微鏡 Focus Shift 演出（スクロール毎に再発火・ヒステリシスでチカチカ防止）
        ========================================================================= */
     const focusMeters = Array.from(document.querySelectorAll('.focus-meter[data-focus-target]'));
     const focusSections = Array.from(document.querySelectorAll('.focus-section[id]'));
@@ -246,14 +246,72 @@
 
     focusSections.forEach((sec) => {
       const meter = focusMeters.find((m) => m.getAttribute('data-focus-target') === sec.id) || null;
-      focusBySectionId.set(sec.id, { section: sec, meter, done: false });
+      focusBySectionId.set(sec.id, {
+        section: sec,
+        meter,
+        isFocused: false,
+        settleTimer: null,
+        onTransitionEnd: null,
+        jumpLockUntil: 0,
+      });
     });
 
-    const settleFocusEntry = (entry, immediate = false) => {
-      if (!entry || entry.done) return;
-      entry.done = true;
+    const clearFocusSettlement = (entry) => {
+      if (entry.settleTimer !== null) {
+        clearTimeout(entry.settleTimer);
+        entry.settleTimer = null;
+      }
+      if (entry.onTransitionEnd) {
+        entry.section.removeEventListener('transitionend', entry.onTransitionEnd);
+        entry.onTransitionEnd = null;
+      }
+    };
 
+    const isSectionProtectedFromReset = (entry) => {
+      const { section } = entry;
+      if (isReducedMotion()) return true;
+      if (Date.now() < entry.jumpLockUntil) return true;
+
+      // モーダル・コマンドパレットが開いている間は背景セクションをリセットしない
+      const cmdDlg = document.getElementById('command-dialog');
+      const projDlg = document.getElementById('project-dialog');
+      if ((cmdDlg && cmdDlg.open) || (projDlg && projDlg.open)) return true;
+
+      // 埋め込みゲームプレイ中・全画面表示中は誤ってボケ状態へ戻さない
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl && (section.contains(fsEl) || fsEl.contains(section))) {
+        return true;
+      }
+      if (section.querySelector('.game-embed.is-playing')) {
+        return true;
+      }
+
+      // iframe フォーカス中、入力要素フォーカス中、キーボード操作（:focus-visible）中は保護
+      const activeEl = document.activeElement;
+      if (activeEl && activeEl !== document.body && section.contains(activeEl)) {
+        const tag = activeEl.tagName;
+        const isInteractiveInput =
+          tag === 'IFRAME' ||
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          tag === 'SELECT' ||
+          activeEl.isContentEditable;
+        let isFocusVisible = false;
+        try {
+          isFocusVisible = activeEl.matches(':focus-visible');
+        } catch (e) {}
+        if (isInteractiveInput || isFocusVisible) {
+          return true;
+        }
+      }
+
+      return false;
+    };
+
+    const focusEntry = (entry, immediate = false) => {
+      if (!entry) return;
       const { section, meter } = entry;
+
       if (meter) {
         meter.classList.add('is-focused');
         const labelEl = meter.querySelector('.focus-meter-text');
@@ -264,35 +322,62 @@
       }
 
       if (immediate || isReducedMotion()) {
+        clearFocusSettlement(entry);
+        entry.isFocused = true;
         section.classList.add('is-focused', 'is-focus-settled');
         return;
       }
 
+      if (entry.isFocused) return;
+      entry.isFocused = true;
+      clearFocusSettlement(entry);
+
+      section.classList.remove('is-focus-settled');
       section.classList.add('is-focused');
-      let settled = false;
+
       const finalize = () => {
-        if (settled) return;
-        settled = true;
-        section.classList.add('is-focus-settled');
+        clearFocusSettlement(entry);
+        if (entry.isFocused) {
+          section.classList.add('is-focus-settled');
+        }
       };
 
-      section.addEventListener(
-        'transitionend',
-        (event) => {
-          if (event.target === section && event.propertyName === 'filter') {
-            finalize();
-          }
-        },
-        { once: true }
-      );
-      setTimeout(finalize, 720);
+      entry.onTransitionEnd = (event) => {
+        if (event.target === section && event.propertyName === 'filter') {
+          finalize();
+        }
+      };
+      section.addEventListener('transitionend', entry.onTransitionEnd);
+      entry.settleTimer = setTimeout(finalize, 720);
+    };
+
+    const resetFocusEntry = (entry) => {
+      if (!entry || !entry.isFocused) return;
+      if (isSectionProtectedFromReset(entry)) return;
+
+      clearFocusSettlement(entry);
+      entry.isFocused = false;
+
+      const { section, meter } = entry;
+      section.classList.remove('is-focused', 'is-focus-settled');
+
+      if (meter) {
+        meter.classList.remove('is-focused');
+        const labelEl = meter.querySelector('.focus-meter-text');
+        const idleText = meter.getAttribute('data-focus-label-idle');
+        if (labelEl && idleText) {
+          labelEl.textContent = idleText;
+        }
+      }
     };
 
     const resolveFocusSectionId = (hashOrId) => {
       const clean = String(hashOrId || '').replace(/^#/, '');
+      if (!clean) return null;
       if (focusBySectionId.has(clean)) return clean;
-      if (clean === 'certifications-list' || clean === 'study-materials') return 'certifications';
-      return null;
+      const targetEl = document.getElementById(clean);
+      const parentSec = targetEl ? targetEl.closest('.focus-section[id]') : null;
+      return parentSec && focusBySectionId.has(parentSec.id) ? parentSec.id : null;
     };
 
     const triggerFocusForTarget = (hashOrId) => {
@@ -300,36 +385,57 @@
       if (!secId) return;
       const entry = focusBySectionId.get(secId);
       if (entry) {
-        settleFocusEntry(entry, false);
+        entry.jumpLockUntil = Date.now() + 1000;
+        focusEntry(entry, false);
       }
     };
 
     if (!isReducedMotion() && 'IntersectionObserver' in window && focusBySectionId.size > 0) {
       document.documentElement.classList.add('js-focus-ready');
 
-      const focusObserver = new IntersectionObserver(
-        (entries, observer) => {
+      // 発火用オブザーバー：unobserve せず、画面内へ入ったたびに Focus Shift を再生
+      const focusEntryObserver = new IntersectionObserver(
+        (entries) => {
           entries.forEach((ioEntry) => {
             if (!ioEntry.isIntersecting) return;
-            const targetEl = ioEntry.target;
-            const secId = targetEl.getAttribute('data-focus-target') || targetEl.id;
-            const entry = focusBySectionId.get(secId);
+            const entry = focusBySectionId.get(ioEntry.target.id);
             if (entry) {
-              settleFocusEntry(entry, false);
-              observer.unobserve(entry.section);
-              if (entry.meter) observer.unobserve(entry.meter);
+              focusEntry(entry, false);
             }
           });
         },
         {
-          rootMargin: '0px 0px -6% 0px',
-          threshold: 0.01,
+          rootMargin: '0px 0px -10% 0px',
+          threshold: 0.03,
         }
       );
 
-      focusBySectionId.forEach(({ section, meter }) => {
-        focusObserver.observe(section);
-        if (meter) focusObserver.observe(meter);
+      // リセット用オブザーバー：セクション全体が完全にビューポート外へ抜けたときのみ待機状態へ戻す
+      const focusExitObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((ioEntry) => {
+            if (!ioEntry.isIntersecting && ioEntry.intersectionRatio === 0) {
+              const entry = focusBySectionId.get(ioEntry.target.id);
+              if (entry) {
+                resetFocusEntry(entry);
+              }
+            }
+          });
+        },
+        {
+          rootMargin: '0px',
+          threshold: 0,
+        }
+      );
+
+      focusBySectionId.forEach((entry) => {
+        focusEntryObserver.observe(entry.section);
+        focusExitObserver.observe(entry.section);
+
+        // キーボード操作やクリックでセクション内にフォーカスが移った場合も確実にくっきり表示
+        entry.section.addEventListener('focusin', () => {
+          focusEntry(entry, false);
+        });
       });
 
       // アンカーリンク（左INDEX・ヘッダー・モバイルドロワー等）やハッシュ移動時も確実に発火
@@ -346,8 +452,16 @@
       if (window.location.hash) {
         triggerFocusForTarget(window.location.hash);
       }
+
+      if (typeof reducedMotionQuery.addEventListener === 'function') {
+        reducedMotionQuery.addEventListener('change', () => {
+          if (isReducedMotion()) {
+            focusBySectionId.forEach((entry) => focusEntry(entry, true));
+          }
+        });
+      }
     } else {
-      focusBySectionId.forEach((entry) => settleFocusEntry(entry, true));
+      focusBySectionId.forEach((entry) => focusEntry(entry, true));
     }
 
     /* =========================================================================
