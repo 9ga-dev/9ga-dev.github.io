@@ -64,17 +64,71 @@
     };
 
     /* =========================================================================
-       1. 縮むピル型ヘッダー（Shrinking Header）＋スクロール進捗バー
+       1. 縮むピル型ヘッダー（Shrinking Header）＋オートハイド＋スクロール進捗バー
        ========================================================================= */
     const siteHeader = document.getElementById('site-header');
     const progressBar = document.getElementById('reading-progress-bar');
 
     if (siteHeader || progressBar) {
+      const SCROLL_PILL_THRESHOLD = 40;
+      const AUTO_HIDE_DELAY = 2000;
       let scrollTicking = false;
+      let hideTimer = null;
+      let isHeaderHovered = false;
+
+      const clearHideTimer = () => {
+        if (hideTimer !== null) {
+          clearTimeout(hideTimer);
+          hideTimer = null;
+        }
+      };
+
+      const shouldKeepHeaderVisible = () => {
+        if (!siteHeader) return true;
+        if (window.scrollY <= SCROLL_PILL_THRESHOLD) return true;
+        if (isHeaderHovered || siteHeader.matches(':hover')) return true;
+        if (siteHeader.matches(':focus-within')) return true;
+        const cmdDlg = document.getElementById('command-dialog');
+        if (cmdDlg && cmdDlg.open) return true;
+        const projDlg = document.getElementById('project-dialog');
+        if (projDlg && projDlg.open) return true;
+        const mobDrawer = document.getElementById('mobile-drawer');
+        if (mobDrawer && !mobDrawer.hidden) return true;
+        return false;
+      };
+
+      const scheduleHide = () => {
+        if (!siteHeader) return;
+        clearHideTimer();
+        if (window.scrollY <= SCROLL_PILL_THRESHOLD) {
+          siteHeader.classList.remove('is-hidden');
+          return;
+        }
+        hideTimer = setTimeout(() => {
+          hideTimer = null;
+          if (!shouldKeepHeaderVisible()) {
+            siteHeader.classList.add('is-hidden');
+          }
+        }, AUTO_HIDE_DELAY);
+      };
+
+      const revealHeader = () => {
+        if (!siteHeader) return;
+        siteHeader.classList.remove('is-hidden');
+        scheduleHide();
+      };
+
       const updateHeaderAndProgress = () => {
         const y = window.scrollY;
         if (siteHeader) {
-          siteHeader.classList.toggle('is-scrolled', y > 36);
+          const isPill = y > SCROLL_PILL_THRESHOLD;
+          siteHeader.classList.toggle('is-scrolled', isPill);
+          if (!isPill) {
+            clearHideTimer();
+            siteHeader.classList.remove('is-hidden');
+          } else {
+            revealHeader();
+          }
         }
         if (progressBar) {
           const scrollable = document.documentElement.scrollHeight - window.innerHeight;
@@ -95,6 +149,59 @@
         { passive: true }
       );
       window.addEventListener('resize', updateHeaderAndProgress, { passive: true });
+
+      if (siteHeader) {
+        // PC操作時：カーソルが画面上端付近（<= 72px）に来たら再表示
+        document.addEventListener(
+          'mousemove',
+          (event) => {
+            if (event.clientY <= 72 && window.scrollY > SCROLL_PILL_THRESHOLD) {
+              revealHeader();
+            }
+          },
+          { passive: true }
+        );
+
+        // ホバー中・フォーカス中は自動非表示を停止
+        siteHeader.addEventListener('mouseenter', () => {
+          isHeaderHovered = true;
+          clearHideTimer();
+          siteHeader.classList.remove('is-hidden');
+        });
+
+        siteHeader.addEventListener('mouseleave', () => {
+          isHeaderHovered = false;
+          if (window.scrollY > SCROLL_PILL_THRESHOLD) {
+            scheduleHide();
+          }
+        });
+
+        siteHeader.addEventListener('focusin', () => {
+          clearHideTimer();
+          siteHeader.classList.remove('is-hidden');
+        });
+
+        siteHeader.addEventListener('focusout', () => {
+          setTimeout(() => {
+            if (window.scrollY > SCROLL_PILL_THRESHOLD && !shouldKeepHeaderVisible()) {
+              scheduleHide();
+            }
+          }, 0);
+        });
+
+        // モーダル終了後にも条件を満たせばオートハイドを再開
+        ['command-dialog', 'project-dialog'].forEach((dlgId) => {
+          const dlg = document.getElementById(dlgId);
+          if (dlg) {
+            dlg.addEventListener('close', () => {
+              if (window.scrollY > SCROLL_PILL_THRESHOLD) {
+                scheduleHide();
+              }
+            });
+          }
+        });
+      }
+
       updateHeaderAndProgress();
     }
 

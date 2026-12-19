@@ -346,7 +346,25 @@ input:focus-visible,
   top: 0;
   z-index: 100;
   padding: 0;
-  transition: padding 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(0);
+  opacity: 1;
+  transition:
+    padding 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease;
+}
+
+.site-header.is-hidden {
+  transform: translateY(calc(-100% - 24px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.site-header:hover,
+.site-header:focus-within {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .header-shell {
@@ -2325,6 +2343,17 @@ input:focus-visible,
   *::before,
   *::after {
     transition: none !important;
+  }
+
+  /* 視差効果軽減時はヘッダー自動非表示をスライドなしでフェードのみにする */
+  .site-header {
+    transition: opacity 0.16s ease !important;
+  }
+
+  .site-header.is-hidden {
+    transform: none !important;
+    opacity: 0;
+    pointer-events: none;
   }
 }
 
