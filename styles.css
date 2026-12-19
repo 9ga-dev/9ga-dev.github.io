@@ -1093,6 +1093,165 @@ input:focus-visible,
 }
 
 /* ==========================================================================
+   顕微鏡フォーカスメーター帯（セクション間ディバイダー） & Focus Shift 演出
+   ========================================================================== */
+.focus-meter {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 100%;
+  padding: 10px 16px;
+  margin-block: 8px 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--color-glass-border);
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.focus-meter.is-focused {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 18px var(--color-primary-tint);
+}
+
+.focus-meter-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.focus-meter-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: var(--color-border);
+  transition: background-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+.focus-meter.is-focused .focus-meter-dot {
+  background-color: var(--color-accent);
+  box-shadow: 0 0 10px var(--color-accent);
+  transform: scale(1.15);
+}
+
+.focus-meter-text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  transition: color 0.35s ease;
+}
+
+.focus-meter.is-focused .focus-meter-text {
+  color: var(--color-primary);
+}
+
+.focus-ruler {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 80px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+}
+
+.focus-ruler::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  background-color: var(--color-border-subtle);
+  border-radius: 9999px;
+}
+
+.focus-ruler-ticks {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 10px;
+  transform: translateY(-50%);
+  opacity: 0.65;
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--color-border) 0,
+    var(--color-border) 1px,
+    transparent 1px,
+    transparent 12px
+  );
+}
+
+.focus-target-mark {
+  position: absolute;
+  left: 72%;
+  top: 50%;
+  width: 2px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  background-color: var(--color-accent);
+  opacity: 0.55;
+  border-radius: 2px;
+}
+
+.focus-needle {
+  position: absolute;
+  left: 26%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%);
+  background-color: var(--color-text-secondary);
+  border: 2px solid var(--color-surface);
+  box-shadow: 0 0 0 2px var(--color-border-subtle);
+  transition:
+    left 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease,
+    box-shadow 0.35s ease,
+    transform 0.35s ease;
+}
+
+.focus-meter.is-focused .focus-needle {
+  left: 72%;
+  background-color: var(--color-accent);
+  box-shadow: 0 0 12px var(--color-accent);
+  transform: translate(-50%, -50%) scale(1.15);
+}
+
+/* Focus Shift 対象セクション（初期は顕微鏡ピントズレ、発火後にくっきり＆完了後 filter: none） */
+.js-focus-ready .focus-section {
+  filter: blur(8px);
+  opacity: 0.35;
+  transform: translateY(14px);
+  will-change: filter, opacity, transform;
+  transition:
+    filter 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.62s ease-out,
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.js-focus-ready .focus-section.is-focused {
+  filter: blur(0px);
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.js-focus-ready .focus-section.is-focus-settled {
+  filter: none;
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+/* ==========================================================================
    見出し・説明リスト・チップラベル
    ========================================================================== */
 .section-heading {
@@ -2323,10 +2482,15 @@ input:focus-visible,
   }
 
   .js-reveal-ready .reveal,
-  .js-reveal-ready .reveal.is-visible {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  .js-reveal-ready .reveal.is-visible,
+  .js-focus-ready .focus-section,
+  .js-focus-ready .focus-section.is-focused,
+  .js-focus-ready .focus-section.is-focus-settled {
+    filter: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto !important;
   }
 
   .holo-card::before {
@@ -2578,6 +2742,19 @@ input:focus-visible,
   .section-heading {
     font-size: 22px;
     padding-left: 12px;
+  }
+
+  .focus-meter {
+    padding: 8px 12px;
+    gap: 10px;
+  }
+
+  .focus-meter-text {
+    font-size: 12px;
+  }
+
+  .focus-ruler {
+    min-width: 56px;
   }
 
   .profile-panel,

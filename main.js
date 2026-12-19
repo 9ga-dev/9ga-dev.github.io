@@ -238,6 +238,119 @@
     }
 
     /* =========================================================================
+       2.5 顕微鏡 Focus Shift 演出（ピント合わせアニメーション・1回発火＆完了後 filter: none）
+       ========================================================================= */
+    const focusMeters = Array.from(document.querySelectorAll('.focus-meter[data-focus-target]'));
+    const focusSections = Array.from(document.querySelectorAll('.focus-section[id]'));
+    const focusBySectionId = new Map();
+
+    focusSections.forEach((sec) => {
+      const meter = focusMeters.find((m) => m.getAttribute('data-focus-target') === sec.id) || null;
+      focusBySectionId.set(sec.id, { section: sec, meter, done: false });
+    });
+
+    const settleFocusEntry = (entry, immediate = false) => {
+      if (!entry || entry.done) return;
+      entry.done = true;
+
+      const { section, meter } = entry;
+      if (meter) {
+        meter.classList.add('is-focused');
+        const labelEl = meter.querySelector('.focus-meter-text');
+        const doneText = meter.getAttribute('data-focus-label-done');
+        if (labelEl && doneText) {
+          labelEl.textContent = doneText;
+        }
+      }
+
+      if (immediate || isReducedMotion()) {
+        section.classList.add('is-focused', 'is-focus-settled');
+        return;
+      }
+
+      section.classList.add('is-focused');
+      let settled = false;
+      const finalize = () => {
+        if (settled) return;
+        settled = true;
+        section.classList.add('is-focus-settled');
+      };
+
+      section.addEventListener(
+        'transitionend',
+        (event) => {
+          if (event.target === section && event.propertyName === 'filter') {
+            finalize();
+          }
+        },
+        { once: true }
+      );
+      setTimeout(finalize, 720);
+    };
+
+    const resolveFocusSectionId = (hashOrId) => {
+      const clean = String(hashOrId || '').replace(/^#/, '');
+      if (focusBySectionId.has(clean)) return clean;
+      if (clean === 'certifications-list' || clean === 'study-materials') return 'certifications';
+      return null;
+    };
+
+    const triggerFocusForTarget = (hashOrId) => {
+      const secId = resolveFocusSectionId(hashOrId);
+      if (!secId) return;
+      const entry = focusBySectionId.get(secId);
+      if (entry) {
+        settleFocusEntry(entry, false);
+      }
+    };
+
+    if (!isReducedMotion() && 'IntersectionObserver' in window && focusBySectionId.size > 0) {
+      document.documentElement.classList.add('js-focus-ready');
+
+      const focusObserver = new IntersectionObserver(
+        (entries, observer) => {
+          entries.forEach((ioEntry) => {
+            if (!ioEntry.isIntersecting) return;
+            const targetEl = ioEntry.target;
+            const secId = targetEl.getAttribute('data-focus-target') || targetEl.id;
+            const entry = focusBySectionId.get(secId);
+            if (entry) {
+              settleFocusEntry(entry, false);
+              observer.unobserve(entry.section);
+              if (entry.meter) observer.unobserve(entry.meter);
+            }
+          });
+        },
+        {
+          rootMargin: '0px 0px -6% 0px',
+          threshold: 0.01,
+        }
+      );
+
+      focusBySectionId.forEach(({ section, meter }) => {
+        focusObserver.observe(section);
+        if (meter) focusObserver.observe(meter);
+      });
+
+      // アンカーリンク（左INDEX・ヘッダー・モバイルドロワー等）やハッシュ移動時も確実に発火
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener('click', () => {
+          triggerFocusForTarget(anchor.getAttribute('href'));
+        });
+      });
+
+      window.addEventListener('hashchange', () => {
+        triggerFocusForTarget(window.location.hash);
+      });
+
+      if (window.location.hash) {
+        triggerFocusForTarget(window.location.hash);
+      }
+    } else {
+      focusBySectionId.forEach((entry) => settleFocusEntry(entry, true));
+    }
+
+    /* =========================================================================
        3. テーマ切替（光学顕微鏡 Light ⇄ 蛍光顕微鏡 Dark + localStorage 保存）
        ========================================================================= */
     const themeToggleBtn = document.getElementById('theme-toggle');
@@ -890,6 +1003,7 @@
     let activeCommandIndex = 0;
 
     const jumpTo = (selector) => {
+      triggerFocusForTarget(selector);
       const target = document.querySelector(selector);
       if (!target) return;
       target.scrollIntoView({ behavior: isReducedMotion() ? 'auto' : 'smooth' });

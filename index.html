@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=13">
+  <link rel="stylesheet" href="./styles.css?v=14">
 </head>
 <body id="top">
   <!-- 背景演出レイヤー（ライト: 光学顕微鏡コースティクス / ダーク: 蛍光顕微鏡トポグラフィック等高線） -->
@@ -359,8 +359,27 @@
           </div>
         </section>
 
+        <!-- 顕微鏡フォーカスメーター帯：自己紹介(20x) → 制作物(40x) -->
+        <div
+          class="focus-meter"
+          data-focus-target="projects"
+          data-focus-label-idle="Focusing... 20x → 40x"
+          data-focus-label-done="Focused · 40x"
+          aria-hidden="true"
+        >
+          <div class="focus-meter-status">
+            <span class="focus-meter-dot"></span>
+            <span class="focus-meter-text">Focusing... 20x → 40x</span>
+          </div>
+          <div class="focus-ruler">
+            <span class="focus-ruler-ticks"></span>
+            <span class="focus-target-mark"></span>
+            <span class="focus-needle"></span>
+          </div>
+        </div>
+
         <!-- 2. 制作物の解説（Projects） -->
-        <section id="projects" class="content-section" aria-labelledby="heading-projects">
+        <section id="projects" class="content-section focus-section" aria-labelledby="heading-projects">
           <div class="reveal">
             <h2 id="heading-projects" class="section-heading">
               <span class="section-heading-text">制作物</span>
@@ -585,8 +604,27 @@
           </div>
         </section>
 
+        <!-- 顕微鏡フォーカスメーター帯：制作物(40x) → 資格・教材(100x) -->
+        <div
+          class="focus-meter"
+          data-focus-target="certifications"
+          data-focus-label-idle="Focusing... 40x → 100x"
+          data-focus-label-done="Focused · 100x"
+          aria-hidden="true"
+        >
+          <div class="focus-meter-status">
+            <span class="focus-meter-dot"></span>
+            <span class="focus-meter-text">Focusing... 40x → 100x</span>
+          </div>
+          <div class="focus-ruler">
+            <span class="focus-ruler-ticks"></span>
+            <span class="focus-target-mark"></span>
+            <span class="focus-needle"></span>
+          </div>
+        </div>
+
         <!-- 3. 資格・教材（Certifications & Study Materials） -->
-        <section id="certifications" class="content-section reveal" aria-labelledby="heading-certifications">
+        <section id="certifications" class="content-section focus-section" aria-labelledby="heading-certifications">
           <h2 id="heading-certifications" class="section-heading">
             <span class="section-heading-text">資格・教材</span>
             <span class="section-heading-sub">Certifications &amp; Study Materials</span>
@@ -957,6 +995,6 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=12" defer></script>
+  <script src="./main.js?v=13" defer></script>
 </body>
 </html>
