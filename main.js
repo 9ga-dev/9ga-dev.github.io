@@ -1352,15 +1352,36 @@
           return lerpAngle(prof.restHue, activeHue, blend);
         };
 
+        const safeNum = (value, fallback = 0) => (Number.isFinite(value) ? value : fallback);
+        const clamp = (value, min, max) => {
+          const n = safeNum(value, min);
+          return n < min ? min : n > max ? max : n;
+        };
+
+        const sanitizeState = () => {
+          rotY = safeNum(rotY, 0.45);
+          rotX = clamp(rotX, -1.2, 1.2);
+          velY = clamp(velY, -0.5, 0.5);
+          velX = clamp(velX, -0.2, 0.2);
+          energy = clamp(energy, 0, 1);
+          flashPulse = clamp(flashPulse, 0, 1);
+          huePhase = ((safeNum(huePhase, 0) % 360) + 360) % 360;
+          bouncePos = clamp(bouncePos, -0.35, 0.35);
+          bounceVel = clamp(bounceVel, -0.5, 0.5);
+        };
+
         const syncWidgetCSS = () => {
+          sanitizeState();
           const prof = getProfile();
           const isDark = activeProfileKey === 'dark';
-          const h1 = getFluorescentHue(0);
-          const h2 = getFluorescentHue(95);
+          const h1 = safeNum(getFluorescentHue(0), prof.restHue);
+          const h2 = safeNum(getFluorescentHue(95), prof.restHue);
           const sat = prof.strandSat;
           const light = prof.auraLight;
-          const alpha1 = Math.min(0.95, (isDark ? 0.28 : 0.22) + energy * 0.42 + flashPulse * 0.42);
-          const alpha2 = Math.min(0.85, (isDark ? 0.22 : 0.16) + energy * 0.32 + flashPulse * 0.32);
+          const alpha1 = clamp((isDark ? 0.28 : 0.22) + energy * 0.42 + flashPulse * 0.42, 0, 0.95);
+          const alpha2 = clamp((isDark ? 0.22 : 0.16) + energy * 0.32 + flashPulse * 0.32, 0, 0.85);
+          const scaleX = clamp(1 + bouncePos, 0.85, 1.2);
+          const scaleY = clamp(1 - bouncePos * 0.72, 0.85, 1.2);
 
           gfpWidget.style.setProperty('--gfp-energy', energy.toFixed(3));
           gfpWidget.style.setProperty('--gfp-flash', flashPulse.toFixed(3));
@@ -1372,12 +1393,17 @@
             '--gfp-aura-secondary',
             `hsla(${h2.toFixed(1)}, ${sat}%, ${light}%, ${alpha2.toFixed(3)})`
           );
-          gfpWidget.style.setProperty('--gfp-scale-x', (1 + bouncePos).toFixed(4));
-          gfpWidget.style.setProperty('--gfp-scale-y', (1 - bouncePos * 0.72).toFixed(4));
+          gfpWidget.style.setProperty('--gfp-scale-x', scaleX.toFixed(4));
+          gfpWidget.style.setProperty('--gfp-scale-y', scaleY.toFixed(4));
+          gfpWidget.style.opacity = '1';
           gfpWidget.classList.toggle('is-energized', energy > 0.08 || flashPulse > 0.08);
         };
 
         const renderFrame = () => {
+          sanitizeState();
+          if (!Number.isFinite(cssW) || cssW < 40 || !Number.isFinite(cssH) || cssH < 40) {
+            syncCanvasSize();
+          }
           ctx.clearRect(0, 0, cssW, cssH);
           const prof = getProfile();
           const isDark = activeProfileKey === 'dark';
@@ -1392,17 +1418,11 @@
           const sinX = Math.sin(rotX);
 
           // 1. キャンバス内部の蛍光オーラ＆フラッシュ
-          const auraH1 = getFluorescentHue(0);
-          const auraH2 = getFluorescentHue(110);
-          const glowBoost = Math.min(1, energy + flashPulse * 0.85);
-          const auraGrad = ctx.createRadialGradient(
-            cx,
-            cy,
-            4,
-            cx,
-            cy,
-            Math.min(cssW, cssH) * (0.42 + glowBoost * 0.16)
-          );
+          const auraH1 = safeNum(getFluorescentHue(0), prof.restHue);
+          const auraH2 = safeNum(getFluorescentHue(110), prof.restHue);
+          const glowBoost = clamp(energy + flashPulse * 0.85, 0, 1);
+          const auraRadius = Math.max(8, Math.min(cssW, cssH) * (0.42 + glowBoost * 0.16));
+          const auraGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, auraRadius);
           auraGrad.addColorStop(
             0,
             `hsla(${auraH1}, 92%, ${isDark ? 64 : 52}%, ${(0.18 + energy * 0.24 + flashPulse * 0.36).toFixed(3)})`
@@ -1499,13 +1519,18 @@
         };
 
         const tick = (now) => {
+          rafId = null;
+          const timestamp = Number.isFinite(now) ? now : performance.now();
+
           if (isSwitching) {
-            const t = Math.min((now - switchStartTime) / SWITCH_DURATION, 1);
+            const rawT = (timestamp - switchStartTime) / SWITCH_DURATION;
+            const t = Number.isFinite(rawT) ? clamp(rawT, 0, 1) : 1;
             // cubic ease-in-out（180°折り返し地点 t=0.5 で最速）
             const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
             rotY = switchStartRotY + eased * Math.PI * 2;
             rotX = 0.28 + Math.sin(t * Math.PI) * 0.22;
-            flashPulse = Math.pow(Math.sin(t * Math.PI), 1.5);
+            const sinPulse = clamp(Math.sin(t * Math.PI), 0, 1);
+            flashPulse = Math.pow(sinPulse, 1.5);
 
             // 180°折り返しタイミングで次の蛍光タンパク質へパッと切替＋フラッシュ放出
             if (!switchSwapped && t >= 0.5) {
@@ -1519,6 +1544,8 @@
 
             if (t >= 1) {
               isSwitching = false;
+              activeProfileKey = switchTargetKey;
+              syncLabelUI(false);
               flashPulse = 0;
               velY = 0.025;
             }
@@ -1548,11 +1575,12 @@
             pt.vx *= 0.97;
             pt.vy *= 0.97;
             pt.life -= pt.decay;
-            if (pt.life <= 0) {
+            if (!Number.isFinite(pt.x) || !Number.isFinite(pt.y) || !Number.isFinite(pt.life) || pt.life <= 0) {
               particles.splice(i, 1);
             }
           }
 
+          sanitizeState();
           syncWidgetCSS();
           renderFrame();
 
@@ -1570,6 +1598,8 @@
             rafId = window.requestAnimationFrame(tick);
           } else {
             isSwitching = false;
+            activeProfileKey = getCurrentTheme();
+            rotY = safeNum(rotY, 0.45) % (Math.PI * 2);
             velY = 0;
             velX = 0;
             energy = 0;
@@ -1578,17 +1608,27 @@
             bounceVel = 0;
             particles.length = 0;
             rafId = null;
+            syncLabelUI(false);
             syncWidgetCSS();
             renderFrame();
           }
         };
 
+        const cancelActiveLoop = () => {
+          if (rafId !== null) {
+            window.cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+        };
+
         const wakeLoop = () => {
           if (isReducedMotion()) {
+            cancelActiveLoop();
             isSwitching = false;
             energy = 0;
             flashPulse = 0;
             bouncePos = 0;
+            bounceVel = 0;
             syncWidgetCSS();
             renderFrame();
             return;
@@ -1600,21 +1640,37 @@
 
         const startThemeSwitchTransition = (targetTheme) => {
           const nextKey = targetTheme === 'dark' ? 'dark' : 'light';
+
+          // 進行中のアニメーションを確実にキャンセル＆状態リセット（連打競合防止）
+          cancelActiveLoop();
+          sanitizeState();
+          rotY = safeNum(rotY, 0.45) % (Math.PI * 2);
+          velY = 0;
+          velX = 0;
+          flashPulse = 0;
+          bouncePos = 0;
+          bounceVel = 0;
+
           if (isReducedMotion()) {
+            isSwitching = false;
             activeProfileKey = nextKey;
+            energy = 0;
             syncLabelUI(false);
             syncWidgetCSS();
             renderFrame();
             return;
           }
+
           isSwitching = true;
           switchStartTime = performance.now();
           switchStartRotY = rotY;
           switchTargetKey = nextKey;
           switchSwapped = false;
-          velY = 0;
-          velX = 0;
           energy = Math.max(energy, 0.55);
+
+          // 最低1回は即時再描画してモデル消失を防ぎつつ、ループを確実に再開
+          syncWidgetCSS();
+          renderFrame();
           wakeLoop();
         };
 
