@@ -475,9 +475,9 @@
     {
       id: 'cmd-certifications',
       title: '資格・教材（Certifications）へ移動',
-      desc: '保有資格一覧と準備中の教材エリアを見る',
+      desc: '保有資格一覧と資格別の使用教材を見る',
       badge: '移動',
-      keywords: 'certifications 資格 教材 簿記 統計検定 itパスポート mos excel',
+      keywords: 'certifications 資格 教材 簿記 1級 2級 統計検定 3級 itパスポート mos excel cpa',
       run: () => jumpTo('#certifications'),
     },
     {

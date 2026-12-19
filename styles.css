@@ -32,6 +32,14 @@
   --color-banner-icon-inner: #ffffff;
   --color-backdrop: rgba(0, 0, 0, 0.48);
 
+  /* DADS ステータスバッジ（チップラベル：勉強中＝青、取得済み＝緑） */
+  --color-status-studying-bg: #e8f1fe;
+  --color-status-studying-text: #0017c1;
+  --color-status-studying-border: #0017c1;
+  --color-status-acquired-bg: #e6f4ea;
+  --color-status-acquired-text: #15662c;
+  --color-status-acquired-border: #15662c;
+
   /* DADS 規定フォーカスカラー（変更不可：Yellow-300 + Black 2重構造） */
   --color-focus-yellow: #ffd43d;
   --color-focus-black: #000000;
@@ -87,6 +95,14 @@
 
   --color-banner-icon-inner: #0f141c;
   --color-backdrop: rgba(0, 0, 0, 0.72);
+
+  /* DADS ステータスバッジ（ダークモード高コントラスト） */
+  --color-status-studying-bg: #172844;
+  --color-status-studying-text: #7cb3ff;
+  --color-status-studying-border: #7cb3ff;
+  --color-status-acquired-bg: #132a1d;
+  --color-status-acquired-text: #65d67c;
+  --color-status-acquired-border: #65d67c;
 }
 
 /* ベースリセット */
@@ -1063,6 +1079,143 @@ input:focus-visible,
 }
 
 /* ==========================================================================
+   DADS アコーディオン & ステータスバッジ（資格勉強で使った教材）
+   ========================================================================== */
+.dads-accordion-group {
+  border-top: 1px solid var(--color-border);
+}
+
+.dads-accordion {
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.dads-accordion-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 14px 16px;
+  color: var(--color-text);
+  cursor: pointer;
+  list-style: none;
+  transition: background-color 0.15s ease;
+}
+
+.dads-accordion-summary::-webkit-details-marker {
+  display: none;
+}
+
+.dads-accordion-summary:hover {
+  background-color: var(--color-surface-tinted);
+}
+
+.dads-accordion-summary:hover .accordion-title {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 2px;
+}
+
+.accordion-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--color-primary);
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  transition: transform 0.2s ease, background-color 0.15s ease;
+}
+
+.dads-accordion-summary:hover .accordion-icon {
+  background-color: var(--color-primary-tint);
+}
+
+.dads-accordion[open] .accordion-icon {
+  transform: rotate(180deg);
+}
+
+.accordion-heading-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  flex: 1 1 auto;
+}
+
+.accordion-title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+/* DADS チップラベル風ステータスバッジ（色＋テキストで状態を明示） */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.status-badge-studying {
+  background-color: var(--color-status-studying-bg);
+  color: var(--color-status-studying-text);
+  border-color: var(--color-status-studying-border);
+}
+
+.status-badge-acquired {
+  background-color: var(--color-status-acquired-bg);
+  color: var(--color-status-acquired-text);
+  border-color: var(--color-status-acquired-border);
+}
+
+.dads-accordion-body {
+  padding: 4px 16px 20px 62px;
+}
+
+.study-dl {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.study-dl-row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 6px 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.study-dl-row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.study-dl-row dt {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-primary);
+  line-height: 1.6;
+}
+
+.study-dl-row dd {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--color-text);
+}
+
+/* ==========================================================================
    DADS ダイアログ共通（コマンドパレット／制作物詳細モーダル＆モバイルボトムシート）
    ========================================================================== */
 .dads-dialog {
@@ -1524,6 +1677,24 @@ input:focus-visible,
 
   .dads-banner {
     padding: var(--space-2);
+  }
+
+  .dads-accordion-summary {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .accordion-title {
+    font-size: 16px;
+  }
+
+  .dads-accordion-body {
+    padding: 4px 12px 16px 12px;
+  }
+
+  .study-dl-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
   }
 
   /* モバイルではダイアログを片手操作しやすいボトムシートとして表示 */
