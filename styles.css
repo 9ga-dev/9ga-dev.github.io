@@ -3118,7 +3118,7 @@ input:focus-visible,
   min-height: 440px;
   max-height: 440px;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: auto;
   cursor: text;
   display: flex;
   flex-direction: column;
@@ -3182,6 +3182,43 @@ input:focus-visible,
 .shell-ls-file {
   color: #5EEAD4;
   font-weight: 600;
+}
+
+.shell-ls-dir {
+  color: #38BDF8;
+  font-weight: 700;
+}
+
+.shell-ls-dot {
+  color: #C4B5FD;
+  font-weight: 600;
+}
+
+.shell-ls-long {
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.shell-ls-meta {
+  color: #94A3B8;
+}
+
+.shell-grep-path {
+  color: #C4B5FD;
+  font-weight: 600;
+}
+
+.shell-grep-line {
+  color: #34D399;
+  font-weight: 600;
+}
+
+.shell-grep-match {
+  background-color: rgba(251, 191, 36, 0.28);
+  color: #FEF08A;
+  border-radius: 3px;
+  padding-inline: 2px;
+  font-weight: 700;
 }
 
 .shell-error {

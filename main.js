@@ -2807,64 +2807,307 @@
     }
 
     /* =========================================================================
-       15. Lab ページ：インタラクティブ・ターミナル（履歴保持・標準シェル形式・仮想FS）
+       15. Lab ページ：インタラクティブ・ターミナル（Linux VFS・ls/cd/grep・隠しコマンド）
        ========================================================================= */
     const shellTerminal = document.getElementById('lab-shell-terminal');
+    const shellTitleEl = document.getElementById('lab-shell-title');
+    const shellPromptEl = document.getElementById('lab-shell-prompt');
     const shellBody = document.getElementById('lab-shell-body');
     const shellOutput = document.getElementById('lab-shell-output');
     const shellForm = document.getElementById('lab-shell-form');
     const shellInput = document.getElementById('lab-shell-input');
 
     if (shellTerminal && shellBody && shellOutput && shellForm && shellInput) {
-      const SHELL_PROMPT = '9ga-dev@lab:~$';
-      const PUBLIC_COMMANDS = ['help', 'ls', 'cat', 'clear'];
+      const HOME_DIR = '/home/9ga-dev';
+      const INITIAL_CWD = '/home/9ga-dev/games';
+      const PUBLIC_COMMANDS = [
+        'help',
+        'ls',
+        'cd',
+        'pwd',
+        'cat',
+        'grep',
+        'whoami',
+        'uname',
+        'date',
+        'echo',
+        'clear',
+      ];
 
-      const VIRTUAL_FILES = {
-        'pokemonGO.txt': [
-          '[Pokémon GO Profile]',
-          'Updated  : 2026/12/19',
-          'Trainer  : 9gaTk',
-          'Level    : TL64',
-          'Walked   : 3,012 km',
-          'Caught   : 21,293',
-          'Started  : 2019/04/22',
-        ],
-        'minecraft.txt': [
-          '[Minecraft Profile]',
-          'ID       : TqKaTqka',
-          'Style    : RPG Server (メイン)',
-          'Record   : 木こりランキング TOP 3',
-          'Why Play : MODによる圧倒的な拡張性',
-          'Custom MOD Example:',
-          '  Java版でスキル検知 → Pythonスクリプトへ信号伝達・自動実行',
-        ],
-        'apex.txt': [
-          '[Apex Legends Profile]',
-          'ID       : ※コロコロ変わる',
-          'Rank     : 開幕プレデター',
-          'Main     : パスファインダー',
-          'Weapons  : 環境武器全般',
-        ],
-        'mhrise_sb.txt': [
-          '[Monster Hunter Rise: Sunbreak]',
-          'ID       : たかちゃん',
-          'Rank     : HR 999 / MR 999',
-          'Record   : メル・ゼナ / 傀異克服バルファルク 討伐数 1,000↑',
-        ],
+      const utf8ByteLength = (text) => {
+        if (typeof TextEncoder !== 'undefined') {
+          return new TextEncoder().encode(text).length;
+        }
+        return unescape(encodeURIComponent(text)).length;
       };
 
-      const FILE_NAMES = Object.keys(VIRTUAL_FILES);
+      const makeFileNode = (lines, mtimeStr) => {
+        const content = `${lines.join('\n')}\n`;
+        return {
+          type: 'file',
+          permissions: '-rw-r--r--',
+          links: 1,
+          owner: '9ga-dev',
+          group: '9ga-dev',
+          size: utf8ByteLength(content),
+          mtimeStr,
+          mtime: Date.parse(mtimeStr.replace(' ', 'T') + ':00+09:00'),
+          lines,
+        };
+      };
+
+      const makeDirNode = (children, mtimeStr) => {
+        const subdirs = Object.values(children).filter((n) => n.type === 'dir').length;
+        return {
+          type: 'dir',
+          permissions: 'drwxr-xr-x',
+          links: 2 + subdirs,
+          owner: '9ga-dev',
+          group: '9ga-dev',
+          size: 4096,
+          mtimeStr,
+          mtime: Date.parse(mtimeStr.replace(' ', 'T') + ':00+09:00'),
+          children,
+        };
+      };
+
+      const VFS_ROOT = makeDirNode(
+        {
+          home: makeDirNode(
+            {
+              '9ga-dev': makeDirNode(
+                {
+                  'README.md': makeFileNode(
+                    [
+                      '[9ga-dev Interactive Lab Shell]',
+                      'Welcome to the virtual Linux environment on 9ga-dev.github.io.',
+                      'Directories:',
+                      '  ~/games/  : ゲームプロフィール（pokemonGO.txt, minecraft.txt, apex.txt, mhrise_sb.txt）',
+                      '  ~/specs/  : 開発環境・技術スタック（workstation.txt, stack.txt）',
+                      'Tips:',
+                      '  ls -rlt / cd .. / cat <file> / grep -rn <word> ~ などのコマンドが使えます。',
+                    ],
+                    '2026-12-19 20:10'
+                  ),
+                  '.secret': makeFileNode(
+                    [
+                      '[.secret — Hidden Lab Note]',
+                      'よく見つけました！ ls -a で隠しファイルを探せるのはLinux慣れの証です。',
+                      'ヒント: このシェルには sudo / apex / creeper / microscope の隠しコマンドも仕込んであります。',
+                    ],
+                    '2026-12-19 23:00'
+                  ),
+                  games: makeDirNode(
+                    {
+                      'pokemonGO.txt': makeFileNode(
+                        [
+                          '[Pokémon GO Profile]',
+                          'Updated  : 2026/12/19',
+                          'Trainer  : 9gaTk',
+                          'Level    : TL64',
+                          'Walked   : 3,012 km',
+                          'Caught   : 21,293',
+                          'Started  : 2019/04/22',
+                        ],
+                        '2026-12-19 21:00'
+                      ),
+                      'minecraft.txt': makeFileNode(
+                        [
+                          '[Minecraft Profile]',
+                          'ID       : TqKaTqka',
+                          'Style    : RPG Server (メイン)',
+                          'Record   : 木こりランキング TOP 3',
+                          'Why Play : MODによる圧倒的な拡張性',
+                          'Custom MOD Example:',
+                          '  Java版でスキル検知 → Pythonスクリプトへ信号伝達・自動実行',
+                        ],
+                        '2026-12-15 18:30'
+                      ),
+                      'apex.txt': makeFileNode(
+                        [
+                          '[Apex Legends Profile]',
+                          'ID       : ※コロコロ変わる',
+                          'Rank     : 開幕プレデター',
+                          'Main     : パスファインダー',
+                          'Weapons  : 環境武器全般',
+                        ],
+                        '2026-11-20 22:15'
+                      ),
+                      'mhrise_sb.txt': makeFileNode(
+                        [
+                          '[Monster Hunter Rise: Sunbreak]',
+                          'ID       : たかちゃん',
+                          'Rank     : HR 999 / MR 999',
+                          'Record   : メル・ゼナ / 傀異克服バルファルク 討伐数 1,000↑',
+                        ],
+                        '2026-10-05 14:40'
+                      ),
+                    },
+                    '2026-12-19 21:00'
+                  ),
+                  specs: makeDirNode(
+                    {
+                      'workstation.txt': makeFileNode(
+                        [
+                          '[Workstation Specs]',
+                          'OS       : Windows 11 + WSL2 (Ubuntu)',
+                          'Host     : Dospara BTO Custom Desktop',
+                          'CPU      : AMD Ryzen 7 9700X (8C / 16T)',
+                          'GPU      : NVIDIA GeForce RTX 5070 (12GB GDDR7)',
+                          'Memory   : 32GB DDR5',
+                          'Storage  : 500GB NVMe SSD',
+                          'Display  : Dual Monitor Setup',
+                          'Sub PC   : 14-inch Laptop (Mobile / Study)',
+                        ],
+                        '2026-12-19 22:00'
+                      ),
+                      'stack.txt': makeFileNode(
+                        [
+                          '[Tech Stack & Focus]',
+                          'Field    : 生命科学 × in silico 計算科学',
+                          'Backend  : Python / Java (Fabric Mod) / GAS',
+                          'Frontend : HTML / CSS / JavaScript (DADS準拠)',
+                          'Tools    : Linux (WSL2 Ubuntu) / Git & GitHub / Antigravity',
+                        ],
+                        '2026-12-18 19:45'
+                      ),
+                    },
+                    '2026-12-19 22:00'
+                  ),
+                },
+                '2026-12-19 23:00'
+              ),
+            },
+            '2026-12-19 20:00'
+          ),
+        },
+        '2026-12-19 20:00'
+      );
+
+      let cwd = INITIAL_CWD;
+      let prevCwd = INITIAL_CWD;
       const cmdHistory = [];
       let historyIndex = -1;
       let draftCommand = '';
+
+      const formatPromptPath = (absPath) => {
+        if (absPath === HOME_DIR) return '~';
+        if (absPath.startsWith(`${HOME_DIR}/`)) {
+          return `~${absPath.slice(HOME_DIR.length)}`;
+        }
+        return absPath;
+      };
+
+      const getCurrentPromptText = () => `9ga-dev@lab:${formatPromptPath(cwd)}$`;
+
+      const syncPromptUI = () => {
+        const shortPath = formatPromptPath(cwd);
+        if (shellPromptEl) {
+          shellPromptEl.textContent = `9ga-dev@lab:${shortPath}$`;
+        }
+        if (shellTitleEl) {
+          shellTitleEl.textContent = `9ga-dev@lab: ${shortPath}`;
+        }
+      };
+
+      const resolvePath = (inputPath, baseDir = cwd) => {
+        let p = String(inputPath || '').trim();
+        if (!p || p === '~') return HOME_DIR;
+        if (p.startsWith('~/')) {
+          p = `${HOME_DIR}/${p.slice(2)}`;
+        } else if (!p.startsWith('/')) {
+          p = baseDir === '/' ? `/${p}` : `${baseDir}/${p}`;
+        }
+        const stack = [];
+        p.split('/').forEach((seg) => {
+          if (!seg || seg === '.') return;
+          if (seg === '..') {
+            if (stack.length > 0) stack.pop();
+          } else {
+            stack.push(seg);
+          }
+        });
+        return `/${stack.join('/')}`;
+      };
+
+      const getNodeAtPath = (absPath) => {
+        if (absPath === '/') return VFS_ROOT;
+        const segments = absPath.split('/').filter(Boolean);
+        let cur = VFS_ROOT;
+        for (const seg of segments) {
+          if (!cur || cur.type !== 'dir' || !Object.prototype.hasOwnProperty.call(cur.children, seg)) {
+            return null;
+          }
+          cur = cur.children[seg];
+        }
+        return cur;
+      };
+
+      const getParentPath = (absPath) => {
+        if (absPath === '/') return '/';
+        const idx = absPath.lastIndexOf('/');
+        return idx <= 0 ? '/' : absPath.slice(0, idx);
+      };
+
+      const tokenizeArgs = (input) => {
+        const tokens = [];
+        let cur = '';
+        let quote = null;
+        for (let i = 0; i < input.length; i += 1) {
+          const ch = input[i];
+          if (quote) {
+            if (ch === quote) {
+              quote = null;
+            } else {
+              cur += ch;
+            }
+          } else if (ch === '"' || ch === "'") {
+            quote = ch;
+          } else if (/\s/.test(ch)) {
+            if (cur.length > 0) {
+              tokens.push(cur);
+              cur = '';
+            }
+          } else {
+            cur += ch;
+          }
+        }
+        if (cur.length > 0) tokens.push(cur);
+        return tokens;
+      };
+
+      const splitChainedCommands = (input) => {
+        const parts = [];
+        let cur = '';
+        let quote = null;
+        for (let i = 0; i < input.length; i += 1) {
+          const ch = input[i];
+          const next = input[i + 1];
+          if (quote) {
+            cur += ch;
+            if (ch === quote) quote = null;
+          } else if (ch === '"' || ch === "'") {
+            quote = ch;
+            cur += ch;
+          } else if (ch === '&' && next === '&') {
+            parts.push(cur.trim());
+            cur = '';
+            i += 1;
+          } else {
+            cur += ch;
+          }
+        }
+        if (cur.trim()) parts.push(cur.trim());
+        return parts;
+      };
 
       const scrollShellToBottom = () => {
         shellBody.scrollTop = shellBody.scrollHeight;
       };
 
-      const appendShellLine = (nodes) => {
+      const appendShellLine = (nodes, extraClass = '') => {
         const div = document.createElement('div');
-        div.className = 'term-line';
+        div.className = extraClass ? `term-line ${extraClass}` : 'term-line';
         nodes.forEach((n) => div.appendChild(n));
         shellOutput.appendChild(div);
         return div;
@@ -2879,7 +3122,7 @@
 
       const appendEchoLine = (rawCmd) => {
         appendShellLine([
-          makeSpan('term-prompt', SHELL_PROMPT),
+          makeSpan('term-prompt', getCurrentPromptText()),
           document.createTextNode(' '),
           makeSpan('term-cmd', rawCmd),
         ]);
@@ -2911,87 +3154,364 @@
         });
       };
 
-      const executeShellCommand = (rawInput) => {
-        const trimmed = rawInput.trim();
+      const formatLinuxDate = (d) => {
+        const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const pad2 = (n) => String(n).padStart(2, '0');
+        const dayStr = String(d.getDate()).padStart(2, ' ');
+        return `${days[d.getDay()]} ${months[d.getMonth()]} ${dayStr} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())} JST ${d.getFullYear()}`;
+      };
 
-        if (!trimmed) {
-          appendEchoLine('');
-          scrollShellToBottom();
-          return;
+      const getNodeNameClass = (name, node) => {
+        if (node.type === 'dir') return 'shell-ls-dir';
+        if (name.startsWith('.')) return 'shell-ls-dot';
+        return 'shell-ls-file';
+      };
+
+      const runLs = (args) => {
+        const opts = { a: false, l: false, t: false, r: false };
+        const targets = [];
+
+        for (const arg of args) {
+          if (arg.startsWith('-') && arg.length > 1) {
+            for (const ch of arg.slice(1)) {
+              if (ch === 'a' || ch === 'l' || ch === 't' || ch === 'r') {
+                opts[ch] = true;
+              } else {
+                appendShellLine([makeSpan('shell-error', `ls: invalid option -- '${ch}'`)]);
+                return false;
+              }
+            }
+          } else {
+            targets.push(arg);
+          }
         }
 
-        // コマンド履歴に追加（直前と同一なら重複登録しない）
-        if (cmdHistory[cmdHistory.length - 1] !== trimmed) {
-          cmdHistory.push(trimmed);
-        }
-        historyIndex = -1;
-        draftCommand = '';
+        const targetList = targets.length > 0 ? targets : ['.'];
+        let ok = true;
 
-        // clear は画面を消去して終了
-        if (trimmed === 'clear') {
+        targetList.forEach((rawTarget, idx) => {
+          const absPath = resolvePath(rawTarget);
+          const node = getNodeAtPath(absPath);
+          if (!node) {
+            appendShellLine([
+              makeSpan('shell-error', `ls: cannot access '${rawTarget}': No such file or directory`),
+            ]);
+            ok = false;
+            return;
+          }
+
+          if (targetList.length > 1 && node.type === 'dir') {
+            if (idx > 0) appendBlankLine();
+            appendShellLine([makeSpan('shell-file-header', `${rawTarget}:`)]);
+          }
+
+          let entries = [];
+          if (node.type === 'file') {
+            const name = absPath.split('/').pop() || rawTarget;
+            entries.push({ name, node });
+          } else {
+            if (opts.a) {
+              const parentNode = getNodeAtPath(getParentPath(absPath)) || VFS_ROOT;
+              entries.push({ name: '.', node });
+              entries.push({ name: '..', node: parentNode });
+            }
+            Object.entries(node.children).forEach(([name, child]) => {
+              if (!opts.a && name.startsWith('.')) return;
+              entries.push({ name, node: child });
+            });
+          }
+
+          entries.sort((x, y) => {
+            if (opts.t) {
+              const diff = y.node.mtime - x.node.mtime;
+              if (diff !== 0) return diff;
+            }
+            return x.name.localeCompare(y.name);
+          });
+
+          if (opts.r) {
+            entries.reverse();
+          }
+
+          if (opts.l) {
+            if (node.type === 'dir') {
+              const totalBlocks = entries.length * 4;
+              appendShellLine([makeSpan('shell-ls-meta', `total ${totalBlocks}`)], 'shell-ls-long');
+            }
+            entries.forEach(({ name, node: item }) => {
+              const linksStr = String(item.links).padStart(2, ' ');
+              const sizeStr = String(item.size).padStart(5, ' ');
+              const meta = `${item.permissions} ${linksStr} ${item.owner} ${item.group} ${sizeStr} ${item.mtimeStr} `;
+              const displayName = item.type === 'dir' && name !== '.' && name !== '..' ? `${name}/` : name;
+              appendShellLine(
+                [
+                  makeSpan('shell-ls-meta', meta),
+                  makeSpan(getNodeNameClass(name, item), displayName),
+                ],
+                'shell-ls-long'
+              );
+            });
+          } else {
+            const grid = document.createElement('div');
+            grid.className = 'term-line shell-ls-grid';
+            entries.forEach(({ name, node: item }) => {
+              const displayName = item.type === 'dir' && name !== '.' && name !== '..' ? `${name}/` : name;
+              grid.appendChild(makeSpan(getNodeNameClass(name, item), displayName));
+            });
+            shellOutput.appendChild(grid);
+          }
+        });
+
+        return ok;
+      };
+
+      const runCd = (args) => {
+        const raw = args[0];
+        if (!raw || raw === '~') {
+          prevCwd = cwd;
+          cwd = HOME_DIR;
+          syncPromptUI();
+          return true;
+        }
+        if (raw === '-') {
+          const next = prevCwd;
+          prevCwd = cwd;
+          cwd = next;
+          syncPromptUI();
+          appendShellLine([makeSpan('term-val', cwd)]);
+          return true;
+        }
+        const absPath = resolvePath(raw);
+        const node = getNodeAtPath(absPath);
+        if (!node) {
+          appendShellLine([makeSpan('shell-error', `cd: ${raw}: No such file or directory`)]);
+          return false;
+        }
+        if (node.type !== 'dir') {
+          appendShellLine([makeSpan('shell-error', `cd: ${raw}: Not a directory`)]);
+          return false;
+        }
+        prevCwd = cwd;
+        cwd = absPath;
+        syncPromptUI();
+        return true;
+      };
+
+      const runCat = (args) => {
+        if (args.length === 0) {
+          appendShellLine([
+            makeSpan('shell-error', 'usage: cat <ファイル名> [ファイル名...]'),
+            document.createTextNode(' '),
+            makeSpan('shell-hint', '(例: cat pokemonGO.txt)'),
+          ]);
+          return false;
+        }
+        let ok = true;
+        args.forEach((rawPath, idx) => {
+          const absPath = resolvePath(rawPath);
+          const node = getNodeAtPath(absPath);
+          if (!node) {
+            appendShellLine([makeSpan('shell-error', `cat: ${rawPath}: No such file or directory`)]);
+            ok = false;
+            return;
+          }
+          if (node.type === 'dir') {
+            appendShellLine([makeSpan('shell-error', `cat: ${rawPath}: Is a directory`)]);
+            ok = false;
+            return;
+          }
+          if (idx > 0) appendBlankLine();
+          renderFileContent(node.lines);
+        });
+        return ok;
+      };
+
+      const renderHighlightedGrepText = (lineText, pattern, ignoreCase) => {
+        const frag = document.createDocumentFragment();
+        const hay = ignoreCase ? lineText.toLowerCase() : lineText;
+        const needle = ignoreCase ? pattern.toLowerCase() : pattern;
+        if (!needle) {
+          frag.appendChild(makeSpan('term-val', lineText));
+          return frag;
+        }
+        let pos = 0;
+        while (pos < lineText.length) {
+          const hit = hay.indexOf(needle, pos);
+          if (hit === -1) {
+            frag.appendChild(makeSpan('term-val', lineText.slice(pos)));
+            break;
+          }
+          if (hit > pos) {
+            frag.appendChild(makeSpan('term-val', lineText.slice(pos, hit)));
+          }
+          frag.appendChild(makeSpan('shell-grep-match', lineText.slice(hit, hit + pattern.length)));
+          pos = hit + pattern.length;
+        }
+        return frag;
+      };
+
+      const runGrep = (args) => {
+        const opts = { i: false, n: false, r: false };
+        const positional = [];
+
+        for (const arg of args) {
+          if (arg.startsWith('-') && arg.length > 1 && positional.length === 0) {
+            for (const ch of arg.slice(1)) {
+              if (ch === 'i') opts.i = true;
+              else if (ch === 'n') opts.n = true;
+              else if (ch === 'r' || ch === 'R') opts.r = true;
+              else {
+                appendShellLine([makeSpan('shell-error', `grep: invalid option -- '${ch}'`)]);
+                return false;
+              }
+            }
+          } else {
+            positional.push(arg);
+          }
+        }
+
+        if (positional.length < 2) {
+          appendShellLine([
+            makeSpan('shell-error', 'usage: grep [-inr] <パターン> <ファイル|ディレクトリ>'),
+            document.createTextNode(' '),
+            makeSpan('shell-hint', '(例: grep -rn RTX ~)'),
+          ]);
+          return false;
+        }
+
+        const pattern = positional[0];
+        const targets = positional.slice(1);
+        const fileQueue = [];
+        let hadError = false;
+
+        const collectDirFiles = (dirNode, displayPrefix) => {
+          Object.entries(dirNode.children)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .forEach(([name, child]) => {
+              if (name.startsWith('.')) return;
+              const nextLabel = displayPrefix === '/' ? `/${name}` : `${displayPrefix}/${name}`;
+              if (child.type === 'dir') {
+                collectDirFiles(child, nextLabel);
+              } else {
+                fileQueue.push({ label: nextLabel, node: child });
+              }
+            });
+        };
+
+        targets.forEach((rawTarget) => {
+          const absPath = resolvePath(rawTarget);
+          const node = getNodeAtPath(absPath);
+          if (!node) {
+            appendShellLine([makeSpan('shell-error', `grep: ${rawTarget}: No such file or directory`)]);
+            hadError = true;
+            return;
+          }
+          if (node.type === 'dir') {
+            if (!opts.r) {
+              appendShellLine([makeSpan('shell-error', `grep: ${rawTarget}: Is a directory (ヒント: -r を付けて再帰検索)`)]);
+              hadError = true;
+              return;
+            }
+            const cleanPrefix = rawTarget.replace(/\/+$/, '') || '.';
+            collectDirFiles(node, cleanPrefix);
+          } else {
+            fileQueue.push({ label: rawTarget, node });
+          }
+        });
+
+        const showFilename = fileQueue.length > 1 || opts.r;
+        const needle = opts.i ? pattern.toLowerCase() : pattern;
+        let matchCount = 0;
+
+        fileQueue.forEach(({ label, node }) => {
+          node.lines.forEach((lineText, idx) => {
+            const hay = opts.i ? lineText.toLowerCase() : lineText;
+            if (hay.includes(needle)) {
+              matchCount += 1;
+              const nodes = [];
+              if (showFilename) {
+                nodes.push(makeSpan('shell-grep-path', label), makeSpan('term-muted', ':'));
+              }
+              if (opts.n) {
+                nodes.push(makeSpan('shell-grep-line', String(idx + 1)), makeSpan('term-muted', ':'));
+              }
+              nodes.push(renderHighlightedGrepText(lineText, pattern, opts.i));
+              appendShellLine(nodes);
+            }
+          });
+        });
+
+        if (matchCount === 0 && !hadError) {
+          appendShellLine([makeSpan('term-muted', `(no matches for "${pattern}")`)]);
+        }
+        return !hadError;
+      };
+
+      const executeSingleCommand = (segment) => {
+        const tokens = tokenizeArgs(segment);
+        if (tokens.length === 0) return true;
+
+        const cmd = tokens[0];
+        const args = tokens.slice(1);
+
+        if (cmd === 'clear') {
           shellOutput.innerHTML = '';
-          scrollShellToBottom();
-          return;
+          return true;
         }
-
-        appendEchoLine(trimmed);
-
-        const parts = trimmed.split(/\s+/);
-        const cmd = parts[0];
-        const arg = parts.slice(1).join(' ');
 
         if (cmd === 'help') {
           appendShellLine([makeSpan('shell-file-header', 'Available Commands:')]);
-          appendShellLine([
-            makeSpan('term-key', '  help           : '),
-            makeSpan('term-val', '使える通常コマンド一覧を表示'),
-          ]);
-          appendShellLine([
-            makeSpan('term-key', '  ls             : '),
-            makeSpan('term-val', '仮想ファイル一覧を表示'),
-          ]);
-          appendShellLine([
-            makeSpan('term-key', '  cat <filename> : '),
-            makeSpan('term-val', '指定したファイルの中身を出力'),
-          ]);
-          appendShellLine([
-            makeSpan('term-key', '  clear          : '),
-            makeSpan('term-val', 'ターミナルの表示履歴を消去'),
-          ]);
-          appendBlankLine();
-          scrollShellToBottom();
-          return;
+          appendShellLine([makeSpan('term-key', '  ls [-altr] [path]      : '), makeSpan('term-val', 'ファイル・ディレクトリ一覧（-a/-l/-t/-r 結合可）')]);
+          appendShellLine([makeSpan('term-key', '  cd [path]              : '), makeSpan('term-val', 'ディレクトリ移動（.., ~, -, 相対/絶対パス対応）')]);
+          appendShellLine([makeSpan('term-key', '  pwd                    : '), makeSpan('term-val', '現在のカレントディレクトリを表示')]);
+          appendShellLine([makeSpan('term-key', '  cat <file...>          : '), makeSpan('term-val', 'ファイル内容を出力（複数同時指定可）')]);
+          appendShellLine([makeSpan('term-key', '  grep [-inr] <pat> <p>  : '), makeSpan('term-val', 'ファイル・ディレクトリ内のテキスト検索')]);
+          appendShellLine([makeSpan('term-key', '  whoami / uname -a      : '), makeSpan('term-val', 'ユーザー名・カーネル情報を表示')]);
+          appendShellLine([makeSpan('term-key', '  date / echo <text>     : '), makeSpan('term-val', '現在日時の表示・文字列出力')]);
+          appendShellLine([makeSpan('term-key', '  help / clear           : '), makeSpan('term-val', 'ヘルプ表示・履歴クリア')]);
+          return true;
         }
 
-        if (cmd === 'ls') {
-          const grid = document.createElement('div');
-          grid.className = 'term-line shell-ls-grid';
-          FILE_NAMES.forEach((fname) => {
-            grid.appendChild(makeSpan('shell-ls-file', fname));
-          });
-          shellOutput.appendChild(grid);
-          appendBlankLine();
-          scrollShellToBottom();
-          return;
+        if (cmd === 'ls') return runLs(args);
+        if (cmd === 'cd') return runCd(args);
+        if (cmd === 'cat') return runCat(args);
+        if (cmd === 'grep') return runGrep(args);
+
+        if (cmd === 'pwd') {
+          appendShellLine([makeSpan('term-val', cwd)]);
+          return true;
         }
 
-        if (cmd === 'cat') {
-          if (!arg) {
-            appendShellLine([
-              makeSpan('shell-error', 'usage: cat <ファイル名>'),
-              document.createTextNode(' '),
-              makeSpan('shell-hint', '(例: cat pokemonGO.txt)'),
-            ]);
-          } else if (Object.prototype.hasOwnProperty.call(VIRTUAL_FILES, arg)) {
-            renderFileContent(VIRTUAL_FILES[arg]);
+        if (cmd === 'whoami') {
+          appendShellLine([makeSpan('term-val', '9ga-dev')]);
+          return true;
+        }
+
+        if (cmd === 'uname') {
+          const flag = args[0] || '-s';
+          if (flag === '-a') {
+            appendShellLine([makeSpan('term-val', 'Linux 9ga-lab 6.8.0-generic #1 SMP x86_64 GNU/Linux')]);
+          } else if (flag === '-r') {
+            appendShellLine([makeSpan('term-val', '6.8.0-generic')]);
+          } else if (flag === '-m') {
+            appendShellLine([makeSpan('term-val', 'x86_64')]);
+          } else if (flag === '-n') {
+            appendShellLine([makeSpan('term-val', '9ga-lab')]);
           } else {
-            appendShellLine([
-              makeSpan('shell-error', `cat: ${arg}: No such file or directory`),
-            ]);
+            appendShellLine([makeSpan('term-val', 'Linux')]);
           }
-          appendBlankLine();
-          scrollShellToBottom();
-          return;
+          return true;
+        }
+
+        if (cmd === 'date') {
+          appendShellLine([makeSpan('term-val', formatLinuxDate(new Date()))]);
+          return true;
+        }
+
+        if (cmd === 'echo') {
+          appendShellLine([makeSpan('term-val', args.join(' '))]);
+          return true;
         }
 
         // 隠しコマンド（help やコマンド説明書には非掲載）
@@ -2999,9 +3519,7 @@
           appendShellLine([
             makeSpan('shell-error', '[ERROR] 9ga-dev is not in the sudoers file. This incident will be reported.'),
           ]);
-          appendBlankLine();
-          scrollShellToBottom();
-          return;
+          return false;
         }
 
         if (cmd === 'apex') {
@@ -3010,9 +3528,7 @@
             document.createTextNode(' '),
             makeSpan('term-val', 'パスファインダーでグラップル準備完了。チャンピオンを目指します。'),
           ]);
-          appendBlankLine();
-          scrollShellToBottom();
-          return;
+          return true;
         }
 
         if (cmd === 'creeper') {
@@ -3027,19 +3543,14 @@
           ].join('\n');
           shellOutput.appendChild(miniArt);
 
-          appendShellLine([
-            makeSpan('term-boom', 'Sssssss... BOOM!'),
-          ]);
+          appendShellLine([makeSpan('term-boom', 'Sssssss... BOOM!')]);
 
           if (!isReducedMotion()) {
             shellTerminal.classList.remove('is-shaken');
             void shellTerminal.offsetWidth;
             shellTerminal.classList.add('is-shaken');
           }
-
-          appendBlankLine();
-          scrollShellToBottom();
-          return;
+          return true;
         }
 
         if (cmd === 'microscope') {
@@ -3049,19 +3560,107 @@
             document.createTextNode(' '),
             makeSpan('term-val', 'Switched microscope mode.'),
           ]);
-          appendBlankLine();
+          return true;
+        }
+
+        appendShellLine([
+          makeSpan('shell-error', `command not found: ${segment}`),
+          document.createTextNode(' '),
+          makeSpan('shell-hint', '(help でコマンド一覧を確認できます)'),
+        ]);
+        return false;
+      };
+
+      const executeShellCommand = (rawInput) => {
+        const trimmed = rawInput.trim();
+
+        if (!trimmed) {
+          appendEchoLine('');
           scrollShellToBottom();
           return;
         }
 
-        // 未定義コマンド
-        appendShellLine([
-          makeSpan('shell-error', `command not found: ${trimmed}`),
-          document.createTextNode(' '),
-          makeSpan('shell-hint', '(help でコマンド一覧を確認できます)'),
-        ]);
-        appendBlankLine();
+        if (cmdHistory[cmdHistory.length - 1] !== trimmed) {
+          cmdHistory.push(trimmed);
+        }
+        historyIndex = -1;
+        draftCommand = '';
+
+        if (trimmed === 'clear') {
+          shellOutput.innerHTML = '';
+          scrollShellToBottom();
+          return;
+        }
+
+        appendEchoLine(trimmed);
+
+        const segments = splitChainedCommands(trimmed);
+        for (const seg of segments) {
+          const ok = executeSingleCommand(seg);
+          if (!ok) break;
+        }
+
+        if (trimmed !== 'clear' && shellOutput.childElementCount > 0) {
+          appendBlankLine();
+        }
         scrollShellToBottom();
+      };
+
+      const getCommonPrefix = (list) => {
+        if (list.length === 0) return '';
+        let prefix = list[0];
+        for (let i = 1; i < list.length; i += 1) {
+          while (!list[i].startsWith(prefix) && prefix.length > 0) {
+            prefix = prefix.slice(0, -1);
+          }
+        }
+        return prefix;
+      };
+
+      const handleTabCompletion = () => {
+        const val = shellInput.value;
+        if (!val) return;
+
+        // 先頭トークン（コマンド名補完）
+        if (!/\s/.test(val)) {
+          const matches = PUBLIC_COMMANDS.filter((c) => c.startsWith(val.toLowerCase()));
+          if (matches.length === 1) {
+            const needsSpace = ['cat', 'cd', 'grep', 'echo'].includes(matches[0]);
+            shellInput.value = needsSpace ? `${matches[0]} ` : matches[0];
+          } else if (matches.length > 1) {
+            const common = getCommonPrefix(matches);
+            if (common.length > val.length) shellInput.value = common;
+          }
+          return;
+        }
+
+        // 末尾トークン（ファイル・ディレクトリパス補完）
+        const match = val.match(/^(.*\s)(\S*)$/);
+        if (!match) return;
+        const head = match[1];
+        const partial = match[2];
+
+        const slashIdx = partial.lastIndexOf('/');
+        const dirPrefix = slashIdx >= 0 ? partial.slice(0, slashIdx + 1) : '';
+        const basePrefix = slashIdx >= 0 ? partial.slice(slashIdx + 1) : partial;
+
+        const searchDirPath = dirPrefix ? resolvePath(dirPrefix) : cwd;
+        const dirNode = getNodeAtPath(searchDirPath);
+        if (!dirNode || dirNode.type !== 'dir') return;
+
+        const includeHidden = basePrefix.startsWith('.');
+        const candidates = Object.entries(dirNode.children)
+          .filter(([name]) => (includeHidden || !name.startsWith('.')) && name.toLowerCase().startsWith(basePrefix.toLowerCase()))
+          .map(([name, node]) => (node.type === 'dir' ? `${name}/` : name));
+
+        if (candidates.length === 1) {
+          shellInput.value = `${head}${dirPrefix}${candidates[0]}`;
+        } else if (candidates.length > 1) {
+          const common = getCommonPrefix(candidates);
+          if (common.length > basePrefix.length) {
+            shellInput.value = `${head}${dirPrefix}${common}`;
+          }
+        }
       };
 
       shellForm.addEventListener('submit', (event) => {
@@ -3102,28 +3701,9 @@
           return;
         }
 
-        if (event.key === 'Tab') {
-          const val = shellInput.value;
-          if (!val) return;
-          // cat <file> 補完
-          const catMatch = val.match(/^cat\s+(\S*)$/);
-          if (catMatch) {
-            const prefix = catMatch[1];
-            const matches = FILE_NAMES.filter((f) => f.toLowerCase().startsWith(prefix.toLowerCase()));
-            if (matches.length === 1) {
-              event.preventDefault();
-              shellInput.value = `cat ${matches[0]}`;
-            }
-            return;
-          }
-          // 通常コマンド補完
-          if (!val.includes(' ')) {
-            const matches = PUBLIC_COMMANDS.filter((c) => c.startsWith(val.toLowerCase()));
-            if (matches.length === 1) {
-              event.preventDefault();
-              shellInput.value = matches[0] === 'cat' ? 'cat ' : matches[0];
-            }
-          }
+        if (event.key === 'Tab' && !event.shiftKey && shellInput.value.length > 0) {
+          event.preventDefault();
+          handleTabCompletion();
         }
       });
 
@@ -3159,6 +3739,8 @@
           }, 110);
         });
       });
+
+      syncPromptUI();
     }
   };
 

@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=19">
+  <link rel="stylesheet" href="./styles.css?v=20">
 </head>
 <body id="top" data-page="lab">
   <!-- 背景演出レイヤー（ライト: 光学顕微鏡コースティクス / ダーク: 蛍光顕微鏡トポグラフィック等高線） -->
@@ -489,7 +489,7 @@
                 <span class="terminal-light terminal-light-yellow"></span>
                 <span class="terminal-light terminal-light-green"></span>
               </div>
-              <span class="terminal-title">9ga-dev@lab: ~</span>
+              <span class="terminal-title" id="lab-shell-title">9ga-dev@lab: ~/games</span>
               <div class="terminal-controls">
                 <span class="terminal-live-pill" aria-hidden="true">
                   <span class="terminal-live-dot"></span>
@@ -500,14 +500,14 @@
 
             <div class="terminal-body terminal-body-shell" id="lab-shell-body">
               <div class="shell-output" id="lab-shell-output">
-                <div class="term-line"><span class="term-status">9ga-dev Interactive Lab Shell</span> <span class="term-muted">v1.0</span></div>
-                <div class="term-line"><span class="term-muted">コマンドを入力して Enter で実行します（まずは help や ls を入力）</span></div>
+                <div class="term-line"><span class="term-status">9ga-dev Interactive Lab Shell</span> <span class="term-muted">v2.0 (VFS)</span></div>
+                <div class="term-line"><span class="term-muted">コマンドを入力して Enter で実行します（help / ls -rlt / cd .. / grep などに対応）</span></div>
                 <div class="term-line term-blank" aria-hidden="true">&nbsp;</div>
               </div>
 
               <form class="shell-input-row" id="lab-shell-form" autocomplete="off">
                 <label class="shell-prompt-label" for="lab-shell-input">
-                  <span class="term-prompt">9ga-dev@lab:~$</span>
+                  <span class="term-prompt" id="lab-shell-prompt">9ga-dev@lab:~/games$</span>
                   <span class="visually-hidden">コマンドを入力してください（例: help）</span>
                 </label>
                 <input
@@ -546,6 +546,12 @@
                 </button>
               </li>
               <li>
+                <button type="button" class="shell-cheat-btn" data-shell-cmd="ls -rlt">
+                  <code class="shell-cheat-cmd">ls -rlt</code>
+                  <span class="shell-cheat-desc">更新日時順で詳細表示</span>
+                </button>
+              </li>
+              <li>
                 <button type="button" class="shell-cheat-btn" data-shell-cmd="cat pokemonGO.txt">
                   <code class="shell-cheat-cmd">cat pokemonGO.txt</code>
                   <span class="shell-cheat-desc">Pokémon GO プロフィールを表示</span>
@@ -567,6 +573,18 @@
                 <button type="button" class="shell-cheat-btn" data-shell-cmd="cat mhrise_sb.txt">
                   <code class="shell-cheat-cmd">cat mhrise_sb.txt</code>
                   <span class="shell-cheat-desc">モンハンライズ: サンブレイク記録を表示</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="shell-cheat-btn" data-shell-cmd="cd ..">
+                  <code class="shell-cheat-cmd">cd ..</code>
+                  <span class="shell-cheat-desc">親ディレクトリ（~）へ移動</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="shell-cheat-btn" data-shell-cmd="grep -rn RTX ~">
+                  <code class="shell-cheat-cmd">grep -rn RTX ~</code>
+                  <span class="shell-cheat-desc">ホーム配下からキーワード検索</span>
                 </button>
               </li>
               <li>
@@ -667,6 +685,6 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=19" defer></script>
+  <script src="./main.js?v=20" defer></script>
 </body>
 </html>
