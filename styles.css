@@ -3100,6 +3100,216 @@ input:focus-visible,
   color: #FECACA;
 }
 
+/* Lab セクション3：インタラクティブ・ターミナル & コマンド説明書（PC: 左60% / 右40%） */
+.lab-section-shell {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.terminal-window-shell:focus-within {
+  border-color: rgba(45, 212, 191, 0.62);
+  box-shadow:
+    0 26px 60px -18px rgba(15, 23, 42, 0.44),
+    0 0 0 2px rgba(45, 212, 191, 0.24),
+    0 0 36px -6px rgba(45, 212, 191, 0.28);
+}
+
+.terminal-body-shell {
+  height: 440px;
+  min-height: 440px;
+  max-height: 440px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  cursor: text;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 20px;
+}
+
+.shell-output {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.shell-input-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.shell-prompt-label {
+  flex-shrink: 0;
+  user-select: none;
+  cursor: text;
+}
+
+.shell-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  color: #F8FAFC;
+  caret-color: #2DD4BF;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 500;
+  line-height: inherit;
+  letter-spacing: inherit;
+  outline: none;
+}
+
+.shell-input:focus-visible {
+  outline: none;
+}
+
+.shell-file-header {
+  color: #38BDF8;
+  font-weight: 700;
+}
+
+.shell-ls-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.shell-ls-file {
+  color: #5EEAD4;
+  font-weight: 600;
+}
+
+.shell-error {
+  color: #F87171;
+  font-weight: 600;
+}
+
+.shell-hint {
+  color: #FDE68A;
+}
+
+.shell-egg {
+  color: #C4B5FD;
+  font-weight: 600;
+}
+
+/* 右側：コマンド説明書カード */
+.shell-guide-intro {
+  margin-bottom: var(--space-2);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.shell-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  padding: 1px 6px;
+  margin-inline: 2px;
+  border-radius: 6px;
+  background-color: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--color-text);
+}
+
+.shell-guide-sub {
+  margin-bottom: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.shell-cmd-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: var(--space-3);
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.shell-cmd-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.shell-cmd-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.shell-cmd-code {
+  display: inline-block;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.shell-cmd-item dd {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+.shell-quick-group {
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.shell-quick-label {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.shell-quick-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.shell-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+
+.shell-quick-btn:hover {
+  background-color: var(--color-primary-tint);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.shell-quick-btn:active {
+  transform: scale(0.97);
+}
+
 /* ==========================================================================
    スクロールフェードイン & prefers-reduced-motion: reduce
    ========================================================================== */
@@ -3223,7 +3433,8 @@ input:focus-visible,
 
   .lab-section,
   .lab-section:nth-of-type(even),
-  .lab-section.is-reversed {
+  .lab-section.is-reversed,
+  .lab-section-shell {
     min-height: auto;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
@@ -3650,6 +3861,22 @@ input:focus-visible,
 
   .terminal-body-creeper {
     min-height: 324px;
+  }
+
+  .terminal-body-shell {
+    height: 380px;
+    min-height: 380px;
+    max-height: 380px;
+    padding: 14px 12px 16px;
+  }
+
+  .shell-input {
+    font-size: 16px;
+  }
+
+  .shell-quick-btn {
+    min-height: 40px;
+    font-size: 12px;
   }
 
   .creeper-art-wrap {

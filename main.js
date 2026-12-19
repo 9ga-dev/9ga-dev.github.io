@@ -1150,6 +1150,14 @@
               run: () => jumpTo('#creeper-ascii'),
             },
             {
+              id: 'cmd-shell',
+              title: 'インタラクティブ・ターミナルへ移動',
+              desc: '/help /ls /cat で遊べる仮想シェル＆コマンド説明書',
+              badge: '移動',
+              keywords: 'shell terminal interactive コマンド pokemon minecraft apex mhrise cat ls help',
+              run: () => jumpTo('#interactive-terminal'),
+            },
+            {
               id: 'cmd-go-profile',
               title: 'Profile ページへ移動',
               desc: '自己紹介・制作物・資格と教材一覧を見る',
@@ -2796,6 +2804,354 @@
           }
         });
       }
+    }
+
+    /* =========================================================================
+       15. Lab ページ：インタラクティブ・ターミナル（履歴保持・先頭 / 必須・仮想FS）
+       ========================================================================= */
+    const shellTerminal = document.getElementById('lab-shell-terminal');
+    const shellBody = document.getElementById('lab-shell-body');
+    const shellOutput = document.getElementById('lab-shell-output');
+    const shellForm = document.getElementById('lab-shell-form');
+    const shellInput = document.getElementById('lab-shell-input');
+
+    if (shellTerminal && shellBody && shellOutput && shellForm && shellInput) {
+      const SHELL_PROMPT = '9ga-dev@lab:~$';
+      const PUBLIC_COMMANDS = ['/help', '/ls', '/cat', '/clear'];
+
+      const VIRTUAL_FILES = {
+        'pokemonGO.txt': [
+          '[Pokémon GO Profile]',
+          'Updated  : 2026/12/19',
+          'Trainer  : 9gaTk',
+          'Level    : TL64',
+          'Walked   : 3,012 km',
+          'Caught   : 21,293',
+          'Started  : 2019/04/22',
+        ],
+        'minecraft.txt': [
+          '[Minecraft Profile]',
+          'ID       : TqKaTqka',
+          'Style    : RPG Server (メイン)',
+          'Record   : 木こりランキング TOP 3',
+          'Why Play : MODによる圧倒的な拡張性',
+          'Custom MOD Example:',
+          '  Java版でスキル検知 → Pythonスクリプトへ信号伝達・自動実行',
+        ],
+        'apex.txt': [
+          '[Apex Legends Profile]',
+          'ID       : ※コロコロ変わる',
+          'Rank     : 開幕プレデター',
+          'Main     : パスファインダー',
+          'Weapons  : 環境武器全般',
+        ],
+        'mhrise_sb.txt': [
+          '[Monster Hunter Rise: Sunbreak]',
+          'ID       : たかちゃん',
+          'Rank     : HR 999 / MR 999',
+          'Record   : メル・ゼナ / 傀異克服バルファルク 討伐数 1,000↑',
+        ],
+      };
+
+      const FILE_NAMES = Object.keys(VIRTUAL_FILES);
+      const cmdHistory = [];
+      let historyIndex = -1;
+      let draftCommand = '';
+
+      const scrollShellToBottom = () => {
+        shellBody.scrollTop = shellBody.scrollHeight;
+      };
+
+      const appendShellLine = (nodes) => {
+        const div = document.createElement('div');
+        div.className = 'term-line';
+        nodes.forEach((n) => div.appendChild(n));
+        shellOutput.appendChild(div);
+        return div;
+      };
+
+      const makeSpan = (className, text) => {
+        const s = document.createElement('span');
+        s.className = className;
+        s.textContent = text;
+        return s;
+      };
+
+      const appendEchoLine = (rawCmd) => {
+        appendShellLine([
+          makeSpan('term-prompt', SHELL_PROMPT),
+          document.createTextNode(' '),
+          makeSpan('term-cmd', rawCmd),
+        ]);
+      };
+
+      const appendBlankLine = () => {
+        const div = document.createElement('div');
+        div.className = 'term-line term-blank';
+        div.setAttribute('aria-hidden', 'true');
+        div.innerHTML = '&nbsp;';
+        shellOutput.appendChild(div);
+      };
+
+      const renderFileContent = (lines) => {
+        lines.forEach((lineText) => {
+          if (lineText.startsWith('[') && lineText.endsWith(']')) {
+            appendShellLine([makeSpan('shell-file-header', lineText)]);
+            return;
+          }
+          const kvMatch = lineText.match(/^([^:]+?:)(.*)$/);
+          if (kvMatch && !lineText.startsWith('  ')) {
+            appendShellLine([
+              makeSpan('term-key', kvMatch[1]),
+              makeSpan('term-val', kvMatch[2]),
+            ]);
+            return;
+          }
+          appendShellLine([makeSpan('term-val', lineText)]);
+        });
+      };
+
+      const executeShellCommand = (rawInput) => {
+        const trimmed = rawInput.trim();
+
+        if (!trimmed) {
+          appendEchoLine('');
+          scrollShellToBottom();
+          return;
+        }
+
+        // コマンド履歴に追加（直前と同一なら重複登録しない）
+        if (cmdHistory[cmdHistory.length - 1] !== trimmed) {
+          cmdHistory.push(trimmed);
+        }
+        historyIndex = -1;
+        draftCommand = '';
+
+        // /clear は画面を消去して終了
+        if (trimmed === '/clear') {
+          shellOutput.innerHTML = '';
+          scrollShellToBottom();
+          return;
+        }
+
+        appendEchoLine(trimmed);
+
+        // 全コマンド先頭 / 必須チェック
+        if (!trimmed.startsWith('/')) {
+          appendShellLine([
+            makeSpan('shell-error', `command not found: ${trimmed}`),
+            document.createTextNode(' '),
+            makeSpan('shell-hint', '(ヒント: コマンドは / から始めます。/help を試してください)'),
+          ]);
+          appendBlankLine();
+          scrollShellToBottom();
+          return;
+        }
+
+        const parts = trimmed.split(/\s+/);
+        const cmd = parts[0];
+        const arg = parts.slice(1).join(' ');
+
+        if (cmd === '/help') {
+          appendShellLine([makeSpan('shell-file-header', 'Available Commands:')]);
+          appendShellLine([
+            makeSpan('term-key', '  /help           : '),
+            makeSpan('term-val', '使える通常コマンド一覧を表示'),
+          ]);
+          appendShellLine([
+            makeSpan('term-key', '  /ls             : '),
+            makeSpan('term-val', '仮想ファイル一覧を表示'),
+          ]);
+          appendShellLine([
+            makeSpan('term-key', '  /cat <filename> : '),
+            makeSpan('term-val', '指定したファイルの中身を出力'),
+          ]);
+          appendShellLine([
+            makeSpan('term-key', '  /clear          : '),
+            makeSpan('term-val', 'ターミナルの表示履歴を消去'),
+          ]);
+          appendBlankLine();
+          scrollShellToBottom();
+          return;
+        }
+
+        if (cmd === '/ls') {
+          const grid = document.createElement('div');
+          grid.className = 'term-line shell-ls-grid';
+          FILE_NAMES.forEach((fname) => {
+            grid.appendChild(makeSpan('shell-ls-file', fname));
+          });
+          shellOutput.appendChild(grid);
+          appendBlankLine();
+          scrollShellToBottom();
+          return;
+        }
+
+        if (cmd === '/cat') {
+          if (!arg) {
+            appendShellLine([
+              makeSpan('shell-error', 'usage: /cat <ファイル名>'),
+              document.createTextNode(' '),
+              makeSpan('shell-hint', '(例: /cat pokemonGO.txt)'),
+            ]);
+          } else if (Object.prototype.hasOwnProperty.call(VIRTUAL_FILES, arg)) {
+            renderFileContent(VIRTUAL_FILES[arg]);
+          } else {
+            appendShellLine([
+              makeSpan('shell-error', `cat: ${arg}: No such file or directory`),
+            ]);
+          }
+          appendBlankLine();
+          scrollShellToBottom();
+          return;
+        }
+
+        // 隠しコマンド（/help には非掲載）
+        if (cmd === '/whoami') {
+          appendShellLine([
+            makeSpan('shell-egg', '9ga-dev — in silico learner / developer / gamer'),
+          ]);
+          appendBlankLine();
+          scrollShellToBottom();
+          return;
+        }
+
+        if (cmd === '/theme') {
+          toggleTheme();
+          const current = getCurrentTheme();
+          appendShellLine([
+            makeSpan(
+              'shell-egg',
+              current === 'dark'
+                ? 'Switched to Fluorescence Microscopy (Dark) mode.'
+                : 'Switched to Optical Microscopy (Light) mode.'
+            ),
+          ]);
+          appendBlankLine();
+          scrollShellToBottom();
+          return;
+        }
+
+        if (cmd === '/creeper') {
+          appendShellLine([
+            makeSpan('term-warn', '[WARN]'),
+            document.createTextNode(' '),
+            makeSpan('term-warn-msg', 'Sssss... 起爆ギミックは上のクリーパー・セクションで試せます！'),
+          ]);
+          appendBlankLine();
+          scrollShellToBottom();
+          return;
+        }
+
+        if (cmd === '/sudo') {
+          appendShellLine([
+            makeSpan('shell-error', '9ga-dev is not in the sudoers file. This incident will be reported.'),
+          ]);
+          appendBlankLine();
+          scrollShellToBottom();
+          return;
+        }
+
+        if (cmd === '/secret') {
+          appendShellLine([
+            makeSpan('shell-egg', 'Hidden commands unlocked: /whoami, /theme, /creeper, /sudo'),
+          ]);
+          appendBlankLine();
+          scrollShellToBottom();
+          return;
+        }
+
+        // 未知のスラッシュコマンド
+        appendShellLine([
+          makeSpan('shell-error', `command not found: ${cmd}`),
+          document.createTextNode(' '),
+          makeSpan('shell-hint', '(ヒント: /help でコマンド一覧を確認できます)'),
+        ]);
+        appendBlankLine();
+        scrollShellToBottom();
+      };
+
+      shellForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const val = shellInput.value;
+        shellInput.value = '';
+        executeShellCommand(val);
+      });
+
+      shellInput.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowUp') {
+          if (cmdHistory.length === 0) return;
+          event.preventDefault();
+          if (historyIndex === -1) {
+            draftCommand = shellInput.value;
+            historyIndex = cmdHistory.length - 1;
+          } else if (historyIndex > 0) {
+            historyIndex -= 1;
+          }
+          shellInput.value = cmdHistory[historyIndex];
+          const len = shellInput.value.length;
+          shellInput.setSelectionRange(len, len);
+          return;
+        }
+
+        if (event.key === 'ArrowDown') {
+          if (historyIndex === -1) return;
+          event.preventDefault();
+          if (historyIndex < cmdHistory.length - 1) {
+            historyIndex += 1;
+            shellInput.value = cmdHistory[historyIndex];
+          } else {
+            historyIndex = -1;
+            shellInput.value = draftCommand;
+          }
+          const len = shellInput.value.length;
+          shellInput.setSelectionRange(len, len);
+          return;
+        }
+
+        if (event.key === 'Tab') {
+          const val = shellInput.value;
+          if (!val) return;
+          // /cat <file> 補完
+          const catMatch = val.match(/^\/cat\s+(\S*)$/);
+          if (catMatch) {
+            const prefix = catMatch[1];
+            const matches = FILE_NAMES.filter((f) => f.toLowerCase().startsWith(prefix.toLowerCase()));
+            if (matches.length === 1) {
+              event.preventDefault();
+              shellInput.value = `/cat ${matches[0]}`;
+            }
+            return;
+          }
+          // 通常コマンド補完
+          if (val.startsWith('/') && !val.includes(' ')) {
+            const matches = PUBLIC_COMMANDS.filter((c) => c.startsWith(val.toLowerCase()));
+            if (matches.length === 1) {
+              event.preventDefault();
+              shellInput.value = matches[0] === '/cat' ? '/cat ' : matches[0];
+            }
+          }
+        }
+      });
+
+      // ターミナル内クリックで入力欄へ自動フォーカス（テキスト選択時は妨げない）
+      shellTerminal.addEventListener('click', (event) => {
+        if (event.target.closest('button, a')) return;
+        const selection = window.getSelection ? window.getSelection().toString() : '';
+        if (selection.length > 0) return;
+        shellInput.focus({ preventScroll: true });
+      });
+
+      // 右側「コマンド説明書」のクリック即実行ボタン
+      document.querySelectorAll('.shell-quick-btn[data-shell-cmd]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cmd = btn.getAttribute('data-shell-cmd');
+          if (!cmd) return;
+          shellInput.value = '';
+          executeShellCommand(cmd);
+          shellInput.focus({ preventScroll: true });
+        });
+      });
     }
   };
 
