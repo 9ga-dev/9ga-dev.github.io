@@ -1981,8 +1981,12 @@
           wakeLoop();
         };
 
+        let isDockEmpty =
+          document.documentElement.classList.contains('is-gfp-awaiting-dock') ||
+          gfpWidget.classList.contains('is-dock-empty');
+
         const triggerBounceSpin = (strength = 1) => {
-          if (isSwitching) return;
+          if (isSwitching || isDockEmpty) return;
           if (isReducedMotion()) {
             rotY += 0.35;
             syncWidgetCSS();
@@ -2003,7 +2007,7 @@
             const currentY = window.scrollY;
             const delta = currentY - lastScrollY;
             lastScrollY = currentY;
-            if (Math.abs(delta) < 0.5 || isReducedMotion() || isSwitching) return;
+            if (Math.abs(delta) < 0.5 || isReducedMotion() || isSwitching || isDockEmpty) return;
 
             const clamped = Math.max(-140, Math.min(140, delta));
             velY += clamped * 0.0032;
@@ -2024,36 +2028,89 @@
 
         onGfpBounceSpin = triggerBounceSpin;
 
+        window.addEventListener('gfp-dock-state', (event) => {
+          isDockEmpty = Boolean(event.detail && event.detail.empty);
+          if (isDockEmpty) {
+            cancelActiveLoop();
+            isSwitching = false;
+            energy = 0;
+            flashPulse = 0;
+            bouncePos = 0;
+            bounceVel = 0;
+            particles.length = 0;
+            gfpWidget.classList.remove('is-energized');
+          }
+        });
+
         window.addEventListener('portfolio-theme-change', (event) => {
           const nextTheme = event.detail && event.detail.theme ? event.detail.theme : getCurrentTheme();
+          if (isDockEmpty) {
+            activeProfileKey = nextTheme === 'dark' ? 'dark' : 'light';
+            syncLabelUI(false);
+            return;
+          }
           startThemeSwitchTransition(nextTheme);
         });
 
         let dockFlashTimer = null;
-        window.addEventListener('gfp-dock-complete', () => {
+        window.addEventListener('gfp-dock-complete', (event) => {
+          isDockEmpty = false;
+          document.documentElement.classList.remove('is-gfp-awaiting-dock');
+          gfpWidget.classList.remove('is-dock-empty');
+
           activeProfileKey = getCurrentTheme();
-          syncLabelUI(true);
+          if (event.detail && Number.isFinite(event.detail.rotY)) {
+            rotY = ((event.detail.rotY % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          }
+          if (event.detail && Number.isFinite(event.detail.rotX)) {
+            rotX = clamp(event.detail.rotX, -0.8, 0.8);
+          }
+
+          syncCanvasSize();
+          syncLabelUI(false);
+
+          if (!isReducedMotion()) {
+            flashPulse = 0.65;
+            energy = 0.72;
+            bouncePos = 0;
+            bounceVel = 0;
+            velY = 0.14;
+            velX = 0.02;
+            spawnParticles(12, 1.1);
+            syncWidgetCSS();
+            renderFrame();
+            wakeLoop();
+          } else {
+            energy = 0;
+            flashPulse = 0;
+            syncWidgetCSS();
+            renderFrame();
+          }
+
           gfpWidget.classList.remove('is-dock-flash');
           void gfpWidget.offsetWidth;
           gfpWidget.classList.add('is-dock-flash');
           if (dockFlashTimer) window.clearTimeout(dockFlashTimer);
           dockFlashTimer = window.setTimeout(() => {
             gfpWidget.classList.remove('is-dock-flash');
-          }, 720);
-
-          if (!isReducedMotion()) {
-            flashPulse = 1;
-            energy = 0.96;
-            bounceVel = 0.2;
-            velY = Math.max(velY, 0.24);
-            velX = 0.04;
-            spawnParticles(18, 1.4);
-            wakeLoop();
-          } else {
-            syncWidgetCSS();
-            renderFrame();
-          }
+          }, 600);
         });
+
+        // フェイルセーフ：万が一オープニング演出が起動しなかった場合に空のかご状態を解除
+        if (isDockEmpty) {
+          window.setTimeout(() => {
+            const playing = Boolean(window.CentralDogmaIntro && window.CentralDogmaIntro.isPlaying());
+            if (!playing && document.documentElement.classList.contains('is-gfp-awaiting-dock')) {
+              isDockEmpty = false;
+              document.documentElement.classList.remove('is-gfp-awaiting-dock');
+              gfpWidget.classList.remove('is-dock-empty');
+              syncCanvasSize();
+              syncLabelUI(false);
+              syncWidgetCSS();
+              renderFrame();
+            }
+          }, 2600);
+        }
 
         window.addEventListener(
           'resize',

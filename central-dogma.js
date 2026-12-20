@@ -273,6 +273,21 @@ function setScrollLocked(locked) {
 }
 
 /**
+ * 右下ウィジェットを「空のかご（外枠のみ表示・中身とラベル非表示）」状態に切替
+ */
+function setWidgetDockEmpty(empty) {
+  document.documentElement.classList.toggle('is-gfp-awaiting-dock', empty);
+  const widget = document.getElementById('gfp-widget');
+  if (widget) {
+    widget.classList.toggle('is-dock-empty', empty);
+    if (empty) {
+      widget.classList.remove('is-dock-flash');
+    }
+  }
+  window.dispatchEvent(new CustomEvent('gfp-dock-state', { detail: { empty } }));
+}
+
+/**
  * 右下3D蛍光タンパク質ウィジェットのスクリーン中心座標と目標ワールドスケールを動的計算
  */
 function getDockTargetWorld(camera, THREE) {
@@ -282,14 +297,15 @@ function getDockTargetWorld(camera, THREE) {
 
   let px = vw - 96;
   let py = vh - 110;
-  let targetPxSize = vw <= 959 ? 54 : 112;
+  let targetPxSize = vw <= 959 ? 41 : 95;
 
   if (targetEl) {
     const rect = targetEl.getBoundingClientRect();
     if (rect.width > 10 && rect.height > 10) {
       px = rect.left + rect.width * 0.5;
       py = rect.top + rect.height * 0.5;
-      targetPxSize = Math.min(rect.width, rect.height) * 0.62;
+      // main.js 側 βバレル描画高さ（1.72 * 0.38 * (3.2/3.35) ≈ 0.624）と完全同期
+      targetPxSize = Math.min(rect.width, rect.height) * 0.624;
     }
   }
 
@@ -301,8 +317,8 @@ function getDockTargetWorld(camera, THREE) {
 
   const worldX = ndcX * (visW * 0.5);
   const worldY = ndcY * (visH * 0.5);
-  // βバレルのワールド全高は約 2.2 ユニット
-  const barrelWorldHeight = 2.2;
+  // central-dogma.js 側 βバレル全高（ループ含む ±1.24 → 2.48 ユニット）
+  const barrelWorldHeight = 2.48;
   const worldTargetHeight = (targetPxSize / vh) * visH;
   const targetScale = clamp(worldTargetHeight / barrelWorldHeight, 0.08, 0.65);
 
@@ -317,6 +333,9 @@ async function startCentralDogmaPlayback(options = {}) {
     activeController.disposeNow();
     activeController = null;
   }
+
+  // アニメーション開始前〜到着まで右下の枠内（蛍光タンパク質＆ラベル）を空にする
+  setWidgetDockEmpty(true);
 
   if (options.scrollToTop) {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -389,6 +408,7 @@ async function startCentralDogmaPlayback(options = {}) {
     }
 
     setScrollLocked(false);
+    setWidgetDockEmpty(false);
     if (dom.overlay && dom.overlay.parentNode) {
       dom.overlay.parentNode.removeChild(dom.overlay);
     }
@@ -1083,12 +1103,23 @@ async function startCentralDogmaPlayback(options = {}) {
   };
   setPhaseHUD(0);
 
-  const fireDockComplete = () => {
+  const completeDockingHandoff = () => {
     if (dockEventFired) return;
     dockEventFired = true;
+    // 到着した瞬間にアニメーション側を即非表示にし、同一フレームで右下ウィジェット中身へ切替
+    barrelGroup.visible = false;
+    if (renderer && renderer.domElement) {
+      renderer.domElement.style.visibility = 'hidden';
+    }
+    setWidgetDockEmpty(false);
     window.dispatchEvent(
       new CustomEvent('gfp-dock-complete', {
-        detail: { theme: palette.theme, proteinName: palette.proteinName },
+        detail: {
+          theme: palette.theme,
+          proteinName: palette.proteinName,
+          rotY: barrelGroup.rotation.y,
+          rotX: barrelGroup.rotation.x,
+        },
       })
     );
   };
@@ -1229,25 +1260,20 @@ async function startCentralDogmaPlayback(options = {}) {
       barrelGroup.rotation.y = skipState.startRotY + e * Math.PI * 2.2;
       barrelGroup.rotation.x = lerp(0.22, 0.28, e);
 
-      const fadeOutBg = 1 - smoothstep(0.05, 0.82, p);
+      const fadeOutBg = 1 - smoothstep(0.02, 0.68, p);
       if (dom.backdrop) dom.backdrop.style.opacity = fadeOutBg.toFixed(3);
       if (dom.reticle) dom.reticle.style.opacity = fadeOutBg.toFixed(3);
-      if (dom.hud) dom.hud.style.opacity = (1 - smoothstep(0.0, 0.55, p)).toFixed(3);
+      if (dom.hud) dom.hud.style.opacity = (1 - smoothstep(0.0, 0.45, p)).toFixed(3);
       bgMat.opacity = 0.42 * fadeOutBg;
+      barrelAuraMat.opacity = lerp(0.9, 0.24, smoothstep(0.55, 1.0, p));
 
-      if (p >= 0.78) {
-        fireDockComplete();
-      }
-      if (p >= 0.75) {
-        const canvasFade = 1 - smoothstep(0.75, 1.0, p);
-        renderer.domElement.style.opacity = canvasFade.toFixed(3);
-      }
-
-      renderer.render(scene, camera);
       if (p >= 1) {
+        completeDockingHandoff();
         cleanup();
         return;
       }
+
+      renderer.render(scene, camera);
       rafId = window.requestAnimationFrame(animate);
       return;
     }
@@ -1609,11 +1635,12 @@ async function startCentralDogmaPlayback(options = {}) {
         barrelGroup.rotation.y = (t - 5.0) * 1.55 + matureP * 0.8;
         barrelGroup.rotation.x = 0.24 + Math.sin(t * 1.8) * 0.08;
       } else {
-        const dockP = clamp((t - 7.8) / 1.55, 0, 1);
+        const dockDuration = 1.75;
+        const dockP = clamp((t - 7.8) / dockDuration, 0, 1);
         const e = easeInOutCubic(dockP);
         const dock = getDockTargetWorld(camera, THREE);
 
-        // 優雅な二次ベジェ曲線で画面中央から右下ウィジェット座標へ着地
+        // 優雅な二次ベジェ曲線で画面中央から右下の「空のかご」座標へ着地
         const ctrlX = dock.x * 0.35;
         const ctrlY = Math.max(0.55, dock.y + 1.25);
         const inv = 1 - e;
@@ -1625,30 +1652,30 @@ async function startCentralDogmaPlayback(options = {}) {
         barrelGroup.rotation.y = (7.8 - 5.0) * 1.55 + 0.8 + e * Math.PI * 3.0;
         barrelGroup.rotation.x = lerp(0.24, 0.28, e);
 
+        // 到着直前にオーラを枠内サイズへすっきり収束
+        const auraTuck = lerp(1.0, 0.28, smoothstep(0.62, 1.0, dockP));
+        barrelAuraMat.opacity *= auraTuck;
+
         // 飛行中の光の軌跡パーティクル
         trailAccum += dt;
-        if (dockP < 0.92 && trailAccum >= 0.032) {
+        if (dockP < 0.88 && trailAccum >= 0.032) {
           trailAccum = 0;
-          emitSparks(px, py, 0, 2, 0.9);
+          emitSparks(px, py, 0, 2, 0.85);
         }
 
-        // オーバーレイ背景＆HUDを徐々に透明化し、背面の実ページを見せる
-        const bgFade = 1 - smoothstep(8.15, 9.45, t);
-        const hudFade = 1 - smoothstep(7.95, 8.9, t);
+        // オーバーレイ背景＆HUDを到着前に透明化し、右下の「空のかご」へ収まる様子を見せる
+        const bgFade = 1 - smoothstep(7.85, 8.95, t);
+        const hudFade = 1 - smoothstep(7.8, 8.55, t);
         if (dom.backdrop) dom.backdrop.style.opacity = bgFade.toFixed(3);
         if (dom.reticle) dom.reticle.style.opacity = bgFade.toFixed(3);
         if (dom.hud) dom.hud.style.opacity = hudFade.toFixed(3);
         bgMat.opacity = 0.42 * bgFade;
 
-        // 着地と同時に既存ウィジェット側へ発光引き継ぎイベントを発火
-        if (t >= 9.32) {
-          fireDockComplete();
-        }
-
-        // 着地後、既存ウィジェットのフラッシュとクロスフェードして終了
-        if (t >= 9.35) {
-          const canvasFade = 1 - smoothstep(9.35, 9.82, t);
-          renderer.domElement.style.opacity = canvasFade.toFixed(3);
+        // 枠内にぴったり到着したフレームで即座に差し替え（二重表示・チラつきなし）
+        if (dockP >= 1) {
+          completeDockingHandoff();
+          cleanup();
+          return;
         }
       }
     }
@@ -1656,7 +1683,7 @@ async function startCentralDogmaPlayback(options = {}) {
     renderer.render(scene, camera);
 
     if (t >= TOTAL_DURATION) {
-      fireDockComplete();
+      completeDockingHandoff();
       cleanup();
       return;
     }
@@ -1694,8 +1721,10 @@ const CentralDogmaIntro = {
     }
   },
   initAutoPlay() {
-    if (isReducedMotion()) return;
-    if (this.hasPlayedInSession()) return;
+    if (isReducedMotion() || this.hasPlayedInSession()) {
+      setWidgetDockEmpty(false);
+      return;
+    }
     this.play({ scrollToTop: false });
   },
 };

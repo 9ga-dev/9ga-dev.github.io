@@ -4814,29 +4814,72 @@ body.is-cd-intro-locked {
   text-transform: uppercase;
 }
 
-/* 右下ウィジェット着地時のふわっと光る引き継ぎ演出 */
+/* アニメーション開始前〜移動中：右下ウィジェットは外枠（空のかご）のみ表示し中身を非表示 */
+html.is-gfp-awaiting-dock .gfp-widget,
+.gfp-widget.is-dock-empty {
+  box-shadow: var(--shadow-glass);
+  border-color: var(--color-glass-border);
+}
+
+html.is-gfp-awaiting-dock .gfp-widget .gfp-canvas,
+html.is-gfp-awaiting-dock .gfp-widget .gfp-label,
+html.is-gfp-awaiting-dock .gfp-widget .gfp-aura,
+html.is-gfp-awaiting-dock .gfp-widget .gfp-top-badge,
+.gfp-widget.is-dock-empty .gfp-canvas,
+.gfp-widget.is-dock-empty .gfp-label,
+.gfp-widget.is-dock-empty .gfp-aura,
+.gfp-widget.is-dock-empty .gfp-top-badge {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* 右下ウィジェット着地時の「スポッと収まる」控えめな発光＆弾み演出 */
 .gfp-widget.is-dock-flash {
-  animation: gfp-dock-handoff 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: gfp-dock-handoff 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gfp-widget.is-dock-flash .gfp-label {
+  animation: gfp-label-dock-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes gfp-dock-handoff {
   0% {
+    transform: translateY(var(--gfp-hover-y)) scale(0.96);
+    border-color: var(--gfp-aura-color);
     box-shadow:
       var(--shadow-glass),
       0 0 0 0 var(--gfp-aura-color),
-      0 0 24px var(--gfp-aura-color);
+      0 0 18px var(--gfp-aura-color);
   }
   38% {
+    transform: translateY(var(--gfp-hover-y)) scale(1.045);
+    border-color: var(--color-accent);
     box-shadow:
       var(--shadow-glass),
-      0 0 0 12px rgba(255, 255, 255, 0.14),
-      0 0 54px var(--gfp-aura-color);
+      0 0 0 8px rgba(255, 255, 255, 0.14),
+      0 0 42px var(--gfp-aura-color);
+  }
+  72% {
+    transform: translateY(var(--gfp-hover-y)) scale(0.992);
   }
   100% {
+    transform: translateY(var(--gfp-hover-y)) scale(1);
     box-shadow:
       var(--shadow-glass),
       0 0 0 0 transparent,
-      0 0 18px var(--gfp-aura-color);
+      0 0 16px var(--gfp-aura-color);
+  }
+}
+
+@keyframes gfp-label-dock-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
