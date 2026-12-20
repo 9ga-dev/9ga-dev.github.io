@@ -2923,8 +2923,8 @@
     if (shellTerminal && shellBody && shellOutput && shellForm && shellInput) {
       const HOME_DIR = '/home/9ga-dev';
       const INITIAL_CWD = '/home/9ga-dev/games';
-      const SHELL_BOOTED_KEY = 'lab-shell-booted-v2';
-      const SHELL_STATE_KEY = 'lab-shell-state-v2';
+      const SHELL_BOOTED_KEY = 'lab-boot-overlay-played';
+      const SHELL_STATE_KEY = 'lab-shell-state-v3';
       const PUBLIC_COMMANDS = [
         'help',
         'ls',
@@ -3567,7 +3567,7 @@
         }
 
         if (cmd === 'reboot') {
-          startBootSequence({ force: true });
+          startBootSequence({ force: true, focusOnComplete: true });
           return 'reboot';
         }
 
@@ -3705,7 +3705,7 @@
         }
 
         if (trimmed === 'reboot') {
-          startBootSequence({ force: true });
+          startBootSequence({ force: true, focusOnComplete: true });
           return;
         }
 
@@ -3834,10 +3834,11 @@
       };
 
       /* =======================================================================
-         ブートシーケンス演出（起動ログ → 1行プログレスバー → プロンプト待機）
-         - 初回Lab表示時のみ再生 / 2回目以降は前回状態を復元
-         - 画面クリック・任意キーで即座に100%完了へスキップ
-         - reboot コマンドで再再生 / prefers-reduced-motion は即時完了表示
+         Lab 全画面オーバーレイ型ブートシーケンス演出（スキャンライン＋プログレスバー）
+         - Labページ初回表示時に画面全体へ即時発火（Profile表示中は発火しない）
+         - 2回目以降の Profile ⇄ Lab 切替はスキップし前回のターミナル状態を復元
+         - クリック / Enter / Space / Esc で即時スキップ可能
+         - ターミナルの reboot コマンド（またはタイトルバーボタン）で全画面再再生
          ======================================================================= */
       const BOOT_LOGS = [
         { type: 'connect', text: 'Connecting to 9ga-lab (in-silico workstation)...' },
@@ -3849,12 +3850,31 @@
       const BOOT_BAR_SLOTS = 10;
 
       let isBooting = false;
+      let isBootExiting = false;
       let bootCompletedOnce = false;
       let bootRunToken = 0;
       let bootTimers = [];
       let bootRafId = null;
-      let bootProgressRefs = null;
       let bootSkipCleanup = null;
+      let activeBootOverlay = null;
+      let activeOverlayLines = null;
+      let activeOverlayProgressRefs = null;
+
+      const setLabBootLocked = (locked) => {
+        document.documentElement.classList.toggle('is-lab-boot-locked', locked);
+        document.body.classList.toggle('is-lab-boot-locked', locked);
+      };
+
+      const removeBootOverlayEl = () => {
+        if (activeBootOverlay && activeBootOverlay.parentNode) {
+          activeBootOverlay.parentNode.removeChild(activeBootOverlay);
+        }
+        activeBootOverlay = null;
+        activeOverlayLines = null;
+        activeOverlayProgressRefs = null;
+        setLabBootLocked(false);
+        document.documentElement.classList.remove('is-lab-boot-pending');
+      };
 
       const clearBootAsync = () => {
         bootTimers.forEach((id) => window.clearTimeout(id));
@@ -3869,32 +3889,19 @@
         }
       };
 
-      const appendBootLogLine = (entry) => {
+      const createBootLogEl = (entry) => {
+        const line = document.createElement('div');
+        line.className = 'term-line';
         if (entry.type === 'ok') {
-          appendShellLine([
+          line.append(
             makeSpan('shell-boot-ok', '[  OK  ]'),
             document.createTextNode(' '),
-            makeSpan('term-val', entry.text),
-          ]);
+            makeSpan('term-val', entry.text)
+          );
         } else {
-          appendShellLine([makeSpan('shell-boot-connect', entry.text)]);
+          line.append(makeSpan('shell-boot-connect', entry.text));
         }
-      };
-
-      const createBootProgressLine = (initialPct = 0) => {
-        const line = document.createElement('div');
-        line.className = 'term-line shell-boot-progress-line';
-        const label = makeSpan('shell-boot-label', 'Initializing session ');
-        const openB = makeSpan('shell-boot-bracket', '[');
-        const fill = makeSpan('shell-boot-bar-fill', '');
-        const empty = makeSpan('shell-boot-bar-empty', '');
-        const closeB = makeSpan('shell-boot-bracket', ']');
-        const pct = makeSpan('shell-boot-pct', '');
-        line.append(label, openB, fill, empty, closeB, pct);
-        shellOutput.appendChild(line);
-        const refs = { line, fill, empty, pct };
-        updateBootProgressLine(refs, initialPct);
-        return refs;
+        return line;
       };
 
       const updateBootProgressLine = (refs, pctValue) => {
@@ -3906,15 +3913,77 @@
         refs.pct.textContent = ` ${String(clamped).padStart(3, ' ')}%`;
       };
 
-      const finalizeBootUI = ({ focusInput = true } = {}) => {
-        clearBootAsync();
-        isBooting = false;
-        bootCompletedOnce = true;
+      const createBootProgressLine = (container, initialPct = 0) => {
+        const line = document.createElement('div');
+        line.className = 'term-line shell-boot-progress-line';
+        const label = makeSpan('shell-boot-label', 'Initializing session ');
+        const openB = makeSpan('shell-boot-bracket', '[');
+        const fill = makeSpan('shell-boot-bar-fill', '');
+        const empty = makeSpan('shell-boot-bar-empty', '');
+        const closeB = makeSpan('shell-boot-bracket', ']');
+        const pct = makeSpan('shell-boot-pct', '');
+        line.append(label, openB, fill, empty, closeB, pct);
+        container.appendChild(line);
+        const refs = { line, fill, empty, pct };
+        updateBootProgressLine(refs, initialPct);
+        return refs;
+      };
+
+      const populateTerminalReadyState = () => {
+        shellOutput.innerHTML = '';
+        BOOT_LOGS.forEach((entry) => shellOutput.appendChild(createBootLogEl(entry)));
+        createBootProgressLine(shellOutput, 100);
+        shellOutput.appendChild(createBootLogEl({ type: 'ok', text: BOOT_READY_TEXT }));
+        appendBlankLine();
         shellForm.hidden = false;
         shellTerminal.classList.remove('is-booting');
         syncPromptUI();
         syncCursorVisibility();
         scrollShellToBottom();
+      };
+
+      const createFullscreenBootOverlay = () => {
+        removeBootOverlayEl();
+        const isDark = getCurrentTheme() === 'dark';
+        const overlay = document.createElement('div');
+        overlay.id = 'lab-boot-overlay';
+        overlay.className = 'lab-boot-overlay';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', '9ga-lab ブートシーケンス');
+
+        overlay.innerHTML = `
+          <div class="lab-boot-scanlines" aria-hidden="true"></div>
+          <div class="lab-boot-console">
+            <div class="lab-boot-header">
+              <div class="lab-boot-header-left">
+                <span class="lab-boot-led" aria-hidden="true"></span>
+                <span class="lab-boot-host">9GA-LAB // IN-SILICO WORKSTATION</span>
+              </div>
+              <span class="lab-boot-mode-tag">${isDark ? 'FLUORESCENCE' : 'OPTICAL'}</span>
+            </div>
+            <div class="lab-boot-lines" aria-live="polite"></div>
+          </div>
+          <p class="lab-boot-skip-hint">Click or press Enter / Space / Esc to skip</p>
+        `;
+
+        document.body.appendChild(overlay);
+        document.documentElement.classList.remove('is-lab-boot-pending');
+        setLabBootLocked(true);
+
+        activeBootOverlay = overlay;
+        activeOverlayLines = overlay.querySelector('.lab-boot-lines');
+        activeOverlayProgressRefs = null;
+        return overlay;
+      };
+
+      const finalizeBootUI = ({ focusInput = false } = {}) => {
+        clearBootAsync();
+        isBooting = false;
+        isBootExiting = false;
+        bootCompletedOnce = true;
+        removeBootOverlayEl();
+        populateTerminalReadyState();
         try {
           sessionStorage.setItem(SHELL_BOOTED_KEY, '1');
         } catch (_) {}
@@ -3924,91 +3993,95 @@
         }
       };
 
-      const renderBootCompletedInstant = ({ focusInput = true } = {}) => {
+      const renderBootCompletedInstant = ({ focusInput = false } = {}) => {
         bootRunToken += 1;
-        clearBootAsync();
-        shellOutput.innerHTML = '';
-        BOOT_LOGS.forEach((entry) => appendBootLogLine(entry));
-        bootProgressRefs = createBootProgressLine(100);
-        appendBootLogLine({ type: 'ok', text: BOOT_READY_TEXT });
-        appendBlankLine();
         finalizeBootUI({ focusInput });
       };
 
-      const skipBootToComplete = () => {
-        if (!isBooting) return;
-        renderBootCompletedInstant({ focusInput: true });
+      const dismissBootOverlay = ({ fast = false, focusInput = false } = {}) => {
+        if (isBootExiting) return;
+        isBootExiting = true;
+        isBooting = false;
+        clearBootAsync();
+
+        // オーバーレイ消去前に本体のターミナルを最終状態（Session ready + 入力プロンプト）へ確定
+        populateTerminalReadyState();
+        try {
+          sessionStorage.setItem(SHELL_BOOTED_KEY, '1');
+        } catch (_) {}
+        saveShellSessionState();
+
+        const overlayEl = activeBootOverlay;
+        if (!overlayEl || isReducedMotion()) {
+          finalizeBootUI({ focusInput });
+          return;
+        }
+
+        const exitDuration = fast ? 180 : 320;
+        overlayEl.classList.add(fast ? 'is-exiting-fast' : 'is-exiting');
+        const token = bootRunToken;
+        const removeTimer = window.setTimeout(() => {
+          if (token !== bootRunToken) return;
+          isBootExiting = false;
+          bootCompletedOnce = true;
+          removeBootOverlayEl();
+          if (focusInput) {
+            shellInput.focus({ preventScroll: true });
+          }
+        }, exitDuration);
+        bootTimers.push(removeTimer);
       };
 
-      const attachBootSkipListeners = (token) => {
-        let downPoint = null;
+      const skipBootToComplete = ({ focusInput = false } = {}) => {
+        if (!isBooting || isBootExiting) return;
+        clearBootAsync();
 
-        const onPointerDown = (event) => {
-          downPoint = { x: event.clientX, y: event.clientY };
-        };
+        // オーバーレイ内も即座に100%完了状態を描画してからスッと消去
+        if (activeOverlayLines) {
+          activeOverlayLines.innerHTML = '';
+          BOOT_LOGS.forEach((entry) => activeOverlayLines.appendChild(createBootLogEl(entry)));
+          activeOverlayProgressRefs = createBootProgressLine(activeOverlayLines, 100);
+          activeOverlayLines.appendChild(createBootLogEl({ type: 'ok', text: BOOT_READY_TEXT }));
+        }
+        dismissBootOverlay({ fast: true, focusInput });
+      };
 
-        // スクロール操作（タッチスワイプ・スクロールバードラッグ）で誤スキップしないよう
-        // 移動距離が小さいクリック／タップのみをスキップとして検知する
+      const attachBootSkipListeners = (token, overlayEl, focusOnComplete) => {
         const onSkipClick = (event) => {
           if (!isBooting || token !== bootRunToken) return;
-          if (event.target && event.target.closest('a, .site-header, .mobile-drawer, .gfp-widget, #lab-shell-reboot-btn')) {
-            return;
-          }
-          if (downPoint) {
-            const dist = Math.hypot(event.clientX - downPoint.x, event.clientY - downPoint.y);
-            downPoint = null;
-            if (dist >= 10) return;
-          }
-          skipBootToComplete();
+          event.preventDefault();
+          skipBootToComplete({ focusInput: focusOnComplete });
         };
-
-        const IGNORED_SKIP_KEYS = new Set([
-          'Shift',
-          'Control',
-          'Alt',
-          'Meta',
-          'Tab',
-          'ArrowUp',
-          'ArrowDown',
-          'ArrowLeft',
-          'ArrowRight',
-          'PageUp',
-          'PageDown',
-          'Home',
-          'End',
-        ]);
 
         const onSkipKey = (event) => {
           if (!isBooting || token !== bootRunToken) return;
           if (event.metaKey || event.ctrlKey || event.altKey) return;
-          if (IGNORED_SKIP_KEYS.has(event.key)) return;
-          if (document.querySelector('dialog[open]')) return;
+          if (['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(event.key)) return;
           if (event.key === 'Enter' || event.key === ' ' || event.key === 'Escape') {
             event.preventDefault();
+            skipBootToComplete({ focusInput: focusOnComplete });
           }
-          skipBootToComplete();
         };
 
-        // 起動直後のスクロール／クリック操作を誤検知しないよう少し待ってから有効化
+        // reboot 実行時の Enter / クリックを誤検知しないよう 80ms 後にスキップ有効化
         const armTimer = window.setTimeout(() => {
           if (!isBooting || token !== bootRunToken) return;
-          document.addEventListener('pointerdown', onPointerDown, { capture: true, passive: true });
-          document.addEventListener('click', onSkipClick, { capture: true });
+          overlayEl.addEventListener('click', onSkipClick);
           window.addEventListener('keydown', onSkipKey, { capture: true });
-        }, 200);
+        }, 80);
         bootTimers.push(armTimer);
 
         bootSkipCleanup = () => {
-          document.removeEventListener('pointerdown', onPointerDown, { capture: true });
-          document.removeEventListener('click', onSkipClick, { capture: true });
+          overlayEl.removeEventListener('click', onSkipClick);
           window.removeEventListener('keydown', onSkipKey, { capture: true });
         };
       };
 
-      function startBootSequence({ force = false, focusOnComplete = true } = {}) {
+      function startBootSequence({ force = false, focusOnComplete = false } = {}) {
         bootRunToken += 1;
         const token = bootRunToken;
         clearBootAsync();
+        isBootExiting = false;
 
         if (isReducedMotion()) {
           renderBootCompletedInstant({ focusInput: focusOnComplete });
@@ -4016,43 +4089,40 @@
         }
 
         isBooting = true;
-        bootProgressRefs = null;
         shellOutput.innerHTML = '';
         shellForm.hidden = true;
         shellTerminal.classList.add('is-booting');
 
-        attachBootSkipListeners(token);
+        const overlayEl = createFullscreenBootOverlay();
+        attachBootSkipListeners(token, overlayEl, focusOnComplete);
 
-        // 1. 起動ログ（約110ms間隔で4行を順次出力：0ms〜360ms）
-        const LOG_INTERVAL = 110;
-        const INITIAL_DELAY = force ? 60 : 80;
+        // 1. 起動ログ（約130ms間隔で4行を順次出力：80ms〜470ms）
+        const LOG_INTERVAL = 130;
+        const INITIAL_DELAY = force ? 70 : 90;
 
         BOOT_LOGS.forEach((entry, idx) => {
           const timerId = window.setTimeout(() => {
-            if (!isBooting || token !== bootRunToken) return;
-            appendBootLogLine(entry);
-            scrollShellToBottom();
+            if (!isBooting || token !== bootRunToken || !activeOverlayLines) return;
+            activeOverlayLines.appendChild(createBootLogEl(entry));
           }, INITIAL_DELAY + idx * LOG_INTERVAL);
           bootTimers.push(timerId);
         });
 
-        // 2. 簡易プログレスバー（同じ1行を約480msで0%→100%へ書き換え）
-        const BAR_START_MS = INITIAL_DELAY + BOOT_LOGS.length * LOG_INTERVAL + 60;
-        const BAR_DURATION_MS = 480;
+        // 2. 簡易プログレスバー（同じ1行を約540msで 0% → 100% へ駆け抜ける）
+        const BAR_START_MS = INITIAL_DELAY + BOOT_LOGS.length * LOG_INTERVAL + 70;
+        const BAR_DURATION_MS = 540;
 
         const startBarTimer = window.setTimeout(() => {
-          if (!isBooting || token !== bootRunToken) return;
-          bootProgressRefs = createBootProgressLine(0);
-          scrollShellToBottom();
+          if (!isBooting || token !== bootRunToken || !activeOverlayLines) return;
+          activeOverlayProgressRefs = createBootProgressLine(activeOverlayLines, 0);
           const barOrigin = performance.now();
 
           const stepBar = (now) => {
             if (!isBooting || token !== bootRunToken) return;
             const elapsed = now - barOrigin;
             const p = Math.min(1, elapsed / BAR_DURATION_MS);
-            // 少しだけ緩急をつけて一気に駆け抜ける質感にする
             const eased = 1 - Math.pow(1 - p, 1.45);
-            updateBootProgressLine(bootProgressRefs, eased * 100);
+            updateBootProgressLine(activeOverlayProgressRefs, eased * 100);
 
             if (p < 1) {
               bootRafId = window.requestAnimationFrame(stepBar);
@@ -4060,21 +4130,19 @@
             }
 
             bootRafId = null;
-            updateBootProgressLine(bootProgressRefs, 100);
+            updateBootProgressLine(activeOverlayProgressRefs, 100);
 
-            // 3. 100%到達直後に Session ready 出力 → プロンプト表示＆自動フォーカス（合計約1.3〜1.45秒）
+            // 3. 100%到達直後に Session ready 出力 → オーバーレイがスッと退場（合計 約1.65〜1.75秒）
             const readyTimer = window.setTimeout(() => {
-              if (!isBooting || token !== bootRunToken) return;
-              appendBootLogLine({ type: 'ok', text: BOOT_READY_TEXT });
-              appendBlankLine();
-              scrollShellToBottom();
+              if (!isBooting || token !== bootRunToken || !activeOverlayLines) return;
+              activeOverlayLines.appendChild(createBootLogEl({ type: 'ok', text: BOOT_READY_TEXT }));
 
-              const finishTimer = window.setTimeout(() => {
+              const exitTimer = window.setTimeout(() => {
                 if (!isBooting || token !== bootRunToken) return;
-                finalizeBootUI({ focusInput: focusOnComplete });
-              }, 120);
-              bootTimers.push(finishTimer);
-            }, 110);
+                dismissBootOverlay({ fast: false, focusInput: focusOnComplete });
+              }, 160);
+              bootTimers.push(exitTimer);
+            }, 100);
             bootTimers.push(readyTimer);
           };
 
@@ -4196,25 +4264,9 @@
         });
       }
 
-      // 初期化：同一セッション2回目以降（Profile ⇄ Lab 切替）は前回状態を復元、初回＆リロード時はブート演出を再生
+      // 初期化：Labページ初回表示時のみ全画面ブート演出を即時再生、2回目以降は前回のターミナル状態を復元
       syncPromptUI();
       syncCursorVisibility();
-
-      const isPageReload = (() => {
-        try {
-          const navEntries = performance.getEntriesByType && performance.getEntriesByType('navigation');
-          return Boolean(navEntries && navEntries[0] && navEntries[0].type === 'reload');
-        } catch (_) {
-          return false;
-        }
-      })();
-
-      if (isPageReload) {
-        try {
-          sessionStorage.removeItem(SHELL_BOOTED_KEY);
-          sessionStorage.removeItem(SHELL_STATE_KEY);
-        } catch (_) {}
-      }
 
       let alreadyBootedInSession = false;
       try {
@@ -4222,6 +4274,7 @@
       } catch (_) {}
 
       if (alreadyBootedInSession) {
+        document.documentElement.classList.remove('is-lab-boot-pending');
         const restored = restoreShellSessionState();
         if (!restored) {
           renderBootCompletedInstant({ focusInput: false });
@@ -4235,36 +4288,7 @@
       } else if (isReducedMotion()) {
         renderBootCompletedInstant({ focusInput: false });
       } else {
-        // 初回訪問：ターミナル本体がしっかり視界に入ったタイミングでブート演出を開始
-        shellForm.hidden = true;
-        shellOutput.innerHTML = '';
-        appendShellLine([makeSpan('term-muted', 'Waiting for interactive shell viewport...')]);
-
-        const triggerInitialBoot = () => {
-          if (!bootCompletedOnce && !isBooting) {
-            startBootSequence({ force: false, focusOnComplete: true });
-          }
-        };
-
-        if (typeof IntersectionObserver !== 'undefined') {
-          const vh = window.innerHeight || 800;
-          const bootThreshold = vh < 560 ? 0.2 : 0.42;
-          const bootObserver = new IntersectionObserver(
-            (entries) => {
-              if (entries.some((e) => e.isIntersecting)) {
-                bootObserver.disconnect();
-                triggerInitialBoot();
-              }
-            },
-            {
-              rootMargin: '0px 0px -12% 0px',
-              threshold: bootThreshold,
-            }
-          );
-          bootObserver.observe(shellTerminal);
-        } else {
-          triggerInitialBoot();
-        }
+        startBootSequence({ force: false, focusOnComplete: false });
       }
     }
 

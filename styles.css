@@ -3317,6 +3317,198 @@ input:focus-visible,
   font-weight: 700;
 }
 
+/* ==========================================================================
+   Lab 全画面オーバーレイ型ブートシーケンス演出（ダーク背景・薄いスキャンライン）
+   ========================================================================== */
+html.is-lab-boot-locked,
+body.is-lab-boot-locked {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+html.is-lab-boot-pending::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: #050914;
+  pointer-events: none;
+}
+
+.lab-boot-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  background:
+    radial-gradient(circle at 50% 42%, rgba(16, 30, 52, 0.96) 0%, rgba(7, 12, 24, 0.985) 56%, rgba(3, 6, 14, 0.995) 100%);
+  color: #E2E8F0;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+
+  --shell-boot-ok: #14B8A6;
+  --shell-boot-ok-glow: 0 0 8px rgba(13, 148, 136, 0.36);
+  --shell-boot-bar: #10B981;
+  --shell-boot-bar-empty: #475569;
+  --shell-boot-pct: #5EEAD4;
+  --shell-boot-connect: #CBD5E1;
+}
+
+[data-theme="dark"] .lab-boot-overlay {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(12, 26, 46, 0.96) 0%, rgba(5, 10, 22, 0.988) 56%, rgba(2, 4, 10, 0.995) 100%);
+
+  --shell-boot-ok: #4ADE80;
+  --shell-boot-ok-glow: 0 0 12px rgba(74, 222, 128, 0.58);
+  --shell-boot-bar: #34D399;
+  --shell-boot-bar-empty: #334155;
+  --shell-boot-pct: var(--color-accent);
+  --shell-boot-connect: #E2E8F0;
+}
+
+.lab-boot-overlay.is-exiting {
+  opacity: 0;
+  transform: translateY(-20px);
+  pointer-events: none;
+}
+
+.lab-boot-overlay.is-exiting-fast {
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
+  transition-duration: 0.18s;
+}
+
+/* 薄いスキャンライン＋周辺ビネット */
+.lab-boot-scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(circle at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+.lab-boot-console {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 620px;
+  min-height: 256px;
+  padding: 20px 24px 22px;
+  border-radius: 16px;
+  background: rgba(8, 14, 28, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(52, 211, 153, 0.24);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+    0 0 36px -8px rgba(45, 212, 191, 0.18);
+  font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+}
+
+.lab-boot-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.lab-boot-header-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.lab-boot-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: var(--shell-boot-ok);
+  box-shadow: var(--shell-boot-ok-glow);
+  flex-shrink: 0;
+}
+
+.lab-boot-host {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #CBD5E1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lab-boot-mode-tag {
+  padding: 2px 9px;
+  border-radius: 9999px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(15, 23, 42, 0.72);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--shell-boot-pct);
+  flex-shrink: 0;
+}
+
+.lab-boot-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: clamp(12px, 1.08vw, 14px);
+  line-height: 1.72;
+  letter-spacing: 0.01em;
+}
+
+.lab-boot-skip-hint {
+  position: relative;
+  z-index: 1;
+  margin-top: 22px;
+  font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: rgba(203, 213, 225, 0.5);
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .lab-boot-console {
+    min-height: 230px;
+    padding: 16px 16px 18px;
+  }
+
+  .lab-boot-lines {
+    font-size: 11.5px;
+    line-height: 1.65;
+  }
+
+  .lab-boot-host {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+  }
+}
+
 .shell-file-header {
   color: #38BDF8;
   font-weight: 700;
