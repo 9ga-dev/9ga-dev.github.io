@@ -3983,132 +3983,403 @@ input:focus-visible,
 }
 
 /* ==========================================================================
-   Lab 3D FPS Facade Embed Card（専用スコープ .fps-facade-* のみ・既存影響ゼロ）
+   ヘッダー左端ハンバーガーボタン & 左スライドインドロワー（PC・モバイル共通）
    ========================================================================== */
-.fps-facade-section {
-  width: 100%;
-  scroll-margin-top: calc(var(--header-height) + 20px);
-}
-
-.fps-facade-header {
-  margin-bottom: var(--space-2);
-}
-
-.fps-facade-card {
-  border-radius: 22px;
-  overflow: hidden;
-  border: 1px solid var(--color-glass-border);
-  box-shadow: var(--shadow-glass);
-}
-
-.fps-facade-banner {
-  position: relative;
-  width: 100%;
-  padding: clamp(28px, 4.5vw, 48px) clamp(20px, 4vw, 36px);
-  background:
-    radial-gradient(circle at 18% 22%, rgba(45, 212, 191, 0.24), transparent 52%),
-    radial-gradient(circle at 82% 76%, rgba(56, 189, 248, 0.2), transparent 55%),
-    linear-gradient(135deg, #0f172a 0%, #16243d 55%, #11353c 100%);
-  color: #f8fafc;
-  border-bottom: 1px solid var(--color-glass-border);
-}
-
-.fps-facade-banner-inner {
-  max-width: 780px;
-}
-
-.fps-facade-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 14px;
-  border-radius: 9999px;
-  background: rgba(45, 212, 191, 0.18);
-  border: 1px solid rgba(45, 212, 191, 0.45);
-  color: #99f6e4;
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  margin-bottom: 12px;
-}
-
-.fps-facade-banner-title {
-  margin: 0 0 8px;
-  font-family: var(--font-sans);
-  font-size: clamp(22px, 3vw, 32px);
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  line-height: 1.25;
-  color: #ffffff;
-}
-
-.fps-facade-banner-sub {
-  margin: 0;
-  font-size: clamp(13.5px, 1.6vw, 15.5px);
-  color: #cbd5e1;
-}
-
-.fps-facade-body {
-  padding: clamp(20px, 3vw, 32px);
-}
-
-.fps-facade-note {
-  margin-bottom: var(--space-3);
-}
-
-.fps-facade-chips {
-  margin-bottom: var(--space-3);
-}
-
-.fps-facade-actions {
+.header-left-group {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 12px 14px;
+  gap: 10px;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
-.fps-facade-pill-btn {
-  border-radius: 9999px;
-  min-height: 48px;
-  padding: 10px 22px;
-}
-
-.fps-facade-code-link {
+.header-hamburger-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 8px 14px;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex-shrink: 0;
   border-radius: 9999px;
-  color: var(--color-link-default);
+  background-color: var(--color-glass-bg);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.14s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.header-hamburger-btn:hover {
+  background-color: var(--color-primary-tint);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.header-hamburger-btn:active {
+  transform: scale(0.94);
+}
+
+.site-header.is-scrolled .header-hamburger-btn {
+  width: 40px;
+  height: 40px;
+}
+
+/* 左端ボタンに対応した左スライドインドロワー */
+.drawer-backdrop {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.drawer-backdrop.is-open {
+  opacity: 1;
+}
+
+.mobile-drawer {
+  left: 0;
+  right: auto;
+  border-left: none;
+  border-right: 1px solid var(--color-border);
+  box-shadow: 12px 0 36px -12px rgba(15, 23, 42, 0.28);
+  transform: translateX(-100%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mobile-drawer.is-open {
+  transform: translateX(0);
+}
+
+.drawer-section-label {
+  margin: 14px 0 6px;
+  padding-inline: 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
   font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.drawer-link-sub {
+  padding-left: 26px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.drawer-link-sub::before {
+  content: '↳';
+  margin-right: 6px;
+  color: var(--color-primary);
+}
+
+/* 動的パンくずリストの現在階層 */
+.breadcrumb-current-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  background-color: var(--color-primary-tint);
+  color: var(--color-primary);
+  font-weight: 700;
+  text-decoration: none;
   transition: background-color 0.16s ease, color 0.16s ease;
 }
 
-.fps-facade-code-link:hover {
-  color: var(--color-link-hover);
-  background-color: var(--color-primary-tint);
+.breadcrumb-current-link:hover {
+  background-color: var(--color-primary-btn-bg);
+  color: var(--color-primary-btn-text);
 }
 
-.fps-facade-player {
-  padding: clamp(14px, 2.2vw, 22px);
+/* ==========================================================================
+   制作物カルーセル & クリック起動型 Facade プレイヤー（専用スコープ .proj-* のみ）
+   ========================================================================== */
+.proj-carousel-card {
+  grid-column: 1 / -1;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 22px;
 }
 
-.fps-facade-toolbar {
+.proj-carousel-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  padding: 16px clamp(16px, 2.8vw, 28px);
+  border-bottom: 1px solid var(--color-border-subtle);
+  background-color: var(--color-surface-tinted);
+}
+
+.proj-carousel-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 9999px;
+  background-color: var(--color-surface-muted);
+  border: 1px solid var(--color-glass-border);
+}
+
+.proj-carousel-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.proj-carousel-tab:hover {
+  color: var(--color-primary);
+  background-color: var(--color-primary-tint);
+}
+
+.proj-carousel-tab.is-active,
+.proj-carousel-tab[aria-selected="true"] {
+  background-color: var(--color-primary-btn-bg);
+  color: var(--color-primary-btn-text);
+  box-shadow: 0 4px 12px -4px rgba(13, 148, 136, 0.45);
+}
+
+.proj-carousel-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.proj-carousel-counter {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  min-width: 38px;
+  text-align: center;
+}
+
+.proj-carousel-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 9999px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.proj-carousel-arrow:hover {
+  background-color: var(--color-primary-tint);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.proj-carousel-arrow:active {
+  transform: scale(0.94);
+}
+
+.proj-carousel-viewport {
+  width: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.proj-carousel-track {
+  display: flex;
+  width: 100%;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.proj-carousel-slide {
+  flex: 0 0 100%;
+  min-width: 100%;
+  box-sizing: border-box;
+}
+
+.proj-slide-inner {
+  padding: clamp(18px, 3vw, 28px);
+}
+
+.proj-slide-meta-head {
   margin-bottom: 14px;
+}
+
+.proj-slide-meta-head .card-title {
+  margin-bottom: 0;
+}
+
+/* Facade プレビューメディア（16:9） */
+.proj-facade-preview {
+  margin-bottom: 18px;
+}
+
+.proj-facade-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  overflow: hidden;
+  background-color: #0f172a;
+  border: 1px solid var(--color-glass-border);
+  box-shadow: 0 14px 32px -16px rgba(15, 23, 42, 0.32);
+}
+
+.proj-facade-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.proj-facade-media:hover .proj-facade-img {
+  transform: scale(1.025);
+}
+
+.proj-facade-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.22) 0%, rgba(15, 23, 42, 0.14) 45%, rgba(15, 23, 42, 0.56) 100%);
+  pointer-events: none;
+}
+
+.proj-facade-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(148, 163, 184, 0.36);
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.proj-facade-overlay-btn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 12px 26px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  background: var(--color-primary-btn-bg);
+  color: var(--color-primary-btn-text);
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.55);
+  transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1), background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.proj-facade-overlay-btn:hover {
+  background: var(--color-primary-btn-hover);
+  transform: translate(-50%, -50%) scale(1.04);
+  box-shadow: 0 16px 34px -8px rgba(13, 148, 136, 0.6);
+}
+
+.proj-facade-overlay-btn:active {
+  transform: translate(-50%, -50%) scale(0.98);
+}
+
+/* 2D生化学RPG プレビューアート */
+.proj-rpg-art {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.proj-rpg-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.proj-rpg-art-copy {
+  position: absolute;
+  left: clamp(16px, 3vw, 28px);
+  bottom: clamp(14px, 2.6vw, 24px);
+  z-index: 2;
+  color: #f8fafc;
+  pointer-events: none;
+}
+
+.proj-rpg-kicker {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #5eead4;
+  margin-bottom: 4px;
+}
+
+.proj-rpg-title {
+  margin: 0 0 2px;
+  font-size: clamp(18px, 2.5vw, 26px);
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.proj-rpg-sub {
+  margin: 0;
+  font-size: clamp(12.5px, 1.5vw, 14.5px);
+  color: #cbd5e1;
+}
+
+/* 起動中プレイヤーエリア（16:9 動的 iframe + 枠外メモリ解放バー） */
+.proj-facade-player {
+  margin-bottom: 18px;
+}
+
+.proj-facade-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-bottom: 12px;
   padding: 10px 14px;
   border-radius: 16px;
   background-color: var(--color-surface-tinted);
   border: 1px solid var(--color-glass-border);
 }
 
-.fps-facade-status {
+.proj-facade-status {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -4117,7 +4388,7 @@ input:focus-visible,
   color: var(--color-text);
 }
 
-.fps-facade-live-dot {
+.proj-facade-live-dot {
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -4126,31 +4397,31 @@ input:focus-visible,
   flex-shrink: 0;
 }
 
-.fps-facade-toolbar-actions {
+.proj-facade-toolbar-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-.fps-facade-ctrl-btn {
+.proj-facade-ctrl-btn {
   min-height: 44px;
   padding: 8px 18px;
   border-radius: 9999px;
   font-size: 13.5px;
 }
 
-.fps-facade-stage {
+.proj-facade-stage {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: 16px;
+  border-radius: 18px;
   overflow: hidden;
   background: #0f172a;
   border: 1px solid var(--color-glass-border);
 }
 
-.fps-facade-iframe {
+.proj-facade-iframe {
   display: block;
   width: 100%;
   height: 100%;
@@ -4158,29 +4429,180 @@ input:focus-visible,
   background: #0f172a;
 }
 
-@media (max-width: 640px) {
-  .fps-facade-actions {
+/* 解説・タグ・アクションボタン */
+.proj-slide-desc {
+  margin: 0 0 14px;
+  font-size: 15.5px;
+  line-height: 1.75;
+  color: var(--color-text);
+}
+
+.proj-slide-tags {
+  margin-bottom: 18px;
+}
+
+.proj-slide-disclosure {
+  margin-bottom: 18px;
+}
+
+.proj-facade-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+
+.proj-pill-btn {
+  min-height: 46px;
+  padding: 10px 22px;
+  border-radius: 9999px;
+}
+
+.proj-code-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  color: var(--color-link-default);
+  font-size: 14.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.proj-code-link:hover {
+  color: var(--color-link-hover);
+  background-color: var(--color-primary-tint);
+}
+
+/* カルーセル下部ドットバー */
+.proj-carousel-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px clamp(16px, 2.8vw, 28px) 16px;
+  border-top: 1px solid var(--color-border-subtle);
+  background-color: var(--color-surface-tinted);
+}
+
+.proj-carousel-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.proj-carousel-dot {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background-color: var(--color-border);
+  cursor: pointer;
+  transition: width 0.22s ease, background-color 0.2s ease;
+}
+
+.proj-carousel-dot::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+
+.proj-carousel-dot.is-active {
+  width: 30px;
+  background-color: var(--color-primary);
+}
+
+.proj-carousel-hint {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 720px) {
+  .header-left-group {
+    gap: 8px;
+  }
+
+  .header-hamburger-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .proj-carousel-head {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .fps-facade-pill-btn,
-  .fps-facade-code-link {
+  .proj-carousel-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .proj-carousel-tab {
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+
+  .proj-carousel-nav {
+    justify-content: flex-end;
+  }
+
+  .proj-facade-badge {
+    top: 10px;
+    left: 10px;
+    font-size: 11px;
+    padding: 4px 10px;
+  }
+
+  .proj-facade-overlay-btn {
+    min-height: 46px;
+    padding: 10px 20px;
+    font-size: 14px;
+  }
+
+  .proj-rpg-art-copy {
+    display: none;
+  }
+
+  .proj-facade-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .proj-pill-btn,
+  .proj-code-link {
     width: 100%;
     justify-content: center;
   }
 
-  .fps-facade-toolbar {
+  .proj-facade-toolbar {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .fps-facade-toolbar-actions {
+  .proj-facade-toolbar-actions {
     display: grid;
     grid-template-columns: 1fr;
   }
 
-  .fps-facade-ctrl-btn {
+  .proj-facade-ctrl-btn {
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proj-carousel-track,
+  .mobile-drawer,
+  .drawer-backdrop,
+  .proj-facade-img {
+    transition: none;
   }
 }

@@ -794,7 +794,7 @@
     }
 
     /* =========================================================================
-       8. モバイル向けドロワーメニュー
+       8. スライドインドロワーメニュー（PC・モバイル共通）
        ========================================================================= */
     const menuToggle = document.getElementById('menu-toggle');
     const drawer = document.getElementById('mobile-drawer');
@@ -802,32 +802,65 @@
     const backdrop = document.getElementById('drawer-backdrop');
     const drawerCmdBtn = document.getElementById('drawer-cmd-btn');
     const drawerCopyUrlBtn = document.getElementById('drawer-copy-url-btn');
+    let drawerCloseTimer = null;
 
     const closeDrawer = ({ restoreFocus = true } = {}) => {
       if (!drawer || !backdrop || !menuToggle || drawer.hidden) return;
-      drawer.hidden = true;
-      backdrop.hidden = true;
+      if (drawerCloseTimer !== null) {
+        clearTimeout(drawerCloseTimer);
+        drawerCloseTimer = null;
+      }
+      drawer.classList.remove('is-open');
+      backdrop.classList.remove('is-open');
       menuToggle.setAttribute('aria-expanded', 'false');
       menuToggle.setAttribute('aria-label', 'メニューを開く');
       document.body.style.overflow = '';
-      if (restoreFocus) {
-        menuToggle.focus();
+
+      const finishClose = () => {
+        drawer.hidden = true;
+        backdrop.hidden = true;
+        if (restoreFocus) {
+          menuToggle.focus();
+        }
+      };
+
+      if (isReducedMotion()) {
+        finishClose();
+      } else {
+        drawerCloseTimer = setTimeout(() => {
+          drawerCloseTimer = null;
+          finishClose();
+        }, 260);
       }
     };
 
     const openDrawer = () => {
       if (!drawer || !backdrop || !menuToggle || !drawerClose) return;
+      if (drawerCloseTimer !== null) {
+        clearTimeout(drawerCloseTimer);
+        drawerCloseTimer = null;
+      }
       drawer.hidden = false;
       backdrop.hidden = false;
       menuToggle.setAttribute('aria-expanded', 'true');
       menuToggle.setAttribute('aria-label', 'メニューを閉じる');
       document.body.style.overflow = 'hidden';
-      drawerClose.focus();
+
+      if (isReducedMotion()) {
+        drawer.classList.add('is-open');
+        backdrop.classList.add('is-open');
+      } else {
+        window.requestAnimationFrame(() => {
+          drawer.classList.add('is-open');
+          backdrop.classList.add('is-open');
+        });
+      }
+      drawerClose.focus({ preventScroll: true });
     };
 
     if (menuToggle && drawer && drawerClose && backdrop) {
       menuToggle.addEventListener('click', () => {
-        if (drawer.hidden) {
+        if (drawer.hidden || !drawer.classList.contains('is-open')) {
           openDrawer();
         } else {
           closeDrawer();
@@ -861,17 +894,18 @@
     }
 
     /* =========================================================================
-       9. スクロールスパイ（左INDEXカード＋上部ヘッダーナビ連動）
+       9. スクロールスパイ（左INDEXカード＋上部ヘッダーナビ＋パンくず連動）
        ========================================================================= */
     const navLinks = Array.from(document.querySelectorAll('.header-nav .nav-link[href^="#"]'));
     const indexLinks = Array.from(document.querySelectorAll('.sidebar-index .index-link[data-spy-target]'));
+    const bcCurrentLink = document.getElementById('bc-current-link');
 
     const spyTargets = [
-      { id: 'profile', navId: 'profile' },
-      { id: 'projects', navId: 'projects' },
-      { id: 'certifications', navId: 'certifications' },
-      { id: 'certifications-list', navId: 'certifications' },
-      { id: 'study-materials', navId: 'certifications' },
+      { id: 'profile', navId: 'profile', label: '自己紹介' },
+      { id: 'projects', navId: 'projects', label: '制作物' },
+      { id: 'certifications', navId: 'certifications', label: '資格・教材' },
+      { id: 'certifications-list', navId: 'certifications', label: '保有・学習中の資格' },
+      { id: 'study-materials', navId: 'certifications', label: '使用している学習教材' },
     ]
       .map((item) => ({ ...item, el: document.getElementById(item.id) }))
       .filter((item) => item.el);
@@ -897,6 +931,11 @@
           link.removeAttribute('aria-current');
         }
       });
+
+      if (bcCurrentLink && matched) {
+        bcCurrentLink.textContent = matched.label;
+        bcCurrentLink.setAttribute('href', `#${matched.id}`);
+      }
     };
 
     if ('IntersectionObserver' in window && spyTargets.length > 0) {
@@ -1191,10 +1230,18 @@
       {
         id: 'cmd-projects',
         title: '制作物（Projects）へ移動',
-        desc: '2D生化学RPG・自動化スクリプト・Minecraft Mod',
+        desc: 'Sky Town: Dragon Raid（3D FPS）・2D生化学RPG・自動化・Minecraft Mod',
         badge: '移動',
-        keywords: 'projects 制作物 ポートフォリオ rpg 自動化 minecraft fabric',
+        keywords: 'projects 制作物 ポートフォリオ 3d fps sky town dragon raid rpg 自動化 minecraft fabric',
         run: () => jumpTo('#projects'),
+      },
+      {
+        id: 'cmd-sky-town',
+        title: 'Sky Town: Dragon Raid（3D FPS）を開く',
+        desc: 'https://9ga-dev.github.io/sky-town-dragon-raid/',
+        badge: '外部',
+        keywords: 'sky town dragon raid 3d fps three.js 古龍 天空町 game ゲーム',
+        run: () => window.open('https://9ga-dev.github.io/sky-town-dragon-raid/', '_blank', 'noopener,noreferrer'),
       },
       {
         id: 'cmd-certifications',
@@ -3805,57 +3852,277 @@
     }
 
     // =========================================================================
-    // Lab 3D FPS クリック起動型（Facadeパターン）専用ロジック（他セクションへ非干渉）
+    // Lab ページ向け 動的パンくずリスト連動（他ページへ非干渉）
     // =========================================================================
-    const fpsLaunchBtn = document.getElementById('fps-facade-launch');
-    const fpsCloseBtn = document.getElementById('fps-facade-close');
-    const fpsPreview = document.getElementById('fps-facade-preview');
-    const fpsPlayer = document.getElementById('fps-facade-player');
-    const fpsStage = document.getElementById('fps-facade-stage');
+    if (isLabPage && bcCurrentLink) {
+      const labSections = [
+        { id: 'workstation', label: 'Workstation / PCスペック' },
+        { id: 'creeper-ascii', label: 'クリーパー・アスキーアート' },
+        { id: 'interactive-terminal', label: 'インタラクティブ・ターミナル' },
+      ]
+        .map((item) => ({ ...item, el: document.getElementById(item.id) }))
+        .filter((item) => item.el);
 
-    if (fpsLaunchBtn && fpsCloseBtn && fpsPreview && fpsPlayer && fpsStage) {
-      let activeFpsIframe = null;
+      if (labSections.length > 0) {
+        const updateLabBreadcrumb = () => {
+          if (window.scrollY < 80) {
+            bcCurrentLink.textContent = labSections[0].label;
+            bcCurrentLink.setAttribute('href', `#${labSections[0].id}`);
+            return;
+          }
+          const nearBottom =
+            window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+          if (nearBottom) {
+            const last = labSections[labSections.length - 1];
+            bcCurrentLink.textContent = last.label;
+            bcCurrentLink.setAttribute('href', `#${last.id}`);
+            return;
+          }
 
-      const mountFpsGame = () => {
-        if (activeFpsIframe) return;
-        const gameUrl =
-          fpsLaunchBtn.getAttribute('data-game-url') ||
-          'https://9ga-dev.github.io/sky-town-dragon-raid/';
+          let current = labSections[0];
+          for (const sec of labSections) {
+            if (sec.el.getBoundingClientRect().top <= 160) {
+              current = sec;
+            }
+          }
+          bcCurrentLink.textContent = current.label;
+          bcCurrentLink.setAttribute('href', `#${current.id}`);
+        };
+
+        let labBcTicking = false;
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!labBcTicking) {
+              window.requestAnimationFrame(() => {
+                updateLabBreadcrumb();
+                labBcTicking = false;
+              });
+              labBcTicking = true;
+            }
+          },
+          { passive: true }
+        );
+        updateLabBreadcrumb();
+      }
+    }
+
+    // =========================================================================
+    // Profile「制作物」横スライドカルーセル ＆ クリック起動型（Facade）管理
+    // =========================================================================
+    const projCarousel = document.getElementById('projects-game-carousel');
+    if (projCarousel) {
+      const track = document.getElementById('proj-carousel-track');
+      const viewport = document.getElementById('proj-carousel-viewport');
+      const prevBtn = document.getElementById('proj-carousel-prev');
+      const nextBtn = document.getElementById('proj-carousel-next');
+      const counterEl = document.getElementById('proj-carousel-counter');
+      const slides = Array.from(projCarousel.querySelectorAll('.proj-carousel-slide'));
+      const tabs = Array.from(projCarousel.querySelectorAll('.proj-carousel-tab'));
+      const dots = Array.from(projCarousel.querySelectorAll('.proj-carousel-dot'));
+
+      let currentSlideIndex = 0;
+      const activeIframes = new Map();
+
+      const unmountSlideGame = (slide, { restoreFocus = false } = {}) => {
+        if (!slide) return;
+        const gameId = slide.getAttribute('data-game-id');
+        const iframe = activeIframes.get(gameId);
+        if (iframe) {
+          try {
+            iframe.src = 'about:blank';
+          } catch (_) {}
+          iframe.remove();
+          activeIframes.delete(gameId);
+        }
+
+        const stage = slide.querySelector('[data-facade-stage]');
+        const player = slide.querySelector('[data-facade-player]');
+        const preview = slide.querySelector('[data-facade-preview]');
+        if (stage) stage.innerHTML = '';
+        if (player) player.hidden = true;
+        if (preview) preview.hidden = false;
+
+        if (restoreFocus) {
+          const launchBtn = slide.querySelector('.proj-facade-actions [data-game-launch]');
+          if (launchBtn) launchBtn.focus({ preventScroll: true });
+        }
+      };
+
+      const unmountAllGames = () => {
+        slides.forEach((slide) => unmountSlideGame(slide, { restoreFocus: false }));
+      };
+
+      const mountSlideGame = (slide) => {
+        if (!slide) return;
+        const gameId = slide.getAttribute('data-game-id');
+        const gameUrl = slide.getAttribute('data-game-url');
+        const gameTitle = slide.getAttribute('data-game-title') || 'ブラウザゲーム';
+        const gameAllow = slide.getAttribute('data-game-allow') || 'fullscreen';
+
+        if (!gameId || !gameUrl) return;
+
+        // 念のため他スライドで起動中のゲームがあれば確実に解放
+        unmountAllGames();
+
+        const stage = slide.querySelector('[data-facade-stage]');
+        const player = slide.querySelector('[data-facade-player]');
+        const preview = slide.querySelector('[data-facade-preview]');
+        const closeBtn = slide.querySelector('[data-game-close]');
+
+        if (!stage || !player || !preview) return;
 
         const iframe = document.createElement('iframe');
-        iframe.className = 'fps-facade-iframe';
+        iframe.className = 'proj-facade-iframe';
         iframe.src = gameUrl;
-        iframe.title = 'Sky Citadel: Ancient Dragon Raid 3D FPS';
-        iframe.setAttribute('allow', 'fullscreen; pointer-lock');
+        iframe.title = gameTitle;
+        iframe.setAttribute('allow', gameAllow);
         iframe.setAttribute('allowfullscreen', '');
         iframe.allowFullscreen = true;
         iframe.loading = 'eager';
 
-        fpsStage.innerHTML = '';
-        fpsStage.appendChild(iframe);
-        activeFpsIframe = iframe;
+        stage.innerHTML = '';
+        stage.appendChild(iframe);
+        activeIframes.set(gameId, iframe);
 
-        fpsPreview.hidden = true;
-        fpsPlayer.hidden = false;
-        fpsCloseBtn.focus({ preventScroll: true });
-      };
-
-      const unmountFpsGame = () => {
-        if (activeFpsIframe) {
-          try {
-            activeFpsIframe.src = 'about:blank';
-          } catch (_) {}
-          activeFpsIframe.remove();
-          activeFpsIframe = null;
+        preview.hidden = true;
+        player.hidden = false;
+        if (closeBtn) {
+          closeBtn.focus({ preventScroll: true });
         }
-        fpsStage.innerHTML = '';
-        fpsPlayer.hidden = true;
-        fpsPreview.hidden = false;
-        fpsLaunchBtn.focus({ preventScroll: true });
       };
 
-      fpsLaunchBtn.addEventListener('click', mountFpsGame);
-      fpsCloseBtn.addEventListener('click', unmountFpsGame);
+      const goToSlide = (nextIndex) => {
+        if (slides.length === 0 || !track) return;
+        const normalized = ((nextIndex % slides.length) + slides.length) % slides.length;
+
+        // パフォーマンス保護：スライド切替時に起動中ゲームを必ず破棄してメモリ解放
+        if (normalized !== currentSlideIndex && activeIframes.size > 0) {
+          unmountAllGames();
+          showToast('スライド切替に伴い起動中のゲームを終了しました');
+        }
+
+        currentSlideIndex = normalized;
+        track.style.transform = `translateX(-${currentSlideIndex * 100}%)`;
+
+        if (counterEl) {
+          counterEl.textContent = `${currentSlideIndex + 1} / ${slides.length}`;
+        }
+
+        tabs.forEach((tab, idx) => {
+          const isCurrent = idx === currentSlideIndex;
+          tab.classList.toggle('is-active', isCurrent);
+          tab.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+          tab.setAttribute('tabindex', isCurrent ? '0' : '-1');
+        });
+
+        dots.forEach((dot, idx) => {
+          const isCurrent = idx === currentSlideIndex;
+          dot.classList.toggle('is-active', isCurrent);
+          dot.setAttribute('aria-current', isCurrent ? 'true' : 'false');
+        });
+
+        slides.forEach((slide, idx) => {
+          slide.setAttribute('aria-hidden', idx === currentSlideIndex ? 'false' : 'true');
+        });
+      };
+
+      // タブ・ドット・左右ボタンのクリックイベント
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const idx = Number(tab.getAttribute('data-slide-to'));
+          if (!Number.isNaN(idx)) goToSlide(idx);
+        });
+
+        tab.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            goToSlide(currentSlideIndex + 1);
+            tabs[currentSlideIndex]?.focus();
+          } else if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            goToSlide(currentSlideIndex - 1);
+            tabs[currentSlideIndex]?.focus();
+          } else if (event.key === 'Home') {
+            event.preventDefault();
+            goToSlide(0);
+            tabs[0]?.focus();
+          } else if (event.key === 'End') {
+            event.preventDefault();
+            goToSlide(slides.length - 1);
+            tabs[slides.length - 1]?.focus();
+          }
+        });
+      });
+
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          const idx = Number(dot.getAttribute('data-slide-to'));
+          if (!Number.isNaN(idx)) goToSlide(idx);
+        });
+      });
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => goToSlide(currentSlideIndex - 1));
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => goToSlide(currentSlideIndex + 1));
+      }
+
+      // 起動／終了（メモリ解放）ボタン
+      projCarousel.querySelectorAll('[data-game-launch]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const slide = btn.closest('.proj-carousel-slide');
+          mountSlideGame(slide);
+        });
+      });
+
+      projCarousel.querySelectorAll('[data-game-close]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const slide = btn.closest('.proj-carousel-slide');
+          unmountSlideGame(slide, { restoreFocus: true });
+          showToast('ゲームを終了してメモリを解放しました');
+        });
+      });
+
+      // スマホ向け横スワイプ操作（ゲーム起動中は誤動作防止のため無効化）
+      if (viewport) {
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let isTrackingSwipe = false;
+
+        viewport.addEventListener(
+          'touchstart',
+          (event) => {
+            if (activeIframes.size > 0 || event.touches.length !== 1) return;
+            touchStartX = event.touches[0].clientX;
+            touchStartY = event.touches[0].clientY;
+            isTrackingSwipe = true;
+          },
+          { passive: true }
+        );
+
+        viewport.addEventListener(
+          'touchend',
+          (event) => {
+            if (!isTrackingSwipe || event.changedTouches.length !== 1) return;
+            isTrackingSwipe = false;
+            const dx = event.changedTouches[0].clientX - touchStartX;
+            const dy = event.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+              if (dx < 0) {
+                goToSlide(currentSlideIndex + 1);
+              } else {
+                goToSlide(currentSlideIndex - 1);
+              }
+            }
+          },
+          { passive: true }
+        );
+      }
+
+      // 初期スライド確定
+      goToSlide(0);
     }
   };
 

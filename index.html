@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=23">
+  <link rel="stylesheet" href="./styles.css?v=24">
 </head>
 <body id="top">
   <!-- 背景演出レイヤー（ライト: 光学顕微鏡コースティクス / ダーク: 蛍光顕微鏡トポグラフィック等高線） -->
@@ -97,13 +97,28 @@
   <header class="site-header" id="site-header">
     <div class="header-shell">
       <div class="header-inner">
-        <a class="site-logo" href="#top" aria-label="9ga-dev ポートフォリオの先頭へ戻る">
-          <span class="site-logo-mark" aria-hidden="true">9</span>
-          <span class="site-logo-text">
-            <span class="site-logo-name">9ga-dev</span>
-            <span class="site-logo-sub">in silico Portfolio</span>
-          </span>
-        </a>
+        <div class="header-left-group">
+          <button
+            type="button"
+            class="header-hamburger-btn"
+            id="menu-toggle"
+            aria-controls="mobile-drawer"
+            aria-expanded="false"
+            aria-label="メニューを開く"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M4 6.5h16a1 1 0 1 1 0 2H4a1 1 0 1 1 0-2Zm0 4.5h16a1 1 0 1 1 0 2H4a1 1 0 1 1 0-2Zm0 4.5h16a1 1 0 1 1 0 2H4a1 1 0 1 1 0-2Z" fill="currentColor"/>
+            </svg>
+          </button>
+
+          <a class="site-logo" href="#top" aria-label="9ga-dev ポートフォリオの先頭へ戻る">
+            <span class="site-logo-mark" aria-hidden="true">9</span>
+            <span class="site-logo-text">
+              <span class="site-logo-name">9ga-dev</span>
+              <span class="site-logo-sub">in silico Portfolio</span>
+            </span>
+          </a>
+        </div>
 
         <!-- デスクトップ向け水平メニュー（ページ切替タブ: Profile / Lab） -->
         <nav class="header-nav" aria-label="ページ切り替え">
@@ -148,21 +163,6 @@
             </span>
             <span class="action-label" id="theme-toggle-label">蛍光</span>
           </button>
-
-          <!-- モバイル向けハンバーガーメニューボタン -->
-          <button
-            type="button"
-            class="menu-toggle"
-            id="menu-toggle"
-            aria-controls="mobile-drawer"
-            aria-expanded="false"
-            aria-label="メニューを開く"
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-              <path d="M3 6h18v2H3V6Zm0 5h18v2H3v-2Zm0 5h18v2H3v-2Z" fill="currentColor"/>
-            </svg>
-            <span>メニュー</span>
-          </button>
         </div>
       </div>
 
@@ -173,9 +173,9 @@
     </div>
   </header>
 
-  <!-- モバイル向けドロワーメニュー -->
+  <!-- スライドインドロワーメニュー（PC・モバイル共通） -->
   <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
-  <nav class="mobile-drawer" id="mobile-drawer" aria-label="モバイルナビゲーション" hidden>
+  <nav class="mobile-drawer" id="mobile-drawer" aria-label="メインメニュー" hidden>
     <div class="drawer-header">
       <span class="drawer-title">メニュー</span>
       <button
@@ -190,14 +190,24 @@
         <span>閉じる</span>
       </button>
     </div>
+
+    <p class="drawer-section-label">ページ切り替え</p>
     <div class="drawer-page-switch" role="navigation" aria-label="ページ切り替え">
       <a class="drawer-page-tab is-active" href="./index.html" aria-current="page">Profile</a>
       <a class="drawer-page-tab" href="./lab.html">Lab</a>
     </div>
+
+    <p class="drawer-section-label">このページの目次</p>
     <ul class="drawer-list">
       <li><a class="drawer-link" href="#profile">自己紹介</a></li>
-      <li><a class="drawer-link" href="#projects">制作物</a></li>
+      <li><a class="drawer-link" href="#projects">制作物（3D FPS / 2D RPG）</a></li>
       <li><a class="drawer-link" href="#certifications">資格・教材</a></li>
+      <li><a class="drawer-link drawer-link-sub" href="#certifications-list">保有・学習中の資格</a></li>
+      <li><a class="drawer-link drawer-link-sub" href="#study-materials">使用している学習教材</a></li>
+    </ul>
+
+    <p class="drawer-section-label">ページ・外部リンク</p>
+    <ul class="drawer-list">
       <li><a class="drawer-link" href="./lab.html">Lab（Workstation / PCスペック）</a></li>
       <li>
         <a class="drawer-link" href="https://github.com/9ga-dev" target="_blank" rel="noopener noreferrer">
@@ -223,15 +233,20 @@
     <!-- ページヒーロー（パンくずリスト＋レベル1見出し） -->
     <section class="page-hero">
       <div class="hero-container">
-        <nav class="breadcrumb" aria-label="パンくずリスト">
-          <ol class="breadcrumb-list">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <ol class="breadcrumb-list" id="dynamic-breadcrumb">
             <li>
               <a class="breadcrumb-link" href="https://github.com/9ga-dev" target="_blank" rel="noopener noreferrer">
                 GitHub
                 <span class="visually-hidden">（新しいタブで開きます）</span>
               </a>
             </li>
-            <li aria-current="page">個人ポートフォリオ</li>
+            <li>
+              <a class="breadcrumb-link" href="#top">個人ポートフォリオ</a>
+            </li>
+            <li class="breadcrumb-current-item" aria-current="page">
+              <a class="breadcrumb-current-link" id="bc-current-link" href="#profile">自己紹介</a>
+            </li>
           </ol>
         </nav>
 
@@ -396,121 +411,370 @@
           </div>
 
           <div class="card-grid">
-            <!-- カード1：2D生化学RPG（インライン埋め込みプレイ対応） -->
-            <article class="dads-card dads-card-featured glass-surface holo-card reveal">
-              <div class="card-main">
-                <p class="card-category">Webアプリ / ブラウザゲーム</p>
-                <h3 class="card-title">2D生化学RPG（ブラウザゲーム）</h3>
+            <!-- ブラウザゲーム制作物カルーセル（3D FPS × 2D生化学RPG・クリック起動型 Facade パターン） -->
+            <article
+              class="dads-card dads-card-featured proj-carousel-card glass-surface reveal"
+              id="projects-game-carousel"
+              aria-roledescription="carousel"
+              aria-label="ブラウザゲーム制作物カルーセル"
+            >
+              <!-- カルーセル上部ナビ（ピル型タブ切替・スライド番号・左右丸ボタン） -->
+              <div class="proj-carousel-head">
+                <div class="proj-carousel-tabs" role="tablist" aria-label="ゲーム作品の切り替え">
+                  <button
+                    type="button"
+                    class="proj-carousel-tab is-active"
+                    id="proj-tab-0"
+                    role="tab"
+                    aria-selected="true"
+                    aria-controls="proj-slide-0"
+                    data-slide-to="0"
+                  >
+                    3D: Sky Town: Dragon Raid
+                  </button>
+                  <button
+                    type="button"
+                    class="proj-carousel-tab"
+                    id="proj-tab-1"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="proj-slide-1"
+                    data-slide-to="1"
+                  >
+                    2D: 生化学RPG
+                  </button>
+                </div>
 
-                <!-- インライン埋め込みゲームプレイヤー -->
-                <div class="game-embed" id="rpg-embed">
-                  <div class="game-toolbar">
-                    <span class="game-status-pill" id="rpg-status-pill">プレビュー中</span>
-                    <div class="game-toolbar-actions">
-                      <button type="button" class="game-ctrl-btn game-ctrl-primary" id="rpg-fullscreen-btn">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-                          <path d="M7 14H5v5h5v-2H7v-3Zm-2-4h2V7h3V5H5v5Zm12 7h-3v2h5v-5h-2v3ZM14 5v2h3v3h2V5h-5Z" fill="currentColor"/>
-                        </svg>
-                        <span id="rpg-fullscreen-label">全画面でプレイ</span>
-                      </button>
-                      <button type="button" class="game-ctrl-btn" id="rpg-reload-btn">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-                          <path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35Z" fill="currentColor"/>
-                        </svg>
-                        <span>リロード</span>
-                      </button>
-                      <a
-                        class="game-ctrl-btn game-ctrl-external"
-                        href="https://9ga-dev.github.io/anti-ability-demo/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-                          <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" fill="currentColor"/>
-                        </svg>
-                        <span>別タブで開く</span>
-                        <span class="visually-hidden">（新しいタブで開きます）</span>
-                      </a>
+                <div class="proj-carousel-nav">
+                  <span class="proj-carousel-counter" id="proj-carousel-counter" aria-live="polite">1 / 2</span>
+                  <button
+                    type="button"
+                    class="proj-carousel-arrow"
+                    id="proj-carousel-prev"
+                    aria-label="前のゲーム作品へ切り替え"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12l4.58-4.59Z" fill="currentColor"/>
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="proj-carousel-arrow"
+                    id="proj-carousel-next"
+                    aria-label="次のゲーム作品へ切り替え"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12l-4.58 4.59Z" fill="currentColor"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 横スライドトラック -->
+              <div class="proj-carousel-viewport" id="proj-carousel-viewport">
+                <div class="proj-carousel-track" id="proj-carousel-track">
+                  <!-- スライド1：Sky Town: Dragon Raid（3D FPS） -->
+                  <div
+                    class="proj-carousel-slide"
+                    id="proj-slide-0"
+                    role="tabpanel"
+                    aria-labelledby="proj-tab-0"
+                    data-game-id="sky-town"
+                    data-game-url="https://9ga-dev.github.io/sky-town-dragon-raid/"
+                    data-game-title="Sky Town: Dragon Raid（天空の古龍討伐 3D FPS）"
+                    data-game-allow="fullscreen; pointer-lock"
+                  >
+                    <div class="proj-slide-inner">
+                      <div class="proj-slide-meta-head">
+                        <p class="card-category">3D FPS / ブラウザゲーム</p>
+                        <h3 class="card-title">Sky Town: Dragon Raid（天空の古龍討伐 3D FPS）</h3>
+                      </div>
+
+                      <!-- 初期表示：Facade プレビュー（iframe はクリック時まで生成しない） -->
+                      <div class="proj-facade-preview" data-facade-preview>
+                        <div class="proj-facade-media">
+                          <img
+                            class="proj-facade-img"
+                            src="./assets/sky-town-dragon-raid.jpeg"
+                            alt="Sky Town: Dragon Raid（天空の古龍討伐 3D FPS）のプレイプレビュー"
+                            loading="lazy"
+                            decoding="async"
+                          >
+                          <div class="proj-facade-scrim" aria-hidden="true"></div>
+                          <span class="proj-facade-badge">Three.js · WebGL 60FPS · Click to Play</span>
+                          <button
+                            type="button"
+                            class="proj-facade-overlay-btn"
+                            data-game-launch="sky-town"
+                            aria-label="Sky Town: Dragon Raid をブラウザ内で起動する"
+                          >
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                              <path d="M8 5.14v14l11-7-11-7Z" fill="currentColor"/>
+                            </svg>
+                            <span>ゲームを起動する</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- 起動中表示：枠外コントロールバー＋16:9動的iframeコンテナ -->
+                      <div class="proj-facade-player" data-facade-player hidden>
+                        <div class="proj-facade-toolbar">
+                          <div class="proj-facade-status">
+                            <span class="proj-facade-live-dot" aria-hidden="true"></span>
+                            <span>Sky Town: Dragon Raid 起動中（画面クリックでFPS操作 / ESCでポーズ）</span>
+                          </div>
+                          <div class="proj-facade-toolbar-actions">
+                            <a
+                              class="dads-btn dads-btn-secondary proj-facade-ctrl-btn"
+                              href="https://9ga-dev.github.io/sky-town-dragon-raid/"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              別タブで開く
+                              <span class="visually-hidden">（新しいタブで開きます）</span>
+                            </a>
+                            <button
+                              type="button"
+                              class="dads-btn dads-btn-primary proj-facade-ctrl-btn"
+                              data-game-close="sky-town"
+                            >
+                              ゲームを閉じる（メモリ解放）
+                            </button>
+                          </div>
+                        </div>
+                        <div class="proj-facade-stage" data-facade-stage></div>
+                      </div>
+
+                      <p class="proj-slide-desc">
+                        ギリシャのメテオラやイタリアのチヴィタをモチーフにした天空の町を舞台に、弓矢と風の跳躍（立体機動）で古龍に挑む3D FPS。柔らかい丸ゴシックGUIと精密な弓の引き絞りモーション、炎のエフェクトを実装。
+                      </p>
+
+                      <ul class="chip-list proj-slide-tags" aria-label="使用技術と特徴">
+                        <li class="chip-label">Three.js</li>
+                        <li class="chip-label">TypeScript</li>
+                        <li class="chip-label">Vite</li>
+                        <li class="chip-label">3D FPS</li>
+                        <li class="chip-label">PC・タッチ対応</li>
+                        <li class="chip-label">GitHub Pages</li>
+                      </ul>
+
+                      <div class="proj-facade-actions">
+                        <button
+                          type="button"
+                          class="dads-btn dads-btn-primary proj-pill-btn"
+                          data-game-launch="sky-town"
+                        >
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                            <path d="M8 5.14v14l11-7-11-7Z" fill="currentColor"/>
+                          </svg>
+                          <span>ゲームを起動する</span>
+                        </button>
+                        <a
+                          class="dads-btn dads-btn-secondary proj-pill-btn"
+                          href="https://9ga-dev.github.io/sky-town-dragon-raid/"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <span>別タブでフルスクリーンで開く</span>
+                          <svg class="icon-external" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                            <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" fill="currentColor"/>
+                          </svg>
+                          <span class="visually-hidden">（新しいタブで開きます）</span>
+                        </a>
+                        <a
+                          class="proj-code-link"
+                          href="https://github.com/9ga-dev/sky-town-dragon-raid"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <span>GitHubでコードを見る</span>
+                          <svg class="icon-external" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                            <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" fill="currentColor"/>
+                          </svg>
+                          <span class="visually-hidden">（新しいタブで開きます）</span>
+                        </a>
+                      </div>
                     </div>
                   </div>
 
-                  <div class="game-stage" id="rpg-stage">
-                    <iframe
-                      id="rpg-iframe"
-                      class="game-iframe"
-                      src="https://9ga-dev.github.io/anti-ability-demo/"
-                      title="2D生化学RPG（ブラウザゲーム）プレイ画面"
-                      loading="lazy"
-                      allow="fullscreen; autoplay"
-                      allowfullscreen
-                    ></iframe>
+                  <!-- スライド2：2D生化学RPG（ブラウザゲーム） -->
+                  <div
+                    class="proj-carousel-slide"
+                    id="proj-slide-1"
+                    role="tabpanel"
+                    aria-labelledby="proj-tab-1"
+                    data-game-id="rpg"
+                    data-game-url="https://9ga-dev.github.io/anti-ability-demo/"
+                    data-game-title="2D生化学RPG（ブラウザゲーム）プレイ画面"
+                    data-game-allow="fullscreen; autoplay"
+                  >
+                    <div class="proj-slide-inner">
+                      <div class="proj-slide-meta-head">
+                        <p class="card-category">Webアプリ / ブラウザゲーム</p>
+                        <h3 class="card-title">2D生化学RPG（ブラウザゲーム）</h3>
+                      </div>
 
-                    <button
-                      type="button"
-                      class="game-overlay"
-                      id="rpg-overlay"
-                      aria-label="クリックして2D生化学RPGをプレイ"
-                    >
-                      <span class="game-overlay-badge">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-                          <path d="M8 5v14l11-7L8 5Z" fill="currentColor"/>
-                        </svg>
-                        <span>クリックしてプレイ</span>
-                      </span>
-                    </button>
+                      <!-- 初期表示：Facade プレビュー（iframe はクリック時まで生成しない） -->
+                      <div class="proj-facade-preview" data-facade-preview>
+                        <div class="proj-facade-media proj-facade-media-rpg">
+                          <div class="proj-rpg-art" aria-hidden="true">
+                            <svg class="proj-rpg-svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" focusable="false">
+                              <defs>
+                                <linearGradient id="rpg-bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                  <stop offset="0%" stop-color="#0f172a"/>
+                                  <stop offset="55%" stop-color="#133342"/>
+                                  <stop offset="100%" stop-color="#0c4a4e"/>
+                                </linearGradient>
+                                <radialGradient id="rpg-glow" cx="50%" cy="46%" r="52%">
+                                  <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.34"/>
+                                  <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.12"/>
+                                  <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+                                </radialGradient>
+                              </defs>
+                              <rect width="800" height="450" fill="url(#rpg-bg-grad)"/>
+                              <rect width="800" height="450" fill="url(#rpg-glow)"/>
+                              <g fill="none" stroke="#5eead4" stroke-opacity="0.24" stroke-width="2">
+                                <polygon points="150,120 195,94 240,120 240,172 195,198 150,172"/>
+                                <polygon points="240,172 285,146 330,172 330,224 285,250 240,224"/>
+                                <polygon points="555,140 600,114 645,140 645,192 600,218 555,192"/>
+                                <polygon points="600,218 645,192 690,218 690,270 645,296 600,270"/>
+                                <circle cx="400" cy="225" r="105" stroke-dasharray="6 8"/>
+                                <circle cx="400" cy="225" r="145" stroke="#38bdf8" stroke-opacity="0.18"/>
+                              </g>
+                            </svg>
+                            <div class="proj-rpg-art-copy">
+                              <span class="proj-rpg-kicker">BIOCHEMISTRY 2D RPG DEMO</span>
+                              <p class="proj-rpg-title">2D生化学RPG</p>
+                              <p class="proj-rpg-sub">生化学の知識 × ブラウザRPGプロトタイプ</p>
+                            </div>
+                          </div>
+                          <span class="proj-facade-badge">JavaScript · HTML / CSS · Click to Play</span>
+                          <button
+                            type="button"
+                            class="proj-facade-overlay-btn"
+                            data-game-launch="rpg"
+                            aria-label="2D生化学RPGをブラウザ内で起動する"
+                          >
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                              <path d="M8 5.14v14l11-7-11-7Z" fill="currentColor"/>
+                            </svg>
+                            <span>ゲームを起動する</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- 起動中表示：枠外コントロールバー＋16:9動的iframeコンテナ -->
+                      <div class="proj-facade-player" data-facade-player hidden>
+                        <div class="proj-facade-toolbar">
+                          <div class="proj-facade-status">
+                            <span class="proj-facade-live-dot" aria-hidden="true"></span>
+                            <span>2D生化学RPG 起動中</span>
+                          </div>
+                          <div class="proj-facade-toolbar-actions">
+                            <a
+                              class="dads-btn dads-btn-secondary proj-facade-ctrl-btn"
+                              href="https://9ga-dev.github.io/anti-ability-demo/"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              別タブで開く
+                              <span class="visually-hidden">（新しいタブで開きます）</span>
+                            </a>
+                            <button
+                              type="button"
+                              class="dads-btn dads-btn-primary proj-facade-ctrl-btn"
+                              data-game-close="rpg"
+                            >
+                              ゲームを閉じる（メモリ解放）
+                            </button>
+                          </div>
+                        </div>
+                        <div class="proj-facade-stage" data-facade-stage></div>
+                      </div>
+
+                      <p class="proj-slide-desc">
+                        生化学のテーマを取り入れて制作した、ブラウザ上でそのまま動作する2D RPGのデモ作品です。環境構築不要ですぐに遊べる構成にし、画面上の情報が見やすく整理されるようUIと操作性を調整しました。
+                      </p>
+
+                      <ul class="chip-list proj-slide-tags" aria-label="使用技術と特徴">
+                        <li class="chip-label">JavaScript</li>
+                        <li class="chip-label">HTML</li>
+                        <li class="chip-label">CSS</li>
+                        <li class="chip-label">2D RPG</li>
+                        <li class="chip-label">生化学</li>
+                        <li class="chip-label">GitHub Pages</li>
+                      </ul>
+
+                      <details class="dads-disclosure proj-slide-disclosure">
+                        <summary class="disclosure-summary">
+                          <svg class="disclosure-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                            <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
+                          </svg>
+                          <span>制作背景・今後の予定</span>
+                        </summary>
+                        <div class="disclosure-body">
+                          <p>
+                            大学の学習分野である生化学の知識を遊びながら触れられる形に落とし込んだ試作デモです。今後はイベントやバランス調整の追加を予定しています。
+                          </p>
+                        </div>
+                      </details>
+
+                      <div class="proj-facade-actions">
+                        <button
+                          type="button"
+                          class="dads-btn dads-btn-primary proj-pill-btn"
+                          data-game-launch="rpg"
+                        >
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                            <path d="M8 5.14v14l11-7-11-7Z" fill="currentColor"/>
+                          </svg>
+                          <span>ゲームを起動する</span>
+                        </button>
+                        <a
+                          class="dads-btn dads-btn-secondary proj-pill-btn"
+                          href="https://9ga-dev.github.io/anti-ability-demo/"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <span>別タブでフルスクリーンで開く</span>
+                          <svg class="icon-external" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                            <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" fill="currentColor"/>
+                          </svg>
+                          <span class="visually-hidden">（新しいタブで開きます）</span>
+                        </a>
+                        <button
+                          type="button"
+                          class="dads-btn dads-btn-secondary proj-pill-btn"
+                          data-project-id="rpg"
+                          aria-haspopup="dialog"
+                        >
+                          詳細・URL
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
-
-                <dl class="card-dl">
-                  <div class="card-dl-item">
-                    <dt>概要</dt>
-                    <dd>生化学のテーマを取り入れて制作した、ブラウザ上でそのまま動作する2D RPGのデモ作品です。</dd>
-                  </div>
-                  <div class="card-dl-item">
-                    <dt>使用技術</dt>
-                    <dd>JavaScript (HTML, CSS)</dd>
-                  </div>
-                  <div class="card-dl-item">
-                    <dt>工夫した点</dt>
-                    <dd>環境構築不要ですぐに遊べる構成にし、画面上の情報が見やすく整理されるようUIと操作性を調整しました。</dd>
-                  </div>
-                </dl>
-
-                <details class="dads-disclosure">
-                  <summary class="disclosure-summary">
-                    <svg class="disclosure-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-                      <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
-                    </svg>
-                    <span>制作背景・今後の予定</span>
-                  </summary>
-                  <div class="disclosure-body">
-                    <p>
-                      大学の学習分野である生化学の知識を遊びながら触れられる形に落とし込んだ試作デモです。今後はイベントやバランス調整の追加を予定しています。
-                    </p>
-                  </div>
-                </details>
               </div>
-              <div class="card-sub card-sub-dual">
-                <button
-                  type="button"
-                  class="dads-btn dads-btn-secondary"
-                  data-project-id="rpg"
-                  aria-haspopup="dialog"
-                >
-                  詳細・URL
-                </button>
-                <a
-                  class="dads-btn dads-btn-primary"
-                  href="https://9ga-dev.github.io/anti-ability-demo/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <span>デモをプレイ</span>
-                  <svg class="icon-external" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-                    <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" fill="currentColor"/>
-                  </svg>
-                  <span class="visually-hidden">（新しいタブで開きます）</span>
-                </a>
+
+              <!-- カルーセル下部ドットインジケーター -->
+              <div class="proj-carousel-footer">
+                <div class="proj-carousel-dots" role="group" aria-label="スライド選択ドット">
+                  <button
+                    type="button"
+                    class="proj-carousel-dot is-active"
+                    data-slide-to="0"
+                    aria-label="1番目: Sky Town: Dragon Raid を表示"
+                    aria-current="true"
+                  ></button>
+                  <button
+                    type="button"
+                    class="proj-carousel-dot"
+                    data-slide-to="1"
+                    aria-label="2番目: 2D生化学RPG を表示"
+                    aria-current="false"
+                  ></button>
+                </div>
+                <p class="proj-carousel-hint">タブ・左右ボタン・横スワイプで切替（切替時に起動中のゲームは自動終了してメモリ解放）</p>
               </div>
             </article>
 
@@ -1002,6 +1266,6 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=24" defer></script>
+  <script src="./main.js?v=25" defer></script>
 </body>
 </html>
