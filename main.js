@@ -2380,13 +2380,43 @@
         { passive: true }
       );
 
+      const isLabBootOverlayPendingOrActive = () => {
+        if (
+          document.documentElement.classList.contains('is-lab-boot-pending') ||
+          document.documentElement.classList.contains('is-lab-boot-locked') ||
+          document.getElementById('lab-boot-overlay')
+        ) {
+          return true;
+        }
+        if (!isLabPage || isReducedMotion()) return false;
+        try {
+          return sessionStorage.getItem('lab-boot-overlay-played') !== '1';
+        } catch (_) {
+          return false;
+        }
+      };
+
+      const renderStandbyPrompt = () => {
+        stopLiveTelemetry();
+        termLinesEl.innerHTML = '';
+        const idle = buildLineElement({ type: 'idle-prompt' });
+        termLinesEl.appendChild(idle.line);
+      };
+
       if (!isReducedMotion() && 'IntersectionObserver' in window) {
+        if (isLabBootOverlayPendingOrActive()) {
+          renderStandbyPrompt();
+        }
+
         const termEntryObserver = new IntersectionObserver(
           (entries) => {
             entries.forEach((ioEntry) => {
               if (!ioEntry.isIntersecting) return;
               isInView = true;
               syncTerminalScrollSheen();
+              if (isLabBootOverlayPendingOrActive()) {
+                return;
+              }
               if (!hasPlayedInView) {
                 hasPlayedInView = true;
                 playTerminalAnimation();
@@ -2419,6 +2449,21 @@
 
         termEntryObserver.observe(termWindow);
         termExitObserver.observe(termWindow);
+
+        window.addEventListener('lab-boot-complete', () => {
+          if (isReducedMotion()) {
+            renderStaticTerminal();
+            return;
+          }
+          const rect = termWindow.getBoundingClientRect();
+          const visibleNow = rect.bottom > 0 && rect.top < (window.innerHeight || 800);
+          if (isInView || visibleNow) {
+            isInView = true;
+            hasPlayedInView = true;
+            syncTerminalScrollSheen();
+            playTerminalAnimation();
+          }
+        });
       } else {
         isInView = true;
         renderStaticTerminal();
@@ -3988,6 +4033,7 @@
           sessionStorage.setItem(SHELL_BOOTED_KEY, '1');
         } catch (_) {}
         saveShellSessionState();
+        window.dispatchEvent(new CustomEvent('lab-boot-complete'));
         if (focusInput) {
           shellInput.focus({ preventScroll: true });
         }
@@ -4025,6 +4071,7 @@
           isBootExiting = false;
           bootCompletedOnce = true;
           removeBootOverlayEl();
+          window.dispatchEvent(new CustomEvent('lab-boot-complete'));
           if (focusInput) {
             shellInput.focus({ preventScroll: true });
           }
