@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=22">
+  <link rel="stylesheet" href="./styles.css?v=23">
 </head>
 <body id="top" data-page="lab">
   <!-- 背景演出レイヤー（ライト: 光学顕微鏡コースティクス / ダーク: 蛍光顕微鏡トポグラフィック等高線） -->
@@ -198,6 +198,7 @@
       <li><a class="drawer-link" href="#workstation">Workstation / PCスペック</a></li>
       <li><a class="drawer-link" href="#creeper-ascii">クリーパー・アスキーアート</a></li>
       <li><a class="drawer-link" href="#interactive-terminal">インタラクティブ・ターミナル</a></li>
+      <li><a class="drawer-link" href="#sky-town-dragon-raid">3D FPS：天空町 × 古龍討伐</a></li>
       <li><a class="drawer-link" href="./index.html">Profile（自己紹介・制作物・資格）</a></li>
       <li>
         <a class="drawer-link" href="https://github.com/9ga-dev" target="_blank" rel="noopener noreferrer">
@@ -605,6 +606,121 @@
           </div>
         </div>
       </section>
+
+      <!-- セクション4：3D FPS 実験作（クリック起動型 Facade パターン） -->
+      <section
+        id="sky-town-dragon-raid"
+        class="fps-facade-section"
+        aria-labelledby="heading-sky-town-dragon-raid"
+      >
+        <div class="fps-facade-header">
+          <p class="lab-kicker">04 / 3D WEBGL FPS</p>
+          <h2 id="heading-sky-town-dragon-raid" class="section-heading lab-heading">
+            <span class="section-heading-text">天空町 × 古龍討伐（3D FPS）</span>
+            <span class="section-heading-sub">Sky Citadel: Ancient Dragon Raid</span>
+          </h2>
+        </div>
+
+        <article class="fps-facade-card glass-surface" id="fps-facade-card">
+          <!-- 初期表示：Facade 紹介カード（iframe はクリック時まで未生成） -->
+          <div class="fps-facade-preview" id="fps-facade-preview">
+            <div class="fps-facade-banner" aria-hidden="true">
+              <div class="fps-facade-banner-inner">
+                <span class="fps-facade-badge">Three.js · TypeScript · WebGL 60FPS</span>
+                <p class="fps-facade-banner-title">SKY CITADEL : ANCIENT DRAGON RAID</p>
+                <p class="fps-facade-banner-sub">メテオラ × チヴィタ天空町 ／ 一人称ロングボウ × 立体機動</p>
+              </div>
+            </div>
+
+            <div class="fps-facade-body">
+              <p class="body-text">
+                ギリシャのメテオラとイタリアのチヴィタ・ディ・バニョレージョをモチーフにした天空町を舞台に、一人称ロングボウ（速射矢・貫通の剛矢・爆裂の火矢）と「風の跳躍／フックショット」でワイバーンや巨大な古龍へ挑むブラウザ向け3D FPSです。
+              </p>
+              <p class="body-text fps-facade-note">
+                初期読み込みの軽さを保つため、<strong>「ゲームを起動する」</strong>を押した時点で初めて3Dゲームを読み込みます（PCマウス照準・スマホ簡易タッチ操作の両対応）。
+              </p>
+
+              <ul class="chip-list fps-facade-chips" aria-label="技術構成と特徴">
+                <li class="chip-label">Vite + TypeScript</li>
+                <li class="chip-label">Three.js</li>
+                <li class="chip-label">Pointer Lock FPS</li>
+                <li class="chip-label">Mobile Touch UI</li>
+                <li class="chip-label">Click-to-Load Facade</li>
+              </ul>
+
+              <div class="fps-facade-actions">
+                <button
+                  type="button"
+                  class="dads-btn dads-btn-primary fps-facade-pill-btn"
+                  id="fps-facade-launch"
+                  data-game-url="https://9ga-dev.github.io/sky-town-dragon-raid/"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M8 5.14v14l11-7-11-7Z" fill="currentColor"/>
+                  </svg>
+                  <span>ゲームを起動する</span>
+                </button>
+
+                <a
+                  class="dads-btn dads-btn-secondary fps-facade-pill-btn"
+                  href="https://9ga-dev.github.io/sky-town-dragon-raid/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>別タブでフルスクリーンで開く</span>
+                  <svg class="icon-external" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" fill="currentColor"/>
+                  </svg>
+                  <span class="visually-hidden">（新しいタブで開きます）</span>
+                </a>
+
+                <a
+                  class="fps-facade-code-link"
+                  href="https://github.com/9ga-dev/sky-town-dragon-raid"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>GitHubでコードを見る</span>
+                  <svg class="icon-external" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" fill="currentColor"/>
+                  </svg>
+                  <span class="visually-hidden">（新しいタブで開きます）</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 起動中表示：枠外コントロールバー ＋ 16:9 動的 iframe コンテナ -->
+          <div class="fps-facade-player" id="fps-facade-player" hidden>
+            <div class="fps-facade-toolbar">
+              <div class="fps-facade-status">
+                <span class="fps-facade-live-dot" aria-hidden="true"></span>
+                <span>Sky Citadel: Ancient Dragon Raid 起動中（画面クリックでFPS操作 / ESCでポーズ）</span>
+              </div>
+              <div class="fps-facade-toolbar-actions">
+                <a
+                  class="dads-btn dads-btn-secondary fps-facade-ctrl-btn"
+                  href="https://9ga-dev.github.io/sky-town-dragon-raid/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  別タブで開く
+                  <span class="visually-hidden">（新しいタブで開きます）</span>
+                </a>
+                <button
+                  type="button"
+                  class="dads-btn dads-btn-primary fps-facade-ctrl-btn fps-facade-close-btn"
+                  id="fps-facade-close"
+                >
+                  ゲームを閉じる（メモリ解放）
+                </button>
+              </div>
+            </div>
+
+            <div class="fps-facade-stage" id="fps-facade-stage"></div>
+          </div>
+        </article>
+      </section>
     </div>
   </main>
 
@@ -687,6 +803,6 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=23" defer></script>
+  <script src="./main.js?v=24" defer></script>
 </body>
 </html>

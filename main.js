@@ -3803,6 +3803,60 @@
 
       syncPromptUI();
     }
+
+    // =========================================================================
+    // Lab 3D FPS クリック起動型（Facadeパターン）専用ロジック（他セクションへ非干渉）
+    // =========================================================================
+    const fpsLaunchBtn = document.getElementById('fps-facade-launch');
+    const fpsCloseBtn = document.getElementById('fps-facade-close');
+    const fpsPreview = document.getElementById('fps-facade-preview');
+    const fpsPlayer = document.getElementById('fps-facade-player');
+    const fpsStage = document.getElementById('fps-facade-stage');
+
+    if (fpsLaunchBtn && fpsCloseBtn && fpsPreview && fpsPlayer && fpsStage) {
+      let activeFpsIframe = null;
+
+      const mountFpsGame = () => {
+        if (activeFpsIframe) return;
+        const gameUrl =
+          fpsLaunchBtn.getAttribute('data-game-url') ||
+          'https://9ga-dev.github.io/sky-town-dragon-raid/';
+
+        const iframe = document.createElement('iframe');
+        iframe.className = 'fps-facade-iframe';
+        iframe.src = gameUrl;
+        iframe.title = 'Sky Citadel: Ancient Dragon Raid 3D FPS';
+        iframe.setAttribute('allow', 'fullscreen; pointer-lock');
+        iframe.setAttribute('allowfullscreen', '');
+        iframe.allowFullscreen = true;
+        iframe.loading = 'eager';
+
+        fpsStage.innerHTML = '';
+        fpsStage.appendChild(iframe);
+        activeFpsIframe = iframe;
+
+        fpsPreview.hidden = true;
+        fpsPlayer.hidden = false;
+        fpsCloseBtn.focus({ preventScroll: true });
+      };
+
+      const unmountFpsGame = () => {
+        if (activeFpsIframe) {
+          try {
+            activeFpsIframe.src = 'about:blank';
+          } catch (_) {}
+          activeFpsIframe.remove();
+          activeFpsIframe = null;
+        }
+        fpsStage.innerHTML = '';
+        fpsPlayer.hidden = true;
+        fpsPreview.hidden = false;
+        fpsLaunchBtn.focus({ preventScroll: true });
+      };
+
+      fpsLaunchBtn.addEventListener('click', mountFpsGame);
+      fpsCloseBtn.addEventListener('click', unmountFpsGame);
+    }
   };
 
   if (document.readyState === 'loading') {
