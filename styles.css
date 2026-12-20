@@ -4606,3 +4606,336 @@ input:focus-visible,
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Central Dogma 3D オープニング演出（フルスクリーン顕微鏡視野オーバーレイ）
+   & フッター再再生ボタン（DADS ボタン準拠・最小ターゲット44px以上）
+   ========================================================================== */
+html.is-cd-intro-locked,
+body.is-cd-intro-locked {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+.cd-intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  --cd-accent: #FB7185;
+  --cd-secondary: #14B8A6;
+}
+
+.cd-intro-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.cd-intro-reticle {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  color: var(--cd-secondary);
+}
+
+.cd-reticle-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cd-intro-canvas-host {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.cd-intro-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cd-intro-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(22px, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.cd-intro-top-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+}
+
+.cd-intro-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: rgba(226, 232, 240, 0.72);
+  text-transform: uppercase;
+}
+
+.cd-intro-protein-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(226, 232, 240, 0.85);
+  transition: border-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.cd-intro-protein-badge.is-lit {
+  border-color: var(--cd-accent);
+  color: #FFFFFF;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--cd-accent) 45%, transparent);
+}
+
+.cd-intro-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.cd-phase-card {
+  width: 100%;
+  padding: 12px 18px 13px;
+  border-radius: 16px;
+  background: rgba(10, 16, 30, 0.62);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+}
+
+.cd-phase-header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.cd-phase-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: var(--cd-accent);
+  box-shadow: 0 0 10px var(--cd-accent);
+  flex-shrink: 0;
+}
+
+.cd-phase-title {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #F8FAFC;
+}
+
+.cd-codon-chip {
+  margin-left: auto;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--cd-accent);
+}
+
+.cd-codon-chip[hidden] {
+  display: none;
+}
+
+.cd-phase-sub {
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: rgba(203, 213, 225, 0.85);
+}
+
+.cd-progress-track {
+  margin-top: 10px;
+  width: 100%;
+  height: 3px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.cd-progress-fill {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--cd-secondary), var(--cd-accent));
+  border-radius: 9999px;
+}
+
+.cd-skip-hint {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: rgba(226, 232, 240, 0.44);
+  text-transform: uppercase;
+}
+
+/* 右下ウィジェット着地時のふわっと光る引き継ぎ演出 */
+.gfp-widget.is-dock-flash {
+  animation: gfp-dock-handoff 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes gfp-dock-handoff {
+  0% {
+    box-shadow:
+      var(--shadow-glass),
+      0 0 0 0 var(--gfp-aura-color),
+      0 0 24px var(--gfp-aura-color);
+  }
+  38% {
+    box-shadow:
+      var(--shadow-glass),
+      0 0 0 12px rgba(255, 255, 255, 0.14),
+      0 0 54px var(--gfp-aura-color);
+  }
+  100% {
+    box-shadow:
+      var(--shadow-glass),
+      0 0 0 0 transparent,
+      0 0 18px var(--gfp-aura-color);
+  }
+}
+
+/* フッター：Central Dogma 再再生ボタン（既存デザイン＋DADS準拠） */
+.footer-replay-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.footer-replay-btn {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  min-height: 44px;
+  padding: 9px 18px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-primary);
+  background-color: var(--color-glass-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--color-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+  box-shadow: var(--shadow-glass);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease;
+}
+
+.footer-replay-btn:hover {
+  background-color: var(--color-primary-tint);
+  border-color: var(--color-primary-hover);
+  color: var(--color-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.footer-replay-btn:active {
+  background-color: var(--color-primary-tint-hover);
+  transform: translateY(0);
+}
+
+.footer-replay-btn:focus-visible {
+  outline: 4px solid var(--color-focus-black);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--color-focus-yellow);
+}
+
+.footer-replay-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background-color: var(--color-primary-tint);
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.footer-replay-label {
+  font-family: var(--font-mono);
+  letter-spacing: 0.03em;
+}
+
+.footer-replay-sub {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 720px) {
+  .cd-intro-hud {
+    padding: max(14px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
+  }
+
+  .cd-phase-card {
+    padding: 10px 14px 11px;
+  }
+
+  .cd-phase-title {
+    font-size: 13px;
+  }
+
+  .cd-phase-sub {
+    font-size: 11.5px;
+  }
+
+  .footer-replay-btn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+}

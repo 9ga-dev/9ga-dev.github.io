@@ -1199,6 +1199,18 @@
         keywords: 'top 先頭 上へ 戻る scroll',
         run: () => window.scrollTo({ top: 0, behavior: isReducedMotion() ? 'auto' : 'smooth' }),
       },
+      ...(window.CentralDogmaIntro
+        ? [
+            {
+              id: 'cmd-replay-dogma',
+              title: 'Central Dogma オープニングを再再生',
+              desc: '現在のテーマ色で3D蛍光タンパク質発現アニメーションを再生します',
+              badge: '演出',
+              keywords: 'central dogma replay opening 3d dna rna gfp mcherry mturquoise 再生 セントラルドグマ 蛍光タンパク質',
+              run: () => window.CentralDogmaIntro.play({ scrollToTop: true }),
+            },
+          ]
+        : []),
     ];
 
     let filteredCommands = [];
@@ -2015,6 +2027,32 @@
         window.addEventListener('portfolio-theme-change', (event) => {
           const nextTheme = event.detail && event.detail.theme ? event.detail.theme : getCurrentTheme();
           startThemeSwitchTransition(nextTheme);
+        });
+
+        let dockFlashTimer = null;
+        window.addEventListener('gfp-dock-complete', () => {
+          activeProfileKey = getCurrentTheme();
+          syncLabelUI(true);
+          gfpWidget.classList.remove('is-dock-flash');
+          void gfpWidget.offsetWidth;
+          gfpWidget.classList.add('is-dock-flash');
+          if (dockFlashTimer) window.clearTimeout(dockFlashTimer);
+          dockFlashTimer = window.setTimeout(() => {
+            gfpWidget.classList.remove('is-dock-flash');
+          }, 720);
+
+          if (!isReducedMotion()) {
+            flashPulse = 1;
+            energy = 0.96;
+            bounceVel = 0.2;
+            velY = Math.max(velY, 0.24);
+            velX = 0.04;
+            spawnParticles(18, 1.4);
+            wakeLoop();
+          } else {
+            syncWidgetCSS();
+            renderFrame();
+          }
         });
 
         window.addEventListener(

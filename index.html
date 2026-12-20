@@ -18,9 +18,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=24">
+  <link rel="stylesheet" href="./styles.css?v=25">
 </head>
-<body id="top">
+<body id="top" data-central-dogma-autoplay>
   <!-- 背景演出レイヤー（ライト: 光学顕微鏡コースティクス / ダーク: 蛍光顕微鏡トポグラフィック等高線） -->
   <div class="ambient-bg" aria-hidden="true">
     <!-- Light: Optical Microscopy Caustics -->
@@ -1179,6 +1179,23 @@
         </button>
       </div>
 
+      <div class="footer-replay-row">
+        <button
+          type="button"
+          class="footer-replay-btn"
+          id="replay-central-dogma-btn"
+          aria-label="セントラルドグマによる蛍光タンパク質発現アニメーションを最初から再生"
+        >
+          <span class="footer-replay-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" focusable="false">
+              <path d="M8 5.14v14l11-7-11-7Z" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="footer-replay-label">Replay Central Dogma</span>
+          <span class="footer-replay-sub">蛍光タンパク質発現アニメーションを再生</span>
+        </button>
+      </div>
+
       <p class="footer-disclaimer">
         本サイトは個人のポートフォリオです。UI設計にデジタル庁デザインシステム（DADS）を参考にしています（デジタル庁の公式サイトではありません）。
       </p>
@@ -1266,6 +1283,7 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=26" defer></script>
+  <script src="./main.js?v=27" defer></script>
+  <script type="module" src="./central-dogma.js?v=1"></script>
 </body>
 </html>
