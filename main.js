@@ -1095,6 +1095,17 @@
               run: () => jumpTo('#interactive-terminal'),
             },
             {
+              id: 'cmd-replay-lab-boot',
+              title: 'Lab 起動アニメーションを再再生',
+              desc: 'ページ先頭へ戻って全画面ブートシーケンスを再再生します',
+              badge: '演出',
+              keywords: 'lab boot reboot replay opening 起動 ブート アニメーション 再再生',
+              run: () => {
+                const btn = document.getElementById('replay-lab-boot-btn');
+                if (btn) btn.click();
+              },
+            },
+            {
               id: 'cmd-go-profile',
               title: 'Profile ページへ移動',
               desc: '自己紹介・制作物・資格と教材一覧を見る',
@@ -2449,6 +2460,13 @@
 
         termEntryObserver.observe(termWindow);
         termExitObserver.observe(termWindow);
+
+        window.addEventListener('lab-boot-start', () => {
+          if (isReducedMotion()) return;
+          runToken += 1;
+          hasPlayedInView = false;
+          renderStandbyPrompt();
+        });
 
         window.addEventListener('lab-boot-complete', () => {
           if (isReducedMotion()) {
@@ -4308,6 +4326,17 @@
           shellInput.value = '';
           syncCursorVisibility();
           startBootSequence({ force: true, focusOnComplete: true });
+        });
+      }
+
+      const footerLabReplayBtn = document.getElementById('replay-lab-boot-btn');
+      if (footerLabReplayBtn) {
+        footerLabReplayBtn.addEventListener('click', () => {
+          shellInput.value = '';
+          syncCursorVisibility();
+          window.dispatchEvent(new CustomEvent('lab-boot-start'));
+          window.scrollTo({ top: 0, behavior: 'auto' });
+          startBootSequence({ force: true, focusOnComplete: false });
         });
       }
 
