@@ -3254,6 +3254,7 @@ input:focus-visible,
 
 /* Lab ブートシーケンス（光学＝深めティールグリーン / 蛍光＝エメラルド・蛍光グリーン） */
 .terminal-window-shell {
+  scroll-margin-top: calc(var(--header-height) + var(--space-2));
   --shell-boot-ok: #14B8A6;
   --shell-boot-ok-glow: 0 0 6px rgba(13, 148, 136, 0.30);
   --shell-boot-bar: #10B981;
@@ -3814,11 +3815,17 @@ html.is-lab-boot-pending::before {
     gap: var(--space-3);
   }
 
-  .lab-section:nth-of-type(even) .lab-visual,
-  .lab-section.is-reversed .lab-visual,
+  /* スマホ・1カラム幅では全セクション必ず「見出し・説明（上）→ ターミナル／ビジュアル（下）」の順にする */
+  .lab-section .lab-copy,
   .lab-section:nth-of-type(even) .lab-copy,
   .lab-section.is-reversed .lab-copy {
-    order: unset;
+    order: 1;
+  }
+
+  .lab-section .lab-visual,
+  .lab-section:nth-of-type(even) .lab-visual,
+  .lab-section.is-reversed .lab-visual {
+    order: 2;
   }
 
   .sidebar-index {

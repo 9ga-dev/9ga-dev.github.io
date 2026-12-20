@@ -4283,15 +4283,26 @@
       });
 
       // 右側「コマンド説明書（チートシート）」のクリック自動入力＆実行
+      const isCompactOrTouchViewport = () =>
+        window.innerWidth <= 959 ||
+        Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+      const scrollToShellTerminal = () => {
+        const behavior = isReducedMotion() ? 'auto' : 'smooth';
+        const block = isCompactOrTouchViewport() ? 'start' : 'center';
+        shellTerminal.scrollIntoView({ behavior, block });
+      };
+
       let quickRunTimer = null;
       document.querySelectorAll('[data-shell-cmd]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const cmd = btn.getAttribute('data-shell-cmd');
           if (!cmd) return;
+          const compactOrTouch = isCompactOrTouchViewport();
           if (isBooting) {
-            skipBootToComplete();
+            skipBootToComplete({ focusInput: !compactOrTouch });
           } else if (!bootCompletedOnce) {
-            renderBootCompletedInstant({ focusInput: true });
+            renderBootCompletedInstant({ focusInput: !compactOrTouch });
           }
           if (quickRunTimer !== null) {
             clearTimeout(quickRunTimer);
@@ -4300,16 +4311,21 @@
           if (cmd === 'reboot') {
             shellInput.value = '';
             syncCursorVisibility();
-            executeShellCommand('reboot');
+            scrollToShellTerminal();
+            startBootSequence({ force: true, focusOnComplete: !compactOrTouch });
             return;
           }
           shellInput.value = cmd;
           syncCursorVisibility();
-          shellInput.focus({ preventScroll: true });
+          // スマホ・タッチ環境ではソフトウェアキーボードが競り上がらないよう自動フォーカスしない
+          if (!compactOrTouch) {
+            shellInput.focus({ preventScroll: true });
+          }
           if (isReducedMotion()) {
             shellInput.value = '';
             syncCursorVisibility();
             executeShellCommand(cmd);
+            scrollToShellTerminal();
             return;
           }
           quickRunTimer = setTimeout(() => {
@@ -4317,6 +4333,7 @@
             shellInput.value = '';
             syncCursorVisibility();
             executeShellCommand(cmd);
+            scrollToShellTerminal();
           }, 110);
         });
       });
