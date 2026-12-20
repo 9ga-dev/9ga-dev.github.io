@@ -513,6 +513,17 @@
                   <span class="terminal-live-dot"></span>
                   <span>SHELL</span>
                 </span>
+                <button
+                  type="button"
+                  class="terminal-replay-btn"
+                  id="lab-shell-reboot-btn"
+                  aria-label="ブートシーケンスを再再生（reboot）"
+                  title="reboot（ブート再再生）"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35Z" fill="currentColor"/>
+                  </svg>
+                </button>
               </div>
             </div>
 
@@ -712,6 +723,6 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=30" defer></script>
+  <script src="./main.js?v=31" defer></script>
 </body>
 </html>

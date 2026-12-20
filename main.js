@@ -2918,12 +2918,13 @@
     const shellForm = document.getElementById('lab-shell-form');
     const shellInput = document.getElementById('lab-shell-input');
     const shellCursor = document.getElementById('lab-shell-cursor');
+    const shellRebootBtn = document.getElementById('lab-shell-reboot-btn');
 
     if (shellTerminal && shellBody && shellOutput && shellForm && shellInput) {
       const HOME_DIR = '/home/9ga-dev';
       const INITIAL_CWD = '/home/9ga-dev/games';
-      const SHELL_BOOTED_KEY = 'lab-shell-booted';
-      const SHELL_STATE_KEY = 'lab-shell-state';
+      const SHELL_BOOTED_KEY = 'lab-shell-booted-v2';
+      const SHELL_STATE_KEY = 'lab-shell-state-v2';
       const PUBLIC_COMMANDS = [
         'help',
         'ls',
@@ -3940,15 +3941,47 @@
       };
 
       const attachBootSkipListeners = (token) => {
-        const onSkipPointer = () => {
+        let downPoint = null;
+
+        const onPointerDown = (event) => {
+          downPoint = { x: event.clientX, y: event.clientY };
+        };
+
+        // スクロール操作（タッチスワイプ・スクロールバードラッグ）で誤スキップしないよう
+        // 移動距離が小さいクリック／タップのみをスキップとして検知する
+        const onSkipClick = (event) => {
           if (!isBooting || token !== bootRunToken) return;
+          if (event.target && event.target.closest('a, .site-header, .mobile-drawer, .gfp-widget, #lab-shell-reboot-btn')) {
+            return;
+          }
+          if (downPoint) {
+            const dist = Math.hypot(event.clientX - downPoint.x, event.clientY - downPoint.y);
+            downPoint = null;
+            if (dist >= 10) return;
+          }
           skipBootToComplete();
         };
+
+        const IGNORED_SKIP_KEYS = new Set([
+          'Shift',
+          'Control',
+          'Alt',
+          'Meta',
+          'Tab',
+          'ArrowUp',
+          'ArrowDown',
+          'ArrowLeft',
+          'ArrowRight',
+          'PageUp',
+          'PageDown',
+          'Home',
+          'End',
+        ]);
 
         const onSkipKey = (event) => {
           if (!isBooting || token !== bootRunToken) return;
           if (event.metaKey || event.ctrlKey || event.altKey) return;
-          if (['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(event.key)) return;
+          if (IGNORED_SKIP_KEYS.has(event.key)) return;
           if (document.querySelector('dialog[open]')) return;
           if (event.key === 'Enter' || event.key === ' ' || event.key === 'Escape') {
             event.preventDefault();
@@ -3956,16 +3989,18 @@
           skipBootToComplete();
         };
 
-        // 起動トリガー自体のクリック／Enterを誤検知しないよう1フレーム後にリスナー登録
+        // 起動直後のスクロール／クリック操作を誤検知しないよう少し待ってから有効化
         const armTimer = window.setTimeout(() => {
           if (!isBooting || token !== bootRunToken) return;
-          document.addEventListener('pointerdown', onSkipPointer, { capture: true, passive: true });
+          document.addEventListener('pointerdown', onPointerDown, { capture: true, passive: true });
+          document.addEventListener('click', onSkipClick, { capture: true });
           window.addEventListener('keydown', onSkipKey, { capture: true });
-        }, 40);
+        }, 200);
         bootTimers.push(armTimer);
 
         bootSkipCleanup = () => {
-          document.removeEventListener('pointerdown', onSkipPointer, { capture: true });
+          document.removeEventListener('pointerdown', onPointerDown, { capture: true });
+          document.removeEventListener('click', onSkipClick, { capture: true });
           window.removeEventListener('keydown', onSkipKey, { capture: true });
         };
       };
@@ -3985,9 +4020,6 @@
         shellOutput.innerHTML = '';
         shellForm.hidden = true;
         shellTerminal.classList.add('is-booting');
-        try {
-          sessionStorage.setItem(SHELL_BOOTED_KEY, '1');
-        } catch (_) {}
 
         attachBootSkipListeners(token);
 
@@ -4156,9 +4188,33 @@
         });
       });
 
-      // 初期化：同一セッション2回目以降は前回の状態を即復元、初回のみブート演出を再生
+      if (shellRebootBtn) {
+        shellRebootBtn.addEventListener('click', () => {
+          shellInput.value = '';
+          syncCursorVisibility();
+          startBootSequence({ force: true, focusOnComplete: true });
+        });
+      }
+
+      // 初期化：同一セッション2回目以降（Profile ⇄ Lab 切替）は前回状態を復元、初回＆リロード時はブート演出を再生
       syncPromptUI();
       syncCursorVisibility();
+
+      const isPageReload = (() => {
+        try {
+          const navEntries = performance.getEntriesByType && performance.getEntriesByType('navigation');
+          return Boolean(navEntries && navEntries[0] && navEntries[0].type === 'reload');
+        } catch (_) {
+          return false;
+        }
+      })();
+
+      if (isPageReload) {
+        try {
+          sessionStorage.removeItem(SHELL_BOOTED_KEY);
+          sessionStorage.removeItem(SHELL_STATE_KEY);
+        } catch (_) {}
+      }
 
       let alreadyBootedInSession = false;
       try {
@@ -4179,24 +4235,35 @@
       } else if (isReducedMotion()) {
         renderBootCompletedInstant({ focusInput: false });
       } else {
-        // 初回訪問：ターミナルが表示領域に入った瞬間（すでに表示中なら即時）にブート演出を開始
+        // 初回訪問：ターミナル本体がしっかり視界に入ったタイミングでブート演出を開始
         shellForm.hidden = true;
         shellOutput.innerHTML = '';
+        appendShellLine([makeSpan('term-muted', 'Waiting for interactive shell viewport...')]);
+
+        const triggerInitialBoot = () => {
+          if (!bootCompletedOnce && !isBooting) {
+            startBootSequence({ force: false, focusOnComplete: true });
+          }
+        };
+
         if (typeof IntersectionObserver !== 'undefined') {
+          const vh = window.innerHeight || 800;
+          const bootThreshold = vh < 560 ? 0.2 : 0.42;
           const bootObserver = new IntersectionObserver(
             (entries) => {
               if (entries.some((e) => e.isIntersecting)) {
                 bootObserver.disconnect();
-                if (!bootCompletedOnce && !isBooting) {
-                  startBootSequence({ force: false, focusOnComplete: true });
-                }
+                triggerInitialBoot();
               }
             },
-            { threshold: 0.12 }
+            {
+              rootMargin: '0px 0px -12% 0px',
+              threshold: bootThreshold,
+            }
           );
           bootObserver.observe(shellTerminal);
         } else {
-          startBootSequence({ force: false, focusOnComplete: true });
+          triggerInitialBoot();
         }
       }
     }
