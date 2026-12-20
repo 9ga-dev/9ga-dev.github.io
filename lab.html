@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=26">
+  <link rel="stylesheet" href="./styles.css?v=27">
 </head>
 <body id="top" data-page="lab">
   <!-- 背景演出レイヤー（ライト: 光学顕微鏡コースティクス / ダーク: 蛍光顕微鏡トポグラフィック等高線） -->
@@ -518,9 +518,7 @@
 
             <div class="terminal-body terminal-body-shell" id="lab-shell-body">
               <div class="shell-output" id="lab-shell-output">
-                <div class="term-line"><span class="term-status">9ga-dev Interactive Lab Shell</span> <span class="term-muted">v2.0 (VFS)</span></div>
-                <div class="term-line"><span class="term-muted">コマンドを入力して Enter で実行します（help / ls -rlt / cd .. / grep などに対応）</span></div>
-                <div class="term-line term-blank" aria-hidden="true">&nbsp;</div>
+                <div class="term-line"><span class="term-muted">Connecting to 9ga-lab (in-silico workstation)...</span></div>
               </div>
 
               <form class="shell-input-row" id="lab-shell-form" autocomplete="off">
@@ -528,16 +526,19 @@
                   <span class="term-prompt" id="lab-shell-prompt">9ga-dev@lab:~/games$</span>
                   <span class="visually-hidden">コマンドを入力してください（例: help）</span>
                 </label>
-                <input
-                  type="text"
-                  id="lab-shell-input"
-                  class="shell-input"
-                  spellcheck="false"
-                  autocapitalize="off"
-                  autocomplete="off"
-                  autocorrect="off"
-                  enterkeyhint="send"
-                >
+                <div class="shell-input-wrap">
+                  <input
+                    type="text"
+                    id="lab-shell-input"
+                    class="shell-input is-empty"
+                    spellcheck="false"
+                    autocapitalize="off"
+                    autocomplete="off"
+                    autocorrect="off"
+                    enterkeyhint="send"
+                  >
+                  <span class="term-cursor shell-idle-cursor" id="lab-shell-cursor" aria-hidden="true">█</span>
+                </div>
               </form>
             </div>
           </div>
@@ -615,6 +616,12 @@
                 <button type="button" class="shell-cheat-btn" data-shell-cmd="clear">
                   <code class="shell-cheat-cmd">clear</code>
                   <span class="shell-cheat-desc">ターミナルの表示履歴を消去</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="shell-cheat-btn" data-shell-cmd="reboot">
+                  <code class="shell-cheat-cmd">reboot</code>
+                  <span class="shell-cheat-desc">ブートシーケンスを再再生</span>
                 </button>
               </li>
             </ul>
@@ -705,6 +712,6 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=29" defer></script>
+  <script src="./main.js?v=30" defer></script>
 </body>
 </html>

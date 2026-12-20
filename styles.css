@@ -3195,10 +3195,22 @@ input:focus-visible,
   flex-shrink: 0;
 }
 
+.shell-input-row[hidden] {
+  display: none;
+}
+
 .shell-prompt-label {
   flex-shrink: 0;
   user-select: none;
   cursor: text;
+}
+
+.shell-input-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
 }
 
 .shell-input {
@@ -3210,7 +3222,7 @@ input:focus-visible,
   padding: 0;
   margin: 0;
   color: #F8FAFC;
-  caret-color: #2DD4BF;
+  caret-color: var(--shell-boot-ok, #2DD4BF);
   font-family: inherit;
   font-size: inherit;
   font-weight: 500;
@@ -3219,8 +3231,90 @@ input:focus-visible,
   outline: none;
 }
 
+.shell-input.is-empty {
+  caret-color: transparent;
+}
+
 .shell-input:focus-visible {
   outline: none;
+}
+
+.shell-idle-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  color: var(--shell-boot-ok, #2DD4BF);
+  text-shadow: var(--shell-boot-ok-glow, 0 0 10px rgba(45, 212, 191, 0.55));
+}
+
+.shell-idle-cursor[hidden] {
+  display: none;
+}
+
+/* Lab ブートシーケンス（光学＝深めティールグリーン / 蛍光＝エメラルド・蛍光グリーン） */
+.terminal-window-shell {
+  --shell-boot-ok: #14B8A6;
+  --shell-boot-ok-glow: 0 0 6px rgba(13, 148, 136, 0.30);
+  --shell-boot-bar: #10B981;
+  --shell-boot-bar-empty: #475569;
+  --shell-boot-pct: #5EEAD4;
+  --shell-boot-connect: #CBD5E1;
+}
+
+[data-theme="dark"] .terminal-window-shell {
+  --shell-boot-ok: #4ADE80;
+  --shell-boot-ok-glow: 0 0 11px rgba(74, 222, 128, 0.55);
+  --shell-boot-bar: #34D399;
+  --shell-boot-bar-empty: #334155;
+  --shell-boot-pct: var(--color-accent);
+  --shell-boot-connect: #E2E8F0;
+}
+
+.terminal-window-shell.is-booting .terminal-body-shell {
+  cursor: pointer;
+}
+
+.shell-boot-connect {
+  color: var(--shell-boot-connect);
+  font-weight: 500;
+}
+
+.shell-boot-ok {
+  color: var(--shell-boot-ok);
+  font-weight: 700;
+  text-shadow: var(--shell-boot-ok-glow);
+  white-space: pre;
+}
+
+.shell-boot-progress-line {
+  font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.shell-boot-label {
+  color: #CBD5E1;
+}
+
+.shell-boot-bracket {
+  color: #94A3B8;
+}
+
+.shell-boot-bar-fill {
+  color: var(--shell-boot-bar);
+  font-weight: 700;
+  text-shadow: var(--shell-boot-ok-glow);
+}
+
+.shell-boot-bar-empty {
+  color: var(--shell-boot-bar-empty);
+}
+
+.shell-boot-pct {
+  color: var(--shell-boot-pct);
+  font-weight: 700;
 }
 
 .shell-file-header {

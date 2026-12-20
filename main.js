@@ -2917,10 +2917,13 @@
     const shellOutput = document.getElementById('lab-shell-output');
     const shellForm = document.getElementById('lab-shell-form');
     const shellInput = document.getElementById('lab-shell-input');
+    const shellCursor = document.getElementById('lab-shell-cursor');
 
     if (shellTerminal && shellBody && shellOutput && shellForm && shellInput) {
       const HOME_DIR = '/home/9ga-dev';
       const INITIAL_CWD = '/home/9ga-dev/games';
+      const SHELL_BOOTED_KEY = 'lab-shell-booted';
+      const SHELL_STATE_KEY = 'lab-shell-state';
       const PUBLIC_COMMANDS = [
         'help',
         'ls',
@@ -2933,6 +2936,7 @@
         'date',
         'echo',
         'clear',
+        'reboot',
       ];
 
       const utf8ByteLength = (text) => {
@@ -3561,6 +3565,11 @@
           return true;
         }
 
+        if (cmd === 'reboot') {
+          startBootSequence({ force: true });
+          return 'reboot';
+        }
+
         if (cmd === 'help') {
           appendShellLine([makeSpan('shell-file-header', 'Available Commands:')]);
           appendShellLine([makeSpan('term-key', '  ls [-altr] [path]      : '), makeSpan('term-val', 'ファイル・ディレクトリ一覧（-a/-l/-t/-r 結合可）')]);
@@ -3570,7 +3579,7 @@
           appendShellLine([makeSpan('term-key', '  grep [-inr] <pat> <p>  : '), makeSpan('term-val', 'ファイル・ディレクトリ内のテキスト検索')]);
           appendShellLine([makeSpan('term-key', '  whoami / uname -a      : '), makeSpan('term-val', 'ユーザー名・カーネル情報を表示')]);
           appendShellLine([makeSpan('term-key', '  date / echo <text>     : '), makeSpan('term-val', '現在日時の表示・文字列出力')]);
-          appendShellLine([makeSpan('term-key', '  help / clear           : '), makeSpan('term-val', 'ヘルプ表示・履歴クリア')]);
+          appendShellLine([makeSpan('term-key', '  help / clear / reboot  : '), makeSpan('term-val', 'ヘルプ表示・履歴クリア・ブート再再生')]);
           return true;
         }
 
@@ -3690,21 +3699,35 @@
         if (trimmed === 'clear') {
           shellOutput.innerHTML = '';
           scrollShellToBottom();
+          saveShellSessionState();
+          return;
+        }
+
+        if (trimmed === 'reboot') {
+          startBootSequence({ force: true });
           return;
         }
 
         appendEchoLine(trimmed);
 
         const segments = splitChainedCommands(trimmed);
+        let didReboot = false;
         for (const seg of segments) {
-          const ok = executeSingleCommand(seg);
-          if (!ok) break;
+          const res = executeSingleCommand(seg);
+          if (res === 'reboot') {
+            didReboot = true;
+            break;
+          }
+          if (!res) break;
         }
+
+        if (didReboot) return;
 
         if (trimmed !== 'clear' && shellOutput.childElementCount > 0) {
           appendBlankLine();
         }
         scrollShellToBottom();
+        saveShellSessionState();
       };
 
       const getCommonPrefix = (list) => {
@@ -3764,12 +3787,283 @@
         }
       };
 
+      const syncCursorVisibility = () => {
+        const isEmpty = shellInput.value.length === 0;
+        shellInput.classList.toggle('is-empty', isEmpty);
+        if (shellCursor) {
+          shellCursor.hidden = !isEmpty;
+        }
+      };
+
+      const saveShellSessionState = () => {
+        try {
+          const payload = {
+            cwd,
+            prevCwd,
+            cmdHistory: cmdHistory.slice(-40),
+            outputHtml: shellOutput.innerHTML,
+          };
+          sessionStorage.setItem(SHELL_STATE_KEY, JSON.stringify(payload));
+        } catch (_) {}
+      };
+
+      const restoreShellSessionState = () => {
+        try {
+          const raw = sessionStorage.getItem(SHELL_STATE_KEY);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed.outputHtml !== 'string') return false;
+          if (typeof parsed.cwd === 'string' && getNodeAtPath(parsed.cwd)) {
+            cwd = parsed.cwd;
+          }
+          if (typeof parsed.prevCwd === 'string' && getNodeAtPath(parsed.prevCwd)) {
+            prevCwd = parsed.prevCwd;
+          }
+          if (Array.isArray(parsed.cmdHistory)) {
+            cmdHistory.length = 0;
+            parsed.cmdHistory.forEach((item) => {
+              if (typeof item === 'string') cmdHistory.push(item);
+            });
+          }
+          shellOutput.innerHTML = parsed.outputHtml;
+          return true;
+        } catch (_) {
+          return false;
+        }
+      };
+
+      /* =======================================================================
+         ブートシーケンス演出（起動ログ → 1行プログレスバー → プロンプト待機）
+         - 初回Lab表示時のみ再生 / 2回目以降は前回状態を復元
+         - 画面クリック・任意キーで即座に100%完了へスキップ
+         - reboot コマンドで再再生 / prefers-reduced-motion は即時完了表示
+         ======================================================================= */
+      const BOOT_LOGS = [
+        { type: 'connect', text: 'Connecting to 9ga-lab (in-silico workstation)...' },
+        { type: 'ok', text: 'Mounted virtual filesystem (/home/guest)' },
+        { type: 'ok', text: 'Loaded environment: molecular-dynamics.env' },
+        { type: 'ok', text: 'Initialized fluorescence-theme bridge' },
+      ];
+      const BOOT_READY_TEXT = "Session ready. Type 'help' to list commands.";
+      const BOOT_BAR_SLOTS = 10;
+
+      let isBooting = false;
+      let bootCompletedOnce = false;
+      let bootRunToken = 0;
+      let bootTimers = [];
+      let bootRafId = null;
+      let bootProgressRefs = null;
+      let bootSkipCleanup = null;
+
+      const clearBootAsync = () => {
+        bootTimers.forEach((id) => window.clearTimeout(id));
+        bootTimers = [];
+        if (bootRafId !== null) {
+          window.cancelAnimationFrame(bootRafId);
+          bootRafId = null;
+        }
+        if (bootSkipCleanup) {
+          bootSkipCleanup();
+          bootSkipCleanup = null;
+        }
+      };
+
+      const appendBootLogLine = (entry) => {
+        if (entry.type === 'ok') {
+          appendShellLine([
+            makeSpan('shell-boot-ok', '[  OK  ]'),
+            document.createTextNode(' '),
+            makeSpan('term-val', entry.text),
+          ]);
+        } else {
+          appendShellLine([makeSpan('shell-boot-connect', entry.text)]);
+        }
+      };
+
+      const createBootProgressLine = (initialPct = 0) => {
+        const line = document.createElement('div');
+        line.className = 'term-line shell-boot-progress-line';
+        const label = makeSpan('shell-boot-label', 'Initializing session ');
+        const openB = makeSpan('shell-boot-bracket', '[');
+        const fill = makeSpan('shell-boot-bar-fill', '');
+        const empty = makeSpan('shell-boot-bar-empty', '');
+        const closeB = makeSpan('shell-boot-bracket', ']');
+        const pct = makeSpan('shell-boot-pct', '');
+        line.append(label, openB, fill, empty, closeB, pct);
+        shellOutput.appendChild(line);
+        const refs = { line, fill, empty, pct };
+        updateBootProgressLine(refs, initialPct);
+        return refs;
+      };
+
+      const updateBootProgressLine = (refs, pctValue) => {
+        if (!refs) return;
+        const clamped = Math.max(0, Math.min(100, Math.round(pctValue)));
+        const filled = Math.round((clamped / 100) * BOOT_BAR_SLOTS);
+        refs.fill.textContent = '#'.repeat(filled);
+        refs.empty.textContent = '-'.repeat(BOOT_BAR_SLOTS - filled);
+        refs.pct.textContent = ` ${String(clamped).padStart(3, ' ')}%`;
+      };
+
+      const finalizeBootUI = ({ focusInput = true } = {}) => {
+        clearBootAsync();
+        isBooting = false;
+        bootCompletedOnce = true;
+        shellForm.hidden = false;
+        shellTerminal.classList.remove('is-booting');
+        syncPromptUI();
+        syncCursorVisibility();
+        scrollShellToBottom();
+        try {
+          sessionStorage.setItem(SHELL_BOOTED_KEY, '1');
+        } catch (_) {}
+        saveShellSessionState();
+        if (focusInput) {
+          shellInput.focus({ preventScroll: true });
+        }
+      };
+
+      const renderBootCompletedInstant = ({ focusInput = true } = {}) => {
+        bootRunToken += 1;
+        clearBootAsync();
+        shellOutput.innerHTML = '';
+        BOOT_LOGS.forEach((entry) => appendBootLogLine(entry));
+        bootProgressRefs = createBootProgressLine(100);
+        appendBootLogLine({ type: 'ok', text: BOOT_READY_TEXT });
+        appendBlankLine();
+        finalizeBootUI({ focusInput });
+      };
+
+      const skipBootToComplete = () => {
+        if (!isBooting) return;
+        renderBootCompletedInstant({ focusInput: true });
+      };
+
+      const attachBootSkipListeners = (token) => {
+        const onSkipPointer = () => {
+          if (!isBooting || token !== bootRunToken) return;
+          skipBootToComplete();
+        };
+
+        const onSkipKey = (event) => {
+          if (!isBooting || token !== bootRunToken) return;
+          if (event.metaKey || event.ctrlKey || event.altKey) return;
+          if (['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(event.key)) return;
+          if (document.querySelector('dialog[open]')) return;
+          if (event.key === 'Enter' || event.key === ' ' || event.key === 'Escape') {
+            event.preventDefault();
+          }
+          skipBootToComplete();
+        };
+
+        // 起動トリガー自体のクリック／Enterを誤検知しないよう1フレーム後にリスナー登録
+        const armTimer = window.setTimeout(() => {
+          if (!isBooting || token !== bootRunToken) return;
+          document.addEventListener('pointerdown', onSkipPointer, { capture: true, passive: true });
+          window.addEventListener('keydown', onSkipKey, { capture: true });
+        }, 40);
+        bootTimers.push(armTimer);
+
+        bootSkipCleanup = () => {
+          document.removeEventListener('pointerdown', onSkipPointer, { capture: true });
+          window.removeEventListener('keydown', onSkipKey, { capture: true });
+        };
+      };
+
+      function startBootSequence({ force = false, focusOnComplete = true } = {}) {
+        bootRunToken += 1;
+        const token = bootRunToken;
+        clearBootAsync();
+
+        if (isReducedMotion()) {
+          renderBootCompletedInstant({ focusInput: focusOnComplete });
+          return;
+        }
+
+        isBooting = true;
+        bootProgressRefs = null;
+        shellOutput.innerHTML = '';
+        shellForm.hidden = true;
+        shellTerminal.classList.add('is-booting');
+        try {
+          sessionStorage.setItem(SHELL_BOOTED_KEY, '1');
+        } catch (_) {}
+
+        attachBootSkipListeners(token);
+
+        // 1. 起動ログ（約110ms間隔で4行を順次出力：0ms〜360ms）
+        const LOG_INTERVAL = 110;
+        const INITIAL_DELAY = force ? 60 : 80;
+
+        BOOT_LOGS.forEach((entry, idx) => {
+          const timerId = window.setTimeout(() => {
+            if (!isBooting || token !== bootRunToken) return;
+            appendBootLogLine(entry);
+            scrollShellToBottom();
+          }, INITIAL_DELAY + idx * LOG_INTERVAL);
+          bootTimers.push(timerId);
+        });
+
+        // 2. 簡易プログレスバー（同じ1行を約480msで0%→100%へ書き換え）
+        const BAR_START_MS = INITIAL_DELAY + BOOT_LOGS.length * LOG_INTERVAL + 60;
+        const BAR_DURATION_MS = 480;
+
+        const startBarTimer = window.setTimeout(() => {
+          if (!isBooting || token !== bootRunToken) return;
+          bootProgressRefs = createBootProgressLine(0);
+          scrollShellToBottom();
+          const barOrigin = performance.now();
+
+          const stepBar = (now) => {
+            if (!isBooting || token !== bootRunToken) return;
+            const elapsed = now - barOrigin;
+            const p = Math.min(1, elapsed / BAR_DURATION_MS);
+            // 少しだけ緩急をつけて一気に駆け抜ける質感にする
+            const eased = 1 - Math.pow(1 - p, 1.45);
+            updateBootProgressLine(bootProgressRefs, eased * 100);
+
+            if (p < 1) {
+              bootRafId = window.requestAnimationFrame(stepBar);
+              return;
+            }
+
+            bootRafId = null;
+            updateBootProgressLine(bootProgressRefs, 100);
+
+            // 3. 100%到達直後に Session ready 出力 → プロンプト表示＆自動フォーカス（合計約1.3〜1.45秒）
+            const readyTimer = window.setTimeout(() => {
+              if (!isBooting || token !== bootRunToken) return;
+              appendBootLogLine({ type: 'ok', text: BOOT_READY_TEXT });
+              appendBlankLine();
+              scrollShellToBottom();
+
+              const finishTimer = window.setTimeout(() => {
+                if (!isBooting || token !== bootRunToken) return;
+                finalizeBootUI({ focusInput: focusOnComplete });
+              }, 120);
+              bootTimers.push(finishTimer);
+            }, 110);
+            bootTimers.push(readyTimer);
+          };
+
+          bootRafId = window.requestAnimationFrame(stepBar);
+        }, BAR_START_MS);
+        bootTimers.push(startBarTimer);
+      }
+
       shellForm.addEventListener('submit', (event) => {
         event.preventDefault();
+        if (isBooting) {
+          skipBootToComplete();
+          return;
+        }
         const val = shellInput.value;
         shellInput.value = '';
+        syncCursorVisibility();
         executeShellCommand(val);
       });
+
+      shellInput.addEventListener('input', syncCursorVisibility);
 
       shellInput.addEventListener('keydown', (event) => {
         if (event.key === 'ArrowUp') {
@@ -3784,6 +4078,7 @@
           shellInput.value = cmdHistory[historyIndex];
           const len = shellInput.value.length;
           shellInput.setSelectionRange(len, len);
+          syncCursorVisibility();
           return;
         }
 
@@ -3799,18 +4094,24 @@
           }
           const len = shellInput.value.length;
           shellInput.setSelectionRange(len, len);
+          syncCursorVisibility();
           return;
         }
 
         if (event.key === 'Tab' && !event.shiftKey && shellInput.value.length > 0) {
           event.preventDefault();
           handleTabCompletion();
+          syncCursorVisibility();
         }
       });
 
       // ターミナル内クリックで入力欄へ自動フォーカス（テキスト選択時は妨げない）
       shellTerminal.addEventListener('click', (event) => {
         if (event.target.closest('button, a')) return;
+        if (isBooting) {
+          skipBootToComplete();
+          return;
+        }
         const selection = window.getSelection ? window.getSelection().toString() : '';
         if (selection.length > 0) return;
         shellInput.focus({ preventScroll: true });
@@ -3822,26 +4123,82 @@
         btn.addEventListener('click', () => {
           const cmd = btn.getAttribute('data-shell-cmd');
           if (!cmd) return;
+          if (isBooting) {
+            skipBootToComplete();
+          } else if (!bootCompletedOnce) {
+            renderBootCompletedInstant({ focusInput: true });
+          }
           if (quickRunTimer !== null) {
             clearTimeout(quickRunTimer);
             quickRunTimer = null;
           }
+          if (cmd === 'reboot') {
+            shellInput.value = '';
+            syncCursorVisibility();
+            executeShellCommand('reboot');
+            return;
+          }
           shellInput.value = cmd;
+          syncCursorVisibility();
           shellInput.focus({ preventScroll: true });
           if (isReducedMotion()) {
             shellInput.value = '';
+            syncCursorVisibility();
             executeShellCommand(cmd);
             return;
           }
           quickRunTimer = setTimeout(() => {
             quickRunTimer = null;
             shellInput.value = '';
+            syncCursorVisibility();
             executeShellCommand(cmd);
           }, 110);
         });
       });
 
+      // 初期化：同一セッション2回目以降は前回の状態を即復元、初回のみブート演出を再生
       syncPromptUI();
+      syncCursorVisibility();
+
+      let alreadyBootedInSession = false;
+      try {
+        alreadyBootedInSession = sessionStorage.getItem(SHELL_BOOTED_KEY) === '1';
+      } catch (_) {}
+
+      if (alreadyBootedInSession) {
+        const restored = restoreShellSessionState();
+        if (!restored) {
+          renderBootCompletedInstant({ focusInput: false });
+        } else {
+          bootCompletedOnce = true;
+          shellForm.hidden = false;
+          syncPromptUI();
+          syncCursorVisibility();
+          scrollShellToBottom();
+        }
+      } else if (isReducedMotion()) {
+        renderBootCompletedInstant({ focusInput: false });
+      } else {
+        // 初回訪問：ターミナルが表示領域に入った瞬間（すでに表示中なら即時）にブート演出を開始
+        shellForm.hidden = true;
+        shellOutput.innerHTML = '';
+        if (typeof IntersectionObserver !== 'undefined') {
+          const bootObserver = new IntersectionObserver(
+            (entries) => {
+              if (entries.some((e) => e.isIntersecting)) {
+                bootObserver.disconnect();
+                if (!bootCompletedOnce && !isBooting) {
+                  startBootSequence({ force: false, focusOnComplete: true });
+                }
+              }
+            },
+            { threshold: 0.12 }
+          );
+          bootObserver.observe(shellTerminal);
+        } else {
+          startBootSequence({ force: false, focusOnComplete: true });
+        }
+      }
     }
 
     // =========================================================================
