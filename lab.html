@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-theme="light">
+<html lang="ja" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,12 +8,16 @@
   <meta name="description" content="9ga-dev の実験・開発環境ページ（Lab）。メインのワークステーション（PCスペック）と開発環境をインタラクティブなターミナルで紹介しています。">
   <script>
     (function () {
+      var theme = 'dark';
       try {
         var saved = localStorage.getItem('dads-portfolio-theme');
-        if (saved === 'dark' || saved === 'light') {
-          document.documentElement.setAttribute('data-theme', saved);
+        if (saved === 'light' || saved === 'dark') {
+          theme = saved;
         }
-      } catch (e) {}
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -150,8 +154,8 @@
             type="button"
             class="header-action-btn has-tooltip"
             id="theme-toggle"
-            aria-pressed="false"
-            aria-label="蛍光顕微鏡（ダーク）へ切り替え"
+            aria-pressed="true"
+            aria-label="光学顕微鏡（ライト）へ切り替え"
             data-tooltip="光学顕微鏡 ⇄ 蛍光顕微鏡テーマ切替"
           >
             <span class="theme-icon-wrap" aria-hidden="true">
@@ -162,7 +166,7 @@
                 <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-5h-1v3h2V2h-1Zm0 17h-1v3h2v-3h-1ZM4.22 5.64l1.42-1.42 2.12 2.12-1.41 1.41-2.13-2.11Zm12.02 12.02 1.41-1.41 2.13 2.12-1.42 1.42-2.12-2.13ZM2 11v2h3v-2H2Zm17 0v2h3v-2h-3ZM4.22 18.36l2.12-2.12 1.41 1.41-2.12 2.13-1.41-1.42Zm12.02-12.02 2.12-2.12 1.42 1.41-2.13 2.12-1.41-1.41Z" fill="currentColor"/>
               </svg>
             </span>
-            <span class="action-label" id="theme-toggle-label">蛍光</span>
+            <span class="action-label" id="theme-toggle-label">光学</span>
           </button>
         </div>
       </div>
@@ -254,7 +258,7 @@
 
         <hgroup class="page-title-group">
           <p class="page-shoulder">
-            <span class="mode-indicator" id="mode-indicator">Optical Microscopy / Clean Lab</span>
+            <span class="mode-indicator" id="mode-indicator">Fluorescence Microscopy / in silico Analysis</span>
           </p>
           <h1 class="page-title">Lab</h1>
         </hgroup>
@@ -692,8 +696,8 @@
     <div class="gfp-stage-btn" id="gfp-stage-btn">
       <canvas class="gfp-canvas" id="gfp-canvas" width="164" height="152" aria-hidden="true"></canvas>
       <span class="gfp-label" id="gfp-label">
-        <span class="gfp-label-main" id="gfp-label-main">mCherry</span>
-        <span class="gfp-label-sub" id="gfp-label-sub">Em: 610 nm</span>
+        <span class="gfp-label-main" id="gfp-label-main">mTurquoise2</span>
+        <span class="gfp-label-sub" id="gfp-label-sub">Em: 474 nm</span>
       </span>
     </div>
   </aside>
@@ -701,6 +705,6 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=28" defer></script>
+  <script src="./main.js?v=29" defer></script>
 </body>
 </html>

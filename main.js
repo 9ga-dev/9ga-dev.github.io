@@ -473,7 +473,7 @@
     const THEME_KEY = 'dads-portfolio-theme';
 
     const getCurrentTheme = () =>
-      document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
 
     const syncThemeUI = (theme) => {
       const isDark = theme === 'dark';

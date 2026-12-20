@@ -87,7 +87,7 @@ async function loadThree() {
  * 現在のサイトテーマ・CSS変数・右下ウィジェット設定からカラーパレットを動的取得
  */
 function readThemePalette() {
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
   const rootStyle = getComputedStyle(document.documentElement);
   const cssAccent = rootStyle.getPropertyValue('--color-accent').trim();
   const cssPrimary = rootStyle.getPropertyValue('--color-primary').trim();
