@@ -108,7 +108,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./styles.css?v=37">
+  <link rel="stylesheet" href="./styles.css?v=38">
 </head>
 <body id="top" data-central-dogma-autoplay>
   <!-- 背景演出レイヤー（ライト: 光学顕微鏡コースティクス / ダーク: 蛍光顕微鏡トポグラフィック等高線） -->
@@ -401,13 +401,62 @@
     </div>
 
     <p class="drawer-section-label" data-i18n="drawer.toc">このページの目次</p>
-    <ul class="drawer-list">
-      <li><a class="drawer-link" href="#profile" data-i18n="nav.profile">自己紹介</a></li>
-      <li><a class="drawer-link" href="#projects" data-i18n="drawer.projectsItem">制作物（3D FPS / 2D RPG）</a></li>
-      <li><a class="drawer-link" href="#certifications" data-i18n="nav.certifications">資格・教材</a></li>
-      <li><a class="drawer-link drawer-link-sub" href="#certifications-list" data-i18n="nav.certList">保有・学習中の資格</a></li>
-      <li><a class="drawer-link drawer-link-sub" href="#study-materials" data-i18n="nav.studyMaterials">使用している学習教材</a></li>
-    </ul>
+    <div class="drawer-toc-box dot-matrix-surface">
+      <div class="dot-matrix-pattern" aria-hidden="true"></div>
+      <div class="dot-matrix-glow" aria-hidden="true"></div>
+      <ul class="drawer-list drawer-toc-list">
+        <li>
+          <a class="drawer-link drawer-toc-link" href="#profile">
+            <span class="index-link-inner">
+              <svg class="index-item-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>
+              </svg>
+              <span class="index-link-label" data-i18n="nav.profile">自己紹介</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="drawer-link drawer-toc-link" href="#projects">
+            <span class="index-link-inner">
+              <svg class="index-item-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>
+              </svg>
+              <span class="index-link-label" data-i18n="drawer.projectsItem">制作物（3D FPS / 2D RPG）</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="drawer-link drawer-toc-link" href="#certifications">
+            <span class="index-link-inner">
+              <svg class="index-item-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>
+              </svg>
+              <span class="index-link-label" data-i18n="nav.certifications">資格・教材</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="drawer-link drawer-link-sub drawer-toc-link" href="#certifications-list">
+            <span class="index-link-inner">
+              <svg class="index-item-icon index-item-icon-sub" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="9" r="5"/><path d="M9.5 9l1.7 1.7 3.3-3.4"/><path d="M9 13.8L7.5 21l4.5-2.3L16.5 21 15 13.8"/>
+              </svg>
+              <span class="index-link-label" data-i18n="nav.certList">保有・学習中の資格</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="drawer-link drawer-link-sub drawer-toc-link" href="#study-materials">
+            <span class="index-link-inner">
+              <svg class="index-item-icon index-item-icon-sub" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2V5.5z"/>
+              </svg>
+              <span class="index-link-label" data-i18n="nav.studyMaterials">使用している学習教材</span>
+            </span>
+          </a>
+        </li>
+      </ul>
+    </div>
 
     <p class="drawer-section-label" data-i18n="drawer.externalLinks">ページ・外部リンク</p>
     <ul class="drawer-list">
@@ -495,30 +544,74 @@
     <!-- 2カラムメイン領域（PC: 左固定INDEX＋右側メインカラム / 960px未満: 1カラム） -->
     <div class="page-shell">
       <aside class="sidebar-index" aria-label="ページ内目次" data-i18n-aria="sidebar.aria">
-        <nav class="index-card glass-surface" aria-labelledby="sidebar-index-heading">
+        <nav class="index-card glass-surface dot-matrix-surface" aria-labelledby="sidebar-index-heading">
+          <div class="dot-matrix-pattern" aria-hidden="true"></div>
+          <div class="dot-matrix-glow" aria-hidden="true"></div>
           <p class="index-card-kicker" aria-hidden="true">INDEX</p>
           <p id="sidebar-index-heading" class="index-card-heading" data-i18n="sidebar.heading">このページの目次</p>
           <ul class="index-list">
             <li>
-              <a class="index-link is-active" href="#profile" data-spy-target="profile" aria-current="location" data-i18n="nav.profile">自己紹介</a>
+              <a class="index-link is-active" href="#profile" data-spy-target="profile" aria-current="location">
+                <span class="index-link-inner">
+                  <svg class="index-item-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>
+                  </svg>
+                  <span class="index-link-label" data-i18n="nav.profile">自己紹介</span>
+                </span>
+              </a>
             </li>
             <li>
-              <a class="index-link" href="#projects" data-spy-target="projects" data-i18n="nav.projects">制作物</a>
+              <a class="index-link" href="#projects" data-spy-target="projects">
+                <span class="index-link-inner">
+                  <svg class="index-item-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>
+                  </svg>
+                  <span class="index-link-label" data-i18n="nav.projects">制作物</span>
+                </span>
+              </a>
             </li>
             <li>
-              <a class="index-link" href="#certifications" data-spy-target="certifications" data-i18n="nav.certifications">資格・教材</a>
+              <a class="index-link" href="#certifications" data-spy-target="certifications">
+                <span class="index-link-inner">
+                  <svg class="index-item-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>
+                  </svg>
+                  <span class="index-link-label" data-i18n="nav.certifications">資格・教材</span>
+                </span>
+              </a>
               <ul class="index-sublist">
                 <li>
-                  <a class="index-link index-sublink" href="#certifications-list" data-spy-target="certifications-list" data-i18n="nav.certShort">保有資格</a>
+                  <a class="index-link index-sublink" href="#certifications-list" data-spy-target="certifications-list">
+                    <span class="index-link-inner">
+                      <svg class="index-item-icon index-item-icon-sub" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="9" r="5"/><path d="M9.5 9l1.7 1.7 3.3-3.4"/><path d="M9 13.8L7.5 21l4.5-2.3L16.5 21 15 13.8"/>
+                      </svg>
+                      <span class="index-link-label" data-i18n="nav.certShort">保有資格</span>
+                    </span>
+                  </a>
                 </li>
                 <li>
-                  <a class="index-link index-sublink" href="#study-materials" data-spy-target="study-materials" data-i18n="nav.studyHeading">資格勉強で使った教材</a>
+                  <a class="index-link index-sublink" href="#study-materials" data-spy-target="study-materials">
+                    <span class="index-link-inner">
+                      <svg class="index-item-icon index-item-icon-sub" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2V5.5z"/>
+                      </svg>
+                      <span class="index-link-label" data-i18n="nav.studyHeading">資格勉強で使った教材</span>
+                    </span>
+                  </a>
                 </li>
               </ul>
             </li>
           </ul>
           <div class="index-card-footer">
-            <a class="index-top-link" href="#top" data-i18n="common.backToTop">ページの先頭へ戻る</a>
+            <a class="index-top-link" href="#top">
+              <span class="index-link-inner">
+                <svg class="index-item-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>
+                </svg>
+                <span class="index-link-label" data-i18n="common.backToTop">ページの先頭へ戻る</span>
+              </span>
+            </a>
           </div>
         </nav>
       </aside>
@@ -1597,7 +1690,7 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=43" defer></script>
+  <script src="./main.js?v=44" defer></script>
   <script type="module" src="./central-dogma.js?v=4"></script>
 </body>
 </html>

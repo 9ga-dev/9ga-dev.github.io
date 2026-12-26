@@ -111,7 +111,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./styles.css?v=37">
+  <link rel="stylesheet" href="./styles.css?v=38">
 </head>
 <body id="top" data-page="lab">
   <!-- 背景演出レイヤー（ライト: 光学顕微鏡コースティクス / ダーク: 蛍光顕微鏡トポグラフィック等高線） -->
@@ -404,11 +404,42 @@
     </div>
 
     <p class="drawer-section-label" data-i18n="drawer.toc">このページの目次</p>
-    <ul class="drawer-list">
-      <li><a class="drawer-link" href="#workstation" data-i18n="lab.secWorkstation">Workstation / PCスペック</a></li>
-      <li><a class="drawer-link" href="#creeper-ascii" data-i18n="lab.secCreeper">クリーパー・アスキーアート</a></li>
-      <li><a class="drawer-link" href="#interactive-terminal" data-i18n="lab.secShell">インタラクティブ・ターミナル</a></li>
-    </ul>
+    <div class="drawer-toc-box dot-matrix-surface">
+      <div class="dot-matrix-pattern" aria-hidden="true"></div>
+      <div class="dot-matrix-glow" aria-hidden="true"></div>
+      <ul class="drawer-list drawer-toc-list">
+        <li>
+          <a class="drawer-link drawer-toc-link" href="#workstation">
+            <span class="index-link-inner">
+              <svg class="index-item-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="4" y="4" width="16" height="16" rx="2.5"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/>
+              </svg>
+              <span class="index-link-label" data-i18n="lab.secWorkstation">Workstation / PCスペック</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="drawer-link drawer-toc-link" href="#creeper-ascii">
+            <span class="index-link-inner">
+              <svg class="index-item-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="3" y="3" width="18" height="18" rx="3"/><rect x="7" y="7.5" width="3" height="3" fill="currentColor" stroke="none"/><rect x="14" y="7.5" width="3" height="3" fill="currentColor" stroke="none"/><path d="M9.5 14h5v3.5h-1.6V16h-1.8v1.5H9.5V14z" fill="currentColor" stroke="none"/>
+              </svg>
+              <span class="index-link-label" data-i18n="lab.secCreeper">クリーパー・アスキーアート</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="drawer-link drawer-toc-link" href="#interactive-terminal">
+            <span class="index-link-inner">
+              <svg class="index-item-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7.5 10l3 2.5-3 2.5"/><path d="M12.5 15h4"/>
+              </svg>
+              <span class="index-link-label" data-i18n="lab.secShell">インタラクティブ・ターミナル</span>
+            </span>
+          </a>
+        </li>
+      </ul>
+    </div>
 
     <p class="drawer-section-label" data-i18n="drawer.externalLinks">ページ・外部リンク</p>
     <ul class="drawer-list">
@@ -1057,6 +1088,6 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=43" defer></script>
+  <script src="./main.js?v=44" defer></script>
 </body>
 </html>

@@ -7074,3 +7074,232 @@ body.is-helix-dragging {
     transform: none !important;
   }
 }
+
+
+/* ==========================================================================
+   サイドバー目次（INDEX）＆ドロワー目次：アイコン・ぶるっと震え演出・ドットマトリクス発光
+   - 画面下部のフローティング・リキッドガラス・ドックとUX質感を統一
+   ========================================================================== */
+.dot-matrix-surface {
+  position: relative;
+  overflow: hidden;
+  --dots-x: 50%;
+  --dots-y: 50%;
+}
+
+.drawer-toc-box {
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--cover-card-border);
+  background-color: var(--cover-pill-bg);
+}
+
+.dot-matrix-pattern,
+.dot-matrix-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.dot-matrix-pattern {
+  background-image: radial-gradient(circle, rgba(15, 23, 42, 0.22) 1px, transparent 1.25px);
+  background-size: 6px 6px;
+  -webkit-mask-image: radial-gradient(112px circle at var(--dots-x) var(--dots-y), #000 0%, rgba(0, 0, 0, 0.45) 48%, transparent 100%);
+  mask-image: radial-gradient(112px circle at var(--dots-x) var(--dots-y), #000 0%, rgba(0, 0, 0, 0.45) 48%, transparent 100%);
+}
+
+[data-theme="dark"] .dot-matrix-pattern {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.34) 1px, transparent 1.25px);
+}
+
+.dot-matrix-glow {
+  background: radial-gradient(
+    140px circle at var(--dots-x) var(--dots-y),
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(13, 148, 136, 0.08) 46%,
+    transparent 76%
+  );
+}
+
+[data-theme="dark"] .dot-matrix-glow {
+  background: radial-gradient(
+    150px circle at var(--dots-x) var(--dots-y),
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(var(--fluo-rgb, 52, 211, 153), 0.11) 42%,
+    transparent 76%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dot-matrix-surface.is-dots-hover .dot-matrix-pattern,
+  .dot-matrix-surface.is-dots-hover .dot-matrix-glow {
+    opacity: 1;
+  }
+}
+
+.dot-matrix-surface > :not(.dot-matrix-pattern):not(.dot-matrix-glow) {
+  position: relative;
+  z-index: 1;
+}
+
+/* 目次項目のアイコン＋文字ラッパー＆スプリング押下感 */
+.index-link,
+.index-top-link,
+.drawer-toc-link {
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.28s var(--spring-ease);
+}
+
+.index-link:active,
+.index-top-link:active,
+.drawer-toc-link:active {
+  transform: scale(0.97);
+}
+
+.drawer-toc-link.drawer-link-sub::before {
+  content: none;
+}
+
+.index-link-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  will-change: transform;
+}
+
+.index-link-label {
+  min-width: 0;
+}
+
+.index-item-icon {
+  flex-shrink: 0;
+  opacity: 0.78;
+  color: currentColor;
+  transform-origin: center;
+  transition: color 0.2s ease, opacity 0.2s ease, filter 0.22s ease, transform 0.26s var(--spring-ease);
+}
+
+.index-item-icon-sub {
+  opacity: 0.72;
+}
+
+/* アクティブ表示中・ホバー中のアイコン蛍光発光（現在チャンネル連動） */
+.index-link.is-active .index-item-icon,
+.index-link[aria-current="location"] .index-item-icon,
+.index-link:hover .index-item-icon,
+.index-link:focus-visible .index-item-icon,
+.index-top-link:hover .index-item-icon,
+.index-top-link:focus-visible .index-item-icon,
+.drawer-toc-link:hover .index-item-icon,
+.drawer-toc-link:focus-visible .index-item-icon {
+  opacity: 1;
+  color: var(--color-primary);
+}
+
+[data-theme="dark"] .index-link.is-active .index-item-icon,
+[data-theme="dark"] .index-link[aria-current="location"] .index-item-icon,
+[data-theme="dark"] .index-link:hover .index-item-icon,
+[data-theme="dark"] .index-link:focus-visible .index-item-icon,
+[data-theme="dark"] .index-top-link:hover .index-item-icon,
+[data-theme="dark"] .index-top-link:focus-visible .index-item-icon,
+[data-theme="dark"] .drawer-toc-link:hover .index-item-icon,
+[data-theme="dark"] .drawer-toc-link:focus-visible .index-item-icon {
+  color: var(--color-accent);
+  filter: drop-shadow(0 0 6px rgba(var(--fluo-rgb, 52, 211, 153), 0.72));
+}
+
+/* ホバー・フォーカス時の「項目全体がぶるっと震える」触覚フィードバック風演出 */
+@keyframes index-item-jiggle {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-2px, 0, 0);
+  }
+  42% {
+    transform: translate3d(2px, 0, 0);
+  }
+  64% {
+    transform: translate3d(-1.5px, 0, 0);
+  }
+  84% {
+    transform: translate3d(1px, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes index-icon-wiggle {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  26% {
+    transform: rotate(-8deg) scale(1.1);
+  }
+  56% {
+    transform: rotate(8deg) scale(1.12);
+  }
+  80% {
+    transform: rotate(-3deg) scale(1.04);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .index-link:hover .index-link-inner,
+  .index-link:focus-visible .index-link-inner,
+  .index-top-link:hover .index-link-inner,
+  .index-top-link:focus-visible .index-link-inner,
+  .drawer-toc-link:hover .index-link-inner,
+  .drawer-toc-link:focus-visible .index-link-inner {
+    animation: index-item-jiggle 0.3s cubic-bezier(0.36, 0.07, 0.19, 0.97) 1 both;
+  }
+
+  .index-link:hover .index-item-icon,
+  .index-link:focus-visible .index-item-icon,
+  .index-top-link:hover .index-item-icon,
+  .index-top-link:focus-visible .index-item-icon,
+  .drawer-toc-link:hover .index-item-icon,
+  .drawer-toc-link:focus-visible .index-item-icon {
+    animation: index-icon-wiggle 0.32s var(--spring-ease) 1 both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot-matrix-pattern,
+  .dot-matrix-glow {
+    display: none !important;
+  }
+
+  .index-link:hover .index-link-inner,
+  .index-link:focus-visible .index-link-inner,
+  .index-top-link:hover .index-link-inner,
+  .index-top-link:focus-visible .index-link-inner,
+  .drawer-toc-link:hover .index-link-inner,
+  .drawer-toc-link:focus-visible .index-link-inner,
+  .index-link:hover .index-item-icon,
+  .index-link:focus-visible .index-item-icon,
+  .index-top-link:hover .index-item-icon,
+  .index-top-link:focus-visible .index-item-icon,
+  .drawer-toc-link:hover .index-item-icon,
+  .drawer-toc-link:focus-visible .index-item-icon {
+    animation: none !important;
+  }
+
+  .index-link:active,
+  .index-top-link:active,
+  .drawer-toc-link:active {
+    transform: none !important;
+  }
+}

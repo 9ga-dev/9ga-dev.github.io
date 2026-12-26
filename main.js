@@ -6239,6 +6239,23 @@
 
       syncDockVisualState();
     }
+
+    // =========================================================================
+    // サイドバー目次（INDEX）＆ドロワー目次：カーソル通過ドットマトリクス発光
+    // =========================================================================
+    document.querySelectorAll('.dot-matrix-surface').forEach((surface) => {
+      surface.addEventListener('pointermove', (event) => {
+        if (isReducedMotion() || !fineHoverQuery.matches || event.pointerType === 'touch') return;
+        const rect = surface.getBoundingClientRect();
+        surface.classList.add('is-dots-hover');
+        surface.style.setProperty('--dots-x', `${(event.clientX - rect.left).toFixed(1)}px`);
+        surface.style.setProperty('--dots-y', `${(event.clientY - rect.top).toFixed(1)}px`);
+      });
+
+      surface.addEventListener('pointerleave', () => {
+        surface.classList.remove('is-dots-hover');
+      });
+    });
   };
 
   if (document.readyState === 'loading') {
