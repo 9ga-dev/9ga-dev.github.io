@@ -30,11 +30,15 @@ const CODON_TABLE = [
 ];
 
 const PHASES = [
-  { id: 0, start: 0.0, label: '01. Transcription', jp: '転写 — DNA → mRNA' },
-  { id: 1, start: 2.5, label: '02. Translation', jp: '翻訳 — mRNA → Polypeptide' },
-  { id: 2, start: 5.0, label: '03. Folding & Maturation', jp: 'フォールディング＆発色団成熟' },
-  { id: 3, start: 7.8, label: '04. Expression Complete', jp: '蛍光タンパク質発現完了' },
+  { id: 0, start: 0.0, label: '01. Transcription', jp: '転写 — DNA → mRNA', en: 'DNA unwinds into single-stranded mRNA' },
+  { id: 1, start: 2.5, label: '02. Translation', jp: '翻訳 — mRNA → Polypeptide', en: 'Ribosome decodes codons into a polypeptide' },
+  { id: 2, start: 5.0, label: '03. Folding & Maturation', jp: 'フォールディング＆発色団成熟', en: 'Beta-barrel folding & chromophore excitation' },
+  { id: 3, start: 7.8, label: '04. Expression Complete', jp: '蛍光タンパク質発現完了', en: 'Fluorescent protein matured & docking' },
 ];
+
+function isEnglishLang() {
+  return document.documentElement.lang === 'en';
+}
 
 let cachedThree = null;
 let activeController = null;
@@ -84,39 +88,119 @@ async function loadThree() {
 }
 
 /**
- * 現在のサイトテーマ・CSS変数・右下ウィジェット設定からカラーパレットを動的取得
+ * 現在のサイトテーマ・蛍光チャンネル・CSS変数からカラーパレットを動的取得
  */
 function readThemePalette() {
   const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+  const rawChannel = (document.documentElement.getAttribute('data-channel') || 'gfp').toLowerCase();
+  const channel = ['gfp', 'cfp', 'mcherry', 'yfp'].includes(rawChannel) ? rawChannel : 'gfp';
   const rootStyle = getComputedStyle(document.documentElement);
   const cssAccent = rootStyle.getPropertyValue('--color-accent').trim();
   const cssPrimary = rootStyle.getPropertyValue('--color-primary').trim();
 
   if (isDark) {
+    const darkChannels = {
+      gfp: {
+        proteinName: 'GFP',
+        wavelength: 'Ex: 488 nm',
+        uiAccent: cssAccent || '#34D399',
+        uiSecondary: '#2DD4BF',
+        dnaStrandA: 0x34d399,
+        dnaStrandB: 0x2dd4bf,
+        baseA: 0x6ee7b7,
+        baseB: 0x38bdf8,
+        polyCore: 0x34d399,
+        polyRing: 0x2dd4bf,
+        mrnaColor: 0x4ade80,
+        mrnaBaseColors: [0x34d399, 0x2dd4bf, 0x6ee7b7, 0x38bdf8],
+        riboLarge: 0x163d34,
+        riboLargeEmissive: 0x065f46,
+        riboSmall: 0x1c4b40,
+        riboSmallEmissive: 0x0f766e,
+        polyBeadBase: 0xa7f3d0,
+        excitationHex: 0x38bdf8,
+        emissionHex: 0x34d399,
+        emissionSecondaryHex: 0x2dd4bf,
+        emissionCoreHex: 0xd1fae5,
+        particleHexes: [0x34d399, 0x4ade80, 0x2dd4bf, 0x6ee7b7, 0xa7f3d0],
+      },
+      cfp: {
+        proteinName: 'CFP',
+        wavelength: 'Ex: 433 nm',
+        uiAccent: cssAccent || '#38BDF8',
+        uiSecondary: '#818CF8',
+        dnaStrandA: 0x38bdf8,
+        dnaStrandB: 0x818cf8,
+        baseA: 0x7dd3fc,
+        baseB: 0x60a5fa,
+        polyCore: 0x38bdf8,
+        polyRing: 0x818cf8,
+        mrnaColor: 0x7dd3fc,
+        mrnaBaseColors: [0x38bdf8, 0x818cf8, 0x60a5fa, 0xbae6fd],
+        riboLarge: 0x1e3a5f,
+        riboLargeEmissive: 0x0e4f73,
+        riboSmall: 0x29486e,
+        riboSmallEmissive: 0x3730a3,
+        polyBeadBase: 0xbae6fd,
+        excitationHex: 0x818cf8,
+        emissionHex: 0x38bdf8,
+        emissionSecondaryHex: 0x60a5fa,
+        emissionCoreHex: 0xe0f2fe,
+        particleHexes: [0x38bdf8, 0x7dd3fc, 0x60a5fa, 0x818cf8, 0xe0f2fe],
+      },
+      mcherry: {
+        proteinName: 'mCherry',
+        wavelength: 'Ex: 587 nm',
+        uiAccent: cssAccent || '#FB7185',
+        uiSecondary: '#F472B6',
+        dnaStrandA: 0xfb7185,
+        dnaStrandB: 0xf472b6,
+        baseA: 0xfda4af,
+        baseB: 0xf9a8d4,
+        polyCore: 0xfb7185,
+        polyRing: 0xf43f5e,
+        mrnaColor: 0xf472b6,
+        mrnaBaseColors: [0xfb7185, 0xf472b6, 0xfda4af, 0xfbbf24],
+        riboLarge: 0x451a2b,
+        riboLargeEmissive: 0x881337,
+        riboSmall: 0x521d38,
+        riboSmallEmissive: 0x9d174d,
+        polyBeadBase: 0xfecdd3,
+        excitationHex: 0xfbbf24,
+        emissionHex: 0xfb7185,
+        emissionSecondaryHex: 0xf472b6,
+        emissionCoreHex: 0xffe4e6,
+        particleHexes: [0xfb7185, 0xf43f5e, 0xf472b6, 0xfda4af, 0xfecdd3],
+      },
+      yfp: {
+        proteinName: 'YFP',
+        wavelength: 'Ex: 514 nm',
+        uiAccent: cssAccent || '#FBBF24',
+        uiSecondary: '#FACC15',
+        dnaStrandA: 0xfbbf24,
+        dnaStrandB: 0xfacc15,
+        baseA: 0xfcd34d,
+        baseB: 0xa3e635,
+        polyCore: 0xfbbf24,
+        polyRing: 0xf59e0b,
+        mrnaColor: 0xfde047,
+        mrnaBaseColors: [0xfbbf24, 0xfacc15, 0xfcd34d, 0x4ade80],
+        riboLarge: 0x423315,
+        riboLargeEmissive: 0x78350f,
+        riboSmall: 0x4d3b17,
+        riboSmallEmissive: 0x854d0e,
+        polyBeadBase: 0xfef08a,
+        excitationHex: 0x34d399,
+        emissionHex: 0xfbbf24,
+        emissionSecondaryHex: 0xfacc15,
+        emissionCoreHex: 0xfef9c3,
+        particleHexes: [0xfbbf24, 0xfacc15, 0xfcd34d, 0xf59e0b, 0xfef08a],
+      },
+    };
     return {
       theme: 'dark',
-      proteinName: 'mTurquoise2',
-      wavelength: 'Em: 474 nm',
-      uiAccent: cssAccent || '#2DD4BF',
-      uiSecondary: '#38BDF8',
-      dnaStrandA: 0x38bdf8,
-      dnaStrandB: 0x818cf8,
-      baseA: 0x2dd4bf,
-      baseB: 0x60a5fa,
-      polyCore: 0x38bdf8,
-      polyRing: 0x2dd4bf,
-      mrnaColor: 0x34d399,
-      mrnaBaseColors: [0x2dd4bf, 0x38bdf8, 0x818cf8, 0x5eead4],
-      riboLarge: 0x1e3a5f,
-      riboLargeEmissive: 0x0e4f73,
-      riboSmall: 0x29486e,
-      riboSmallEmissive: 0x0f766e,
-      polyBeadBase: 0xa5f3fc,
-      excitationHex: 0x818cf8,
-      emissionHex: 0x2dd4bf,
-      emissionSecondaryHex: 0x38bdf8,
-      emissionCoreHex: 0xe0faff,
-      particleHexes: [0x2dd4bf, 0x38bdf8, 0x67e8f9, 0x818cf8, 0xa5f3fc],
+      channel,
+      ...darkChannels[channel],
       overlayBg:
         'radial-gradient(circle at 50% 45%, rgba(12, 24, 44, 0.96) 0%, rgba(6, 11, 22, 0.98) 58%, rgba(2, 4, 10, 0.995) 100%)',
     };
@@ -124,6 +208,7 @@ function readThemePalette() {
 
   return {
     theme: 'light',
+    channel: 'optical',
     proteinName: 'mCherry',
     wavelength: 'Em: 610 nm',
     uiAccent: '#FB7185',
@@ -213,7 +298,12 @@ function createOverlayDOM(palette) {
   overlay.className = 'cd-intro-overlay';
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
-  overlay.setAttribute('aria-label', 'セントラルドグマによる蛍光タンパク質発現アニメーション');
+  overlay.setAttribute(
+    'aria-label',
+    isEnglishLang()
+      ? 'Central Dogma fluorescent protein expression animation'
+      : 'セントラルドグマによる蛍光タンパク質発現アニメーション'
+  );
   overlay.style.setProperty('--cd-accent', palette.uiAccent);
   overlay.style.setProperty('--cd-secondary', palette.uiSecondary);
 
@@ -242,7 +332,7 @@ function createOverlayDOM(palette) {
             <span class="cd-phase-title" data-cd-phase>01. Transcription</span>
             <span class="cd-codon-chip" data-cd-codon hidden>AUG → Met</span>
           </div>
-          <p class="cd-phase-sub" data-cd-sub>転写 — DNA → mRNA</p>
+          <p class="cd-phase-sub" data-cd-sub>${isEnglishLang() ? PHASES[0].en : PHASES[0].jp}</p>
           <div class="cd-progress-track" aria-hidden="true">
             <div class="cd-progress-fill" data-cd-progress></div>
           </div>
@@ -1095,7 +1185,7 @@ async function startCentralDogmaPlayback(options = {}) {
     const p = PHASES[idx];
     if (!p) return;
     if (dom.phaseTitle) dom.phaseTitle.textContent = p.label;
-    if (dom.phaseSub) dom.phaseSub.textContent = p.jp;
+    if (dom.phaseSub) dom.phaseSub.textContent = isEnglishLang() ? p.en : p.jp;
     if (dom.codonChip) dom.codonChip.hidden = idx !== 1;
     if (dom.proteinBadge) {
       dom.proteinBadge.classList.toggle('is-lit', idx >= 2);

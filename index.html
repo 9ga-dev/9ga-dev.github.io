@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-theme="dark">
+<html lang="ja" data-theme="dark" data-channel="gfp">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,12 +9,24 @@
   <script>
     (function () {
       var theme = 'dark';
+      var channel = 'gfp';
+      var lang = 'ja';
       try {
         var saved = localStorage.getItem('dads-portfolio-theme');
         if (saved === 'light' || saved === 'dark') {
           theme = saved;
         }
+        var savedCh = localStorage.getItem('dads-portfolio-channel');
+        if (savedCh === 'gfp' || savedCh === 'cfp' || savedCh === 'mcherry' || savedCh === 'yfp') {
+          channel = savedCh;
+        }
+        var savedLang = localStorage.getItem('dads-portfolio-lang');
+        if (savedLang === 'ja' || savedLang === 'en') {
+          lang = savedLang;
+        }
         document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.setAttribute('data-channel', channel);
+        document.documentElement.setAttribute('lang', lang);
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var played = sessionStorage.getItem('central-dogma-intro-played') === '1';
         if (!reduced && !played) {
@@ -22,13 +34,15 @@
         }
       } catch (e) {
         document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.setAttribute('data-channel', channel);
+        document.documentElement.setAttribute('lang', lang);
       }
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=29">
+  <link rel="stylesheet" href="./styles.css?v=30">
 </head>
 <body id="top" data-central-dogma-autoplay>
   <!-- 背景演出レイヤー（ライト: 光学顕微鏡コースティクス / ダーク: 蛍光顕微鏡トポグラフィック等高線） -->
@@ -70,17 +84,17 @@
       <svg class="topo-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
         <defs>
           <radialGradient id="fluo-glow-1" cx="20%" cy="24%" r="42%">
-            <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.12"/>
+            <stop offset="0%" class="topo-glow-stop-1" stop-opacity="0.13"/>
             <stop offset="100%" stop-color="#070B14" stop-opacity="0"/>
           </radialGradient>
           <radialGradient id="fluo-glow-2" cx="82%" cy="68%" r="44%">
-            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.11"/>
+            <stop offset="0%" class="topo-glow-stop-2" stop-opacity="0.11"/>
             <stop offset="100%" stop-color="#070B14" stop-opacity="0"/>
           </radialGradient>
         </defs>
         <rect width="1440" height="900" fill="url(#fluo-glow-1)"/>
         <rect width="1440" height="900" fill="url(#fluo-glow-2)"/>
-        <g class="topo-drift-1" fill="none" stroke="#2DD4BF" stroke-width="1">
+        <g class="topo-drift-1" fill="none" stroke-width="1">
           <path stroke-opacity="0.14" d="M-120 180 C 90 110, 260 250, 460 190 C 670 130, 820 40, 1080 120 C 1270 180, 1380 100, 1560 150"/>
           <path stroke-opacity="0.11" d="M-120 250 C 120 175, 290 315, 510 245 C 710 180, 870 105, 1120 185 C 1300 240, 1400 175, 1560 220"/>
           <path stroke-opacity="0.09" d="M-120 330 C 150 250, 340 385, 560 315 C 760 250, 930 180, 1170 260 C 1330 315, 1420 260, 1560 300"/>
@@ -88,7 +102,7 @@
           <ellipse stroke-opacity="0.10" cx="290" cy="230" rx="250" ry="138"/>
           <ellipse stroke-opacity="0.07" cx="290" cy="230" rx="325" ry="185"/>
         </g>
-        <g class="topo-drift-2" fill="none" stroke="#38BDF8" stroke-width="1">
+        <g class="topo-drift-2" fill="none" stroke-width="1">
           <path stroke-opacity="0.13" d="M-100 620 C 160 540, 360 690, 620 600 C 860 520, 1060 660, 1320 570 C 1420 535, 1490 560, 1560 540"/>
           <path stroke-opacity="0.10" d="M-100 695 C 190 615, 390 760, 650 675 C 890 595, 1090 735, 1350 645 C 1440 615, 1500 635, 1560 620"/>
           <path stroke-opacity="0.08" d="M-100 770 C 210 695, 420 830, 680 750 C 920 675, 1120 805, 1380 725 C 1460 700, 1510 715, 1560 705"/>
@@ -101,7 +115,7 @@
   </div>
 
   <!-- キーボード操作向けスキップリンク -->
-  <a class="skip-link" href="#main-content">メインコンテンツへ移動</a>
+  <a class="skip-link" href="#main-content" data-i18n="common.skipToMain">メインコンテンツへ移動</a>
 
   <!-- スティッキー＆縮むピル型ヘッダー（Shrinking Header） -->
   <header class="site-header" id="site-header">
@@ -115,13 +129,14 @@
             aria-controls="mobile-drawer"
             aria-expanded="false"
             aria-label="メニューを開く"
+            data-i18n-aria="header.openMenu"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
               <path d="M4 6.5h16a1 1 0 1 1 0 2H4a1 1 0 1 1 0-2Zm0 4.5h16a1 1 0 1 1 0 2H4a1 1 0 1 1 0-2Zm0 4.5h16a1 1 0 1 1 0 2H4a1 1 0 1 1 0-2Z" fill="currentColor"/>
             </svg>
           </button>
 
-          <a class="site-logo" href="#top" aria-label="9ga-dev ポートフォリオの先頭へ戻る">
+          <a class="site-logo" href="#top" aria-label="9ga-dev ポートフォリオの先頭へ戻る" data-i18n-aria="header.logoHomeAria">
             <span class="site-logo-mark" aria-hidden="true">9</span>
             <span class="site-logo-text">
               <span class="site-logo-name">9ga-dev</span>
@@ -131,14 +146,14 @@
         </div>
 
         <!-- デスクトップ向け水平メニュー（ページ切替タブ: Profile / Lab） -->
-        <nav class="header-nav" aria-label="ページ切り替え">
+        <nav class="header-nav" aria-label="ページ切り替え" data-i18n-aria="header.pageSwitchAria">
           <ul class="nav-list page-switcher">
             <li><a class="nav-link page-tab is-active" href="./index.html" aria-current="page">Profile</a></li>
             <li><a class="nav-link page-tab" href="./lab.html">Lab</a></li>
           </ul>
         </nav>
 
-        <!-- ヘッダーユーティリティ（コマンドパレット・光学⇄蛍光テーマ切替・モバイルメニュー） -->
+        <!-- ヘッダーユーティリティ（検索・蛍光フィルターホイール・光学⇄蛍光・JP/EN） -->
         <div class="header-actions">
           <button
             type="button"
@@ -147,13 +162,88 @@
             aria-haspopup="dialog"
             aria-controls="command-dialog"
             data-tooltip="クイック移動・操作（Ctrl+K）"
+            data-i18n-tooltip="header.searchTooltip"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
               <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z" fill="currentColor"/>
             </svg>
-            <span class="action-label">検索</span>
+            <span class="action-label" data-i18n="header.search">検索</span>
             <kbd class="kbd-hint" aria-hidden="true">Ctrl K</kbd>
           </button>
+
+          <!-- 蛍光チャンネル切替（フィルターホイール） -->
+          <div class="filter-wheel-wrap" id="filter-wheel-wrap">
+            <button
+              type="button"
+              class="header-action-btn filter-wheel-btn has-tooltip"
+              id="filter-wheel-btn"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="filter-wheel-popover"
+              aria-label="蛍光フィルターチャンネルを切り替え"
+              data-i18n-aria="filter.buttonAria"
+              data-tooltip="蛍光フィルター切替（GFP / CFP / mCherry / YFP）"
+              data-i18n-tooltip="filter.tooltip"
+            >
+              <span class="filter-wheel-swatch" id="filter-wheel-swatch" aria-hidden="true"></span>
+              <span class="filter-wheel-code" id="filter-wheel-code">GFP</span>
+              <svg class="filter-wheel-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
+              </svg>
+            </button>
+
+            <div class="filter-wheel-popover" id="filter-wheel-popover" role="region" aria-label="蛍光フィルターホイール" data-i18n-aria="filter.popoverAria" hidden>
+              <div class="filter-wheel-pop-head">
+                <span class="filter-wheel-pop-title" data-i18n="filter.title">Filter Wheel</span>
+                <span class="filter-wheel-pop-mode" id="filter-wheel-wave-badge">Ex: 488 nm</span>
+              </div>
+              <div class="filter-wheel-list" role="radiogroup" aria-label="励起波長チャンネル" data-i18n-aria="filter.groupAria">
+                <button type="button" class="filter-wheel-item is-active" role="radio" aria-checked="true" data-channel-select="gfp" style="--fw-item-color:#34D399; --fw-item-rgb:52, 211, 153;">
+                  <span class="filter-wheel-item-left">
+                    <span class="filter-wheel-item-dot" aria-hidden="true"></span>
+                    <span class="filter-wheel-item-meta">
+                      <span class="filter-wheel-item-name">GFP</span>
+                      <span class="filter-wheel-item-wave" data-i18n="filter.gfpDesc">488 nm · グリーン</span>
+                    </span>
+                  </span>
+                  <svg class="filter-wheel-item-check" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z" fill="currentColor"/></svg>
+                </button>
+                <button type="button" class="filter-wheel-item" role="radio" aria-checked="false" data-channel-select="cfp" style="--fw-item-color:#38BDF8; --fw-item-rgb:56, 189, 248;">
+                  <span class="filter-wheel-item-left">
+                    <span class="filter-wheel-item-dot" aria-hidden="true"></span>
+                    <span class="filter-wheel-item-meta">
+                      <span class="filter-wheel-item-name">CFP</span>
+                      <span class="filter-wheel-item-wave" data-i18n="filter.cfpDesc">433 nm · シアン・ブルー</span>
+                    </span>
+                  </span>
+                  <svg class="filter-wheel-item-check" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z" fill="currentColor"/></svg>
+                </button>
+                <button type="button" class="filter-wheel-item" role="radio" aria-checked="false" data-channel-select="mcherry" style="--fw-item-color:#FB7185; --fw-item-rgb:251, 113, 133;">
+                  <span class="filter-wheel-item-left">
+                    <span class="filter-wheel-item-dot" aria-hidden="true"></span>
+                    <span class="filter-wheel-item-meta">
+                      <span class="filter-wheel-item-name">mCherry</span>
+                      <span class="filter-wheel-item-wave" data-i18n="filter.mcherryDesc">587 nm · マゼンタ・レッド</span>
+                    </span>
+                  </span>
+                  <svg class="filter-wheel-item-check" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z" fill="currentColor"/></svg>
+                </button>
+                <button type="button" class="filter-wheel-item" role="radio" aria-checked="false" data-channel-select="yfp" style="--fw-item-color:#FBBF24; --fw-item-rgb:251, 191, 36;">
+                  <span class="filter-wheel-item-left">
+                    <span class="filter-wheel-item-dot" aria-hidden="true"></span>
+                    <span class="filter-wheel-item-meta">
+                      <span class="filter-wheel-item-name">YFP</span>
+                      <span class="filter-wheel-item-wave" data-i18n="filter.yfpDesc">514 nm · イエロー・アンバー</span>
+                    </span>
+                  </span>
+                  <svg class="filter-wheel-item-check" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z" fill="currentColor"/></svg>
+                </button>
+              </div>
+              <p class="filter-wheel-pop-note" data-i18n="filter.opticalNote">
+                チャンネルを選択すると自動で蛍光モード（ダーク）に切り替わります。
+              </p>
+            </div>
+          </div>
 
           <button
             type="button"
@@ -162,6 +252,7 @@
             aria-pressed="true"
             aria-label="光学顕微鏡（ライト）へ切り替え"
             data-tooltip="光学顕微鏡 ⇄ 蛍光顕微鏡テーマ切替"
+            data-i18n-tooltip="header.themeTooltip"
           >
             <span class="theme-icon-wrap" aria-hidden="true">
               <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" focusable="false">
@@ -172,6 +263,19 @@
               </svg>
             </span>
             <span class="action-label" id="theme-toggle-label">光学</span>
+          </button>
+
+          <!-- 日英トグル（JP / EN） -->
+          <button
+            type="button"
+            class="header-action-btn lang-toggle-btn has-tooltip"
+            id="lang-toggle"
+            aria-label="Language: Switch to English (JP / EN)"
+            data-tooltip="表示言語切替（日本語 ⇄ English）"
+            data-i18n-tooltip="header.langTooltip"
+          >
+            <span class="lang-seg is-active" data-lang-seg="ja">JP</span>
+            <span class="lang-seg" data-lang-seg="en">EN</span>
           </button>
         </div>
       </div>
@@ -185,55 +289,78 @@
 
   <!-- スライドインドロワーメニュー（PC・モバイル共通） -->
   <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
-  <nav class="mobile-drawer" id="mobile-drawer" aria-label="メインメニュー" hidden>
+  <nav class="mobile-drawer" id="mobile-drawer" aria-label="メインメニュー" data-i18n-aria="drawer.navAria" hidden>
     <div class="drawer-header">
-      <span class="drawer-title">メニュー</span>
+      <span class="drawer-title" data-i18n="drawer.title">メニュー</span>
       <button
         type="button"
         class="drawer-close"
         id="drawer-close"
         aria-label="メニューを閉じる"
+        data-i18n-aria="drawer.closeAria"
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
           <path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z" fill="currentColor"/>
         </svg>
-        <span>閉じる</span>
+        <span data-i18n="common.close">閉じる</span>
       </button>
     </div>
 
-    <p class="drawer-section-label">ページ切り替え</p>
-    <div class="drawer-page-switch" role="navigation" aria-label="ページ切り替え">
+    <p class="drawer-section-label" data-i18n="drawer.pageSwitch">ページ切り替え</p>
+    <div class="drawer-page-switch" role="navigation" aria-label="ページ切り替え" data-i18n-aria="header.pageSwitchAria">
       <a class="drawer-page-tab is-active" href="./index.html" aria-current="page">Profile</a>
       <a class="drawer-page-tab" href="./lab.html">Lab</a>
     </div>
 
-    <p class="drawer-section-label">このページの目次</p>
+    <p class="drawer-section-label">Language</p>
+    <div class="drawer-lang-switch" role="group" aria-label="Language selection">
+      <button type="button" class="drawer-lang-btn is-active" data-lang-select="ja" aria-pressed="true">日本語 (JP)</button>
+      <button type="button" class="drawer-lang-btn" data-lang-select="en" aria-pressed="false">English (EN)</button>
+    </div>
+
+    <p class="drawer-section-label" data-i18n="drawer.filterLabel">蛍光フィルター</p>
+    <div class="drawer-channel-grid" role="group" aria-label="蛍光チャンネル選択" data-i18n-aria="filter.groupAria">
+      <button type="button" class="drawer-channel-btn is-active" data-channel-select="gfp" style="--fw-item-color:#34D399; --fw-item-rgb:52, 211, 153;">
+        <span class="filter-wheel-item-dot" aria-hidden="true"></span><span>GFP 488</span>
+      </button>
+      <button type="button" class="drawer-channel-btn" data-channel-select="cfp" style="--fw-item-color:#38BDF8; --fw-item-rgb:56, 189, 248;">
+        <span class="filter-wheel-item-dot" aria-hidden="true"></span><span>CFP 433</span>
+      </button>
+      <button type="button" class="drawer-channel-btn" data-channel-select="mcherry" style="--fw-item-color:#FB7185; --fw-item-rgb:251, 113, 133;">
+        <span class="filter-wheel-item-dot" aria-hidden="true"></span><span>mCherry</span>
+      </button>
+      <button type="button" class="drawer-channel-btn" data-channel-select="yfp" style="--fw-item-color:#FBBF24; --fw-item-rgb:251, 191, 36;">
+        <span class="filter-wheel-item-dot" aria-hidden="true"></span><span>YFP 514</span>
+      </button>
+    </div>
+
+    <p class="drawer-section-label" data-i18n="drawer.toc">このページの目次</p>
     <ul class="drawer-list">
-      <li><a class="drawer-link" href="#profile">自己紹介</a></li>
-      <li><a class="drawer-link" href="#projects">制作物（3D FPS / 2D RPG）</a></li>
-      <li><a class="drawer-link" href="#certifications">資格・教材</a></li>
-      <li><a class="drawer-link drawer-link-sub" href="#certifications-list">保有・学習中の資格</a></li>
-      <li><a class="drawer-link drawer-link-sub" href="#study-materials">使用している学習教材</a></li>
+      <li><a class="drawer-link" href="#profile" data-i18n="nav.profile">自己紹介</a></li>
+      <li><a class="drawer-link" href="#projects" data-i18n="drawer.projectsItem">制作物（3D FPS / 2D RPG）</a></li>
+      <li><a class="drawer-link" href="#certifications" data-i18n="nav.certifications">資格・教材</a></li>
+      <li><a class="drawer-link drawer-link-sub" href="#certifications-list" data-i18n="nav.certList">保有・学習中の資格</a></li>
+      <li><a class="drawer-link drawer-link-sub" href="#study-materials" data-i18n="nav.studyMaterials">使用している学習教材</a></li>
     </ul>
 
-    <p class="drawer-section-label">ページ・外部リンク</p>
+    <p class="drawer-section-label" data-i18n="drawer.externalLinks">ページ・外部リンク</p>
     <ul class="drawer-list">
-      <li><a class="drawer-link" href="./lab.html">Lab（Workstation / PCスペック）</a></li>
+      <li><a class="drawer-link" href="./lab.html" data-i18n="drawer.labLink">Lab（Workstation / PCスペック）</a></li>
       <li>
         <a class="drawer-link" href="https://github.com/9ga-dev" target="_blank" rel="noopener noreferrer">
-          <span>GitHub（9ga-dev）</span>
+          <span>GitHub (9ga-dev)</span>
           <svg class="icon-external" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
             <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" fill="currentColor"/>
           </svg>
-          <span class="visually-hidden">（新しいタブで開きます）</span>
+          <span class="visually-hidden" data-i18n="common.opensNewTab">（新しいタブで開きます）</span>
         </a>
       </li>
     </ul>
     <div class="drawer-utilities">
-      <button type="button" class="dads-btn dads-btn-secondary drawer-util-btn" id="drawer-cmd-btn">
+      <button type="button" class="dads-btn dads-btn-secondary drawer-util-btn" id="drawer-cmd-btn" data-i18n="drawer.openSearch">
         クイック検索を開く
       </button>
-      <button type="button" class="dads-btn dads-btn-secondary drawer-util-btn" id="drawer-copy-url-btn">
+      <button type="button" class="dads-btn dads-btn-secondary drawer-util-btn" id="drawer-copy-url-btn" data-i18n="drawer.copyUrl">
         このサイトのURLをコピー
       </button>
     </div>
@@ -252,10 +379,10 @@
               </a>
             </li>
             <li>
-              <a class="breadcrumb-link" href="#top">個人ポートフォリオ</a>
+              <a class="breadcrumb-link" href="#top" data-i18n="bc.portfolio">個人ポートフォリオ</a>
             </li>
             <li class="breadcrumb-current-item" aria-current="page">
-              <a class="breadcrumb-current-link" id="bc-current-link" href="#profile">自己紹介</a>
+              <a class="breadcrumb-current-link" id="bc-current-link" href="#profile" data-i18n="nav.profile">自己紹介</a>
             </li>
           </ol>
         </nav>
@@ -267,7 +394,7 @@
           <h1 class="page-title">9ga-dev</h1>
         </hgroup>
 
-        <p class="page-lead">
+        <p class="page-lead" data-i18n="hero.lead">
           学割700円台で使える Gemini Pro（Antigravity）で様々なスクリプトやゲームを作成しており、その記録をまとめています。
         </p>
 
@@ -277,6 +404,7 @@
             class="copy-btn"
             data-copy-text="https://9ga-dev.github.io/"
             data-copy-label="サイトURL"
+            data-i18n-copy-label="copy.siteUrlLabel"
           >
             <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
               <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z" fill="currentColor"/>
@@ -284,15 +412,15 @@
             <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
               <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z" fill="currentColor"/>
             </svg>
-            <span class="copy-btn-text">サイトURLをコピー</span>
+            <span class="copy-btn-text" data-i18n="hero.copySiteUrl">サイトURLをコピー</span>
           </button>
 
           <a class="hero-text-link" href="https://github.com/9ga-dev" target="_blank" rel="noopener noreferrer">
-            <span>GitHub プロフィール</span>
+            <span data-i18n="hero.githubProfile">GitHub プロフィール</span>
             <svg class="icon-external" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
               <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" fill="currentColor"/>
             </svg>
-            <span class="visually-hidden">（新しいタブで開きます）</span>
+            <span class="visually-hidden" data-i18n="common.opensNewTab">（新しいタブで開きます）</span>
           </a>
         </div>
       </div>
@@ -300,31 +428,31 @@
 
     <!-- 2カラムメイン領域（PC: 左固定INDEX＋右側メインカラム / 960px未満: 1カラム） -->
     <div class="page-shell">
-      <aside class="sidebar-index" aria-label="ページ内目次">
+      <aside class="sidebar-index" aria-label="ページ内目次" data-i18n-aria="sidebar.aria">
         <nav class="index-card glass-surface" aria-labelledby="sidebar-index-heading">
           <p class="index-card-kicker" aria-hidden="true">INDEX</p>
-          <p id="sidebar-index-heading" class="index-card-heading">このページの目次</p>
+          <p id="sidebar-index-heading" class="index-card-heading" data-i18n="sidebar.heading">このページの目次</p>
           <ul class="index-list">
             <li>
-              <a class="index-link is-active" href="#profile" data-spy-target="profile" aria-current="location">自己紹介</a>
+              <a class="index-link is-active" href="#profile" data-spy-target="profile" aria-current="location" data-i18n="nav.profile">自己紹介</a>
             </li>
             <li>
-              <a class="index-link" href="#projects" data-spy-target="projects">制作物</a>
+              <a class="index-link" href="#projects" data-spy-target="projects" data-i18n="nav.projects">制作物</a>
             </li>
             <li>
-              <a class="index-link" href="#certifications" data-spy-target="certifications">資格・教材</a>
+              <a class="index-link" href="#certifications" data-spy-target="certifications" data-i18n="nav.certifications">資格・教材</a>
               <ul class="index-sublist">
                 <li>
-                  <a class="index-link index-sublink" href="#certifications-list" data-spy-target="certifications-list">保有資格</a>
+                  <a class="index-link index-sublink" href="#certifications-list" data-spy-target="certifications-list" data-i18n="nav.certShort">保有資格</a>
                 </li>
                 <li>
-                  <a class="index-link index-sublink" href="#study-materials" data-spy-target="study-materials">資格勉強で使った教材</a>
+                  <a class="index-link index-sublink" href="#study-materials" data-spy-target="study-materials" data-i18n="nav.studyHeading">資格勉強で使った教材</a>
                 </li>
               </ul>
             </li>
           </ul>
           <div class="index-card-footer">
-            <a class="index-top-link" href="#top">ページの先頭へ戻る</a>
+            <a class="index-top-link" href="#top" data-i18n="common.backToTop">ページの先頭へ戻る</a>
           </div>
         </nav>
       </aside>
@@ -333,18 +461,18 @@
         <!-- 1. 自己紹介（Profile） -->
         <section id="profile" class="content-section reveal" aria-labelledby="heading-profile">
           <h2 id="heading-profile" class="section-heading">
-            <span class="section-heading-text">自己紹介</span>
+            <span class="section-heading-text" data-i18n="nav.profile">自己紹介</span>
             <span class="section-heading-sub">Profile</span>
           </h2>
 
           <div class="profile-panel glass-surface">
-            <p class="body-text">
+            <p class="body-text" data-i18n-html="profile.bio">
               大学では <em>in silico</em>（計算科学・シミュレーション）系の分野を専攻しています。就職後は事業会社の財務管理部門に配属予定のため、実務の効率化を見据えて AIエージェント を活用しながらスクリプト作成や自動化を学習中です。
             </p>
 
             <dl class="dads-dl">
               <div class="dads-dl-row">
-                <dt>ハンドルネーム</dt>
+                <dt data-i18n="profile.handleLabel">ハンドルネーム</dt>
                 <dd class="dd-with-action">
                   <code class="inline-code">9ga-dev</code>
                   <button
@@ -352,6 +480,7 @@
                     class="copy-btn copy-btn-inline"
                     data-copy-text="9ga-dev"
                     data-copy-label="ハンドルネーム"
+                    data-i18n-copy-label="copy.handleLabel"
                   >
                     <svg class="icon-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                       <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z" fill="currentColor"/>
@@ -359,23 +488,23 @@
                     <svg class="icon-check" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                       <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z" fill="currentColor"/>
                     </svg>
-                    <span class="copy-btn-text">コピー</span>
+                    <span class="copy-btn-text" data-i18n="common.copy">コピー</span>
                   </button>
                 </dd>
               </div>
               <div class="dads-dl-row">
-                <dt>大学での専攻</dt>
-                <dd><em>in silico</em>（計算科学・シミュレーション）系分野</dd>
+                <dt data-i18n="profile.majorLabel">大学での専攻</dt>
+                <dd data-i18n-html="profile.majorValue"><em>in silico</em>（計算科学・シミュレーション）系分野</dd>
               </div>
               <div class="dads-dl-row">
-                <dt>今後の予定・関心</dt>
-                <dd>事業会社の財務管理部門へ配属予定。AIエージェントを活用した業務スクリプト作成・自動化を学習中</dd>
+                <dt data-i18n="profile.focusLabel">今後の予定・関心</dt>
+                <dd data-i18n="profile.focusValue">事業会社の財務管理部門へ配属予定。AIエージェントを活用した業務スクリプト作成・自動化を学習中</dd>
               </div>
             </dl>
           </div>
 
           <div class="subsection">
-            <h3 class="subsection-heading">技術スタック</h3>
+            <h3 class="subsection-heading" data-i18n="profile.stackHeading">技術スタック</h3>
             <ul class="chip-list" aria-label="技術スタック一覧">
               <li class="chip-label">Python</li>
               <li class="chip-label">Java</li>
@@ -411,11 +540,11 @@
         <section id="projects" class="content-section focus-section" aria-labelledby="heading-projects">
           <div class="reveal">
             <h2 id="heading-projects" class="section-heading">
-              <span class="section-heading-text">制作物</span>
+              <span class="section-heading-text" data-i18n="nav.projects">制作物</span>
               <span class="section-heading-sub">Projects</span>
             </h2>
 
-            <p class="section-intro">
+            <p class="section-intro" data-i18n="projects.intro">
               個人で制作・学習しているブラウザゲーム、自動化ツール、ゲームModの概要です。各カードから技術的な補足や詳細パネルも確認できます。
             </p>
           </div>
@@ -450,6 +579,7 @@
                     aria-selected="false"
                     aria-controls="proj-slide-1"
                     data-slide-to="1"
+                    data-i18n="projects.tabRpg"
                   >
                     2D: 生化学RPG
                   </button>
@@ -496,8 +626,8 @@
                   >
                     <div class="proj-slide-inner">
                       <div class="proj-slide-meta-head">
-                        <p class="card-category">3D FPS / ブラウザゲーム</p>
-                        <h3 class="card-title">Sky Town: Dragon Raid（天空の古龍討伐 3D FPS）</h3>
+                        <p class="card-category" data-i18n="projects.skyCategory">3D FPS / ブラウザゲーム</p>
+                        <h3 class="card-title" data-i18n="projects.skyTitle">Sky Town: Dragon Raid（天空の古龍討伐 3D FPS）</h3>
                       </div>
 
                       <!-- 初期表示：Facade プレビュー（iframe はクリック時まで生成しない） -->
@@ -521,7 +651,7 @@
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                               <path d="M8 5.14v14l11-7-11-7Z" fill="currentColor"/>
                             </svg>
-                            <span>ゲームを起動する</span>
+                            <span data-i18n="projects.launchGame">ゲームを起動する</span>
                           </button>
                         </div>
                       </div>
@@ -531,7 +661,7 @@
                         <div class="proj-facade-toolbar">
                           <div class="proj-facade-status">
                             <span class="proj-facade-live-dot" aria-hidden="true"></span>
-                            <span>Sky Town: Dragon Raid 起動中（画面クリックでFPS操作 / ESCでポーズ）</span>
+                            <span data-i18n="projects.skyRunning">Sky Town: Dragon Raid 起動中（画面クリックでFPS操作 / ESCでポーズ）</span>
                           </div>
                           <div class="proj-facade-toolbar-actions">
                             <a
@@ -540,13 +670,14 @@
                               target="_blank"
                               rel="noopener noreferrer"
                             >
-                              別タブで開く
-                              <span class="visually-hidden">（新しいタブで開きます）</span>
+                              <span data-i18n="projects.openNewTab">別タブで開く</span>
+                              <span class="visually-hidden" data-i18n="common.opensNewTab">（新しいタブで開きます）</span>
                             </a>
                             <button
                               type="button"
                               class="dads-btn dads-btn-primary proj-facade-ctrl-btn"
                               data-game-close="sky-town"
+                              data-i18n="projects.closeGame"
                             >
                               ゲームを閉じる（メモリ解放）
                             </button>
@@ -555,7 +686,7 @@
                         <div class="proj-facade-stage" data-facade-stage></div>
                       </div>
 
-                      <p class="proj-slide-desc">
+                      <p class="proj-slide-desc" data-i18n="projects.skyDesc">
                         ギリシャのメテオラやイタリアのチヴィタをモチーフにした天空の町を舞台に、弓矢と風の跳躍（立体機動）で古龍に挑む3D FPS。柔らかい丸ゴシックGUIと精密な弓の引き絞りモーション、炎のエフェクトを実装。
                       </p>
 
@@ -564,7 +695,7 @@
                         <li class="chip-label">TypeScript</li>
                         <li class="chip-label">Vite</li>
                         <li class="chip-label">3D FPS</li>
-                        <li class="chip-label">PC・タッチ対応</li>
+                        <li class="chip-label" data-i18n="projects.tagPcTouch">PC・タッチ対応</li>
                         <li class="chip-label">GitHub Pages</li>
                       </ul>
 
@@ -577,7 +708,7 @@
                           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                             <path d="M8 5.14v14l11-7-11-7Z" fill="currentColor"/>
                           </svg>
-                          <span>ゲームを起動する</span>
+                          <span data-i18n="projects.launchGame">ゲームを起動する</span>
                         </button>
                         <a
                           class="dads-btn dads-btn-secondary proj-pill-btn"
@@ -585,11 +716,11 @@
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          <span>別タブでフルスクリーンで開く</span>
+                          <span data-i18n="projects.openFullscreen">別タブでフルスクリーンで開く</span>
                           <svg class="icon-external" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                             <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" fill="currentColor"/>
                           </svg>
-                          <span class="visually-hidden">（新しいタブで開きます）</span>
+                          <span class="visually-hidden" data-i18n="common.opensNewTab">（新しいタブで開きます）</span>
                         </a>
                         <a
                           class="proj-code-link"
@@ -597,11 +728,11 @@
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          <span>GitHubでコードを見る</span>
+                          <span data-i18n="projects.viewCode">GitHubでコードを見る</span>
                           <svg class="icon-external" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                             <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" fill="currentColor"/>
                           </svg>
-                          <span class="visually-hidden">（新しいタブで開きます）</span>
+                          <span class="visually-hidden" data-i18n="common.opensNewTab">（新しいタブで開きます）</span>
                         </a>
                       </div>
                     </div>
@@ -620,8 +751,8 @@
                   >
                     <div class="proj-slide-inner">
                       <div class="proj-slide-meta-head">
-                        <p class="card-category">Webアプリ / ブラウザゲーム</p>
-                        <h3 class="card-title">2D生化学RPG（ブラウザゲーム）</h3>
+                        <p class="card-category" data-i18n="projects.rpgCategory">Webアプリ / ブラウザゲーム</p>
+                        <h3 class="card-title" data-i18n="projects.rpgTitle">2D生化学RPG（ブラウザゲーム）</h3>
                       </div>
 
                       <!-- 初期表示：Facade プレビュー（iframe はクリック時まで生成しない） -->
@@ -654,8 +785,8 @@
                             </svg>
                             <div class="proj-rpg-art-copy">
                               <span class="proj-rpg-kicker">BIOCHEMISTRY 2D RPG DEMO</span>
-                              <p class="proj-rpg-title">2D生化学RPG</p>
-                              <p class="proj-rpg-sub">生化学の知識 × ブラウザRPGプロトタイプ</p>
+                              <p class="proj-rpg-title" data-i18n="projects.rpgArtTitle">2D生化学RPG</p>
+                              <p class="proj-rpg-sub" data-i18n="projects.rpgArtSub">生化学の知識 × ブラウザRPGプロトタイプ</p>
                             </div>
                           </div>
                           <span class="proj-facade-badge">JavaScript · HTML / CSS · Click to Play</span>
@@ -668,7 +799,7 @@
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                               <path d="M8 5.14v14l11-7-11-7Z" fill="currentColor"/>
                             </svg>
-                            <span>ゲームを起動する</span>
+                            <span data-i18n="projects.launchGame">ゲームを起動する</span>
                           </button>
                         </div>
                       </div>
@@ -678,7 +809,7 @@
                         <div class="proj-facade-toolbar">
                           <div class="proj-facade-status">
                             <span class="proj-facade-live-dot" aria-hidden="true"></span>
-                            <span>2D生化学RPG 起動中</span>
+                            <span data-i18n="projects.rpgRunning">2D生化学RPG 起動中</span>
                           </div>
                           <div class="proj-facade-toolbar-actions">
                             <a
@@ -687,13 +818,14 @@
                               target="_blank"
                               rel="noopener noreferrer"
                             >
-                              別タブで開く
-                              <span class="visually-hidden">（新しいタブで開きます）</span>
+                              <span data-i18n="projects.openNewTab">別タブで開く</span>
+                              <span class="visually-hidden" data-i18n="common.opensNewTab">（新しいタブで開きます）</span>
                             </a>
                             <button
                               type="button"
                               class="dads-btn dads-btn-primary proj-facade-ctrl-btn"
                               data-game-close="rpg"
+                              data-i18n="projects.closeGame"
                             >
                               ゲームを閉じる（メモリ解放）
                             </button>
@@ -702,7 +834,7 @@
                         <div class="proj-facade-stage" data-facade-stage></div>
                       </div>
 
-                      <p class="proj-slide-desc">
+                      <p class="proj-slide-desc" data-i18n="projects.rpgDesc">
                         生化学のテーマを取り入れて制作した、ブラウザ上でそのまま動作する2D RPGのデモ作品です。環境構築不要ですぐに遊べる構成にし、画面上の情報が見やすく整理されるようUIと操作性を調整しました。
                       </p>
 
@@ -711,7 +843,7 @@
                         <li class="chip-label">HTML</li>
                         <li class="chip-label">CSS</li>
                         <li class="chip-label">2D RPG</li>
-                        <li class="chip-label">生化学</li>
+                        <li class="chip-label" data-i18n="projects.tagBiochem">生化学</li>
                         <li class="chip-label">GitHub Pages</li>
                       </ul>
 
@@ -720,10 +852,10 @@
                           <svg class="disclosure-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                             <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
                           </svg>
-                          <span>制作背景・今後の予定</span>
+                          <span data-i18n="projects.rpgDisclosureTitle">制作背景・今後の予定</span>
                         </summary>
                         <div class="disclosure-body">
-                          <p>
+                          <p data-i18n="projects.rpgDisclosureBody">
                             大学の学習分野である生化学の知識を遊びながら触れられる形に落とし込んだ試作デモです。今後はイベントやバランス調整の追加を予定しています。
                           </p>
                         </div>
@@ -738,7 +870,7 @@
                           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                             <path d="M8 5.14v14l11-7-11-7Z" fill="currentColor"/>
                           </svg>
-                          <span>ゲームを起動する</span>
+                          <span data-i18n="projects.launchGame">ゲームを起動する</span>
                         </button>
                         <a
                           class="dads-btn dads-btn-secondary proj-pill-btn"
@@ -746,17 +878,18 @@
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          <span>別タブでフルスクリーンで開く</span>
+                          <span data-i18n="projects.openFullscreen">別タブでフルスクリーンで開く</span>
                           <svg class="icon-external" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                             <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" fill="currentColor"/>
                           </svg>
-                          <span class="visually-hidden">（新しいタブで開きます）</span>
+                          <span class="visually-hidden" data-i18n="common.opensNewTab">（新しいタブで開きます）</span>
                         </a>
                         <button
                           type="button"
                           class="dads-btn dads-btn-secondary proj-pill-btn"
                           data-project-id="rpg"
                           aria-haspopup="dialog"
+                          data-i18n="projects.detailsUrl"
                         >
                           詳細・URL
                         </button>
@@ -784,27 +917,27 @@
                     aria-current="false"
                   ></button>
                 </div>
-                <p class="proj-carousel-hint">タブ・左右ボタン・横スワイプで切替（切替時に起動中のゲームは自動終了してメモリ解放）</p>
+                <p class="proj-carousel-hint" data-i18n="projects.carouselHint">タブ・左右ボタン・横スワイプで切替（切替時に起動中のゲームは自動終了してメモリ解放）</p>
               </div>
             </article>
 
             <!-- カード2：業務・日常の自動化スクリプト -->
             <article class="dads-card glass-surface holo-card reveal">
               <div class="card-main">
-                <p class="card-category">業務効率化 / 自動化ツール</p>
-                <h3 class="card-title">業務・日常の自動化スクリプト</h3>
+                <p class="card-category" data-i18n="projects.autoCategory">業務効率化 / 自動化ツール</p>
+                <h3 class="card-title" data-i18n="projects.autoTitle">業務・日常の自動化スクリプト</h3>
                 <dl class="card-dl">
                   <div class="card-dl-item">
-                    <dt>概要</dt>
-                    <dd>Google Apps Script（GAS）と Discord Webhook を用いて、YouTube の通知を Discord に表示するスクリプトを作成しました。</dd>
+                    <dt data-i18n="projects.dlOverview">概要</dt>
+                    <dd data-i18n="projects.autoOverview">Google Apps Script（GAS）と Discord Webhook を用いて、YouTube の通知を Discord に表示するスクリプトを作成しました。</dd>
                   </div>
                   <div class="card-dl-item">
-                    <dt>使用技術</dt>
-                    <dd>Google Apps Script (GAS) / Google スプレッドシート / Discord Webhook</dd>
+                    <dt data-i18n="projects.dlTech">使用技術</dt>
+                    <dd data-i18n="projects.autoTech">Google Apps Script (GAS) / Google スプレッドシート / Discord Webhook</dd>
                   </div>
                   <div class="card-dl-item">
-                    <dt>工夫した点</dt>
-                    <dd>スプレッドシートで通知の欲しい YouTuber を手動で登録・管理できるように設計しました。</dd>
+                    <dt data-i18n="projects.dlHighlight">工夫した点</dt>
+                    <dd data-i18n="projects.autoHighlight">スプレッドシートで通知の欲しい YouTuber を手動で登録・管理できるように設計しました。</dd>
                   </div>
                 </dl>
 
@@ -813,10 +946,10 @@
                     <svg class="disclosure-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                       <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
                     </svg>
-                    <span>実務への応用メモ</span>
+                    <span data-i18n="projects.autoDisclosureTitle">実務への応用メモ</span>
                   </summary>
                   <div class="disclosure-body">
-                    <p>
+                    <p data-i18n="projects.autoDisclosureBody">
                       財務管理部門での定型集計・リマインド・ファイル整理の自動化を想定し、エラー時に気づきやすい通知設計と設定の分離を重視しています。
                     </p>
                   </div>
@@ -828,6 +961,7 @@
                   class="dads-btn dads-btn-secondary"
                   data-project-id="automation"
                   aria-haspopup="dialog"
+                  data-i18n="projects.detailsNotes"
                 >
                   構成・補足
                 </button>
@@ -837,20 +971,20 @@
             <!-- カード3：Minecraft Mod 開発 -->
             <article class="dads-card glass-surface holo-card reveal">
               <div class="card-main">
-                <p class="card-category">ゲームMod / Java</p>
-                <h3 class="card-title">Minecraft Mod 開発（Fabric / Java）</h3>
+                <p class="card-category" data-i18n="projects.mcCategory">ゲームMod / Java</p>
+                <h3 class="card-title" data-i18n="projects.mcTitle">Minecraft Mod 開発（Fabric / Java）</h3>
                 <dl class="card-dl">
                   <div class="card-dl-item">
-                    <dt>概要</dt>
-                    <dd>プレイ中に欲しいと感じた補助機能や、画面上のHUD表示などを Java で自作している個人開発です。</dd>
+                    <dt data-i18n="projects.dlOverview">概要</dt>
+                    <dd data-i18n="projects.mcOverview">プレイ中に欲しいと感じた補助機能や、画面上のHUD表示などを Java で自作している個人開発です。</dd>
                   </div>
                   <div class="card-dl-item">
-                    <dt>使用技術</dt>
+                    <dt data-i18n="projects.dlTech">使用技術</dt>
                     <dd>Java / Fabric</dd>
                   </div>
                   <div class="card-dl-item">
-                    <dt>工夫した点</dt>
-                    <dd>ゲーム本体の視界や操作感を妨げないよう、必要な情報だけを分かりやすく配置するHUD設計を心がけました。</dd>
+                    <dt data-i18n="projects.dlHighlight">工夫した点</dt>
+                    <dd data-i18n="projects.mcHighlight">ゲーム本体の視界や操作感を妨げないよう、必要な情報だけを分かりやすく配置するHUD設計を心がけました。</dd>
                   </div>
                 </dl>
 
@@ -859,10 +993,10 @@
                     <svg class="disclosure-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                       <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z" fill="currentColor"/>
                     </svg>
-                    <span>設計上の意識ポイント</span>
+                    <span data-i18n="projects.mcDisclosureTitle">設計上の意識ポイント</span>
                   </summary>
                   <div class="disclosure-body">
-                    <p>
+                    <p data-i18n="projects.mcDisclosureBody">
                       バニラ環境との違和感を減らしつつ、Fabric のイベント仕組みに沿って軽量に動作するクライアント側機能の実装に取り組んでいます。
                     </p>
                   </div>
@@ -874,6 +1008,7 @@
                   class="dads-btn dads-btn-secondary"
                   data-project-id="minecraft"
                   aria-haspopup="dialog"
+                  data-i18n="projects.detailsNotes"
                 >
                   構成・補足
                 </button>
@@ -904,41 +1039,41 @@
         <!-- 3. 資格・教材（Certifications & Study Materials） -->
         <section id="certifications" class="content-section focus-section" aria-labelledby="heading-certifications">
           <h2 id="heading-certifications" class="section-heading">
-            <span class="section-heading-text">資格・教材</span>
+            <span class="section-heading-text" data-i18n="nav.certifications">資格・教材</span>
             <span class="section-heading-sub">Certifications &amp; Study Materials</span>
           </h2>
 
           <!-- 保有資格一覧（DADS テーブル） -->
           <div id="certifications-list" class="subsection">
-            <h3 class="subsection-heading">保有資格</h3>
+            <h3 class="subsection-heading" data-i18n="nav.certShort">保有資格</h3>
             <div class="table-wrapper glass-surface" role="region" aria-label="保有資格一覧" tabindex="0">
               <table class="dads-table">
                 <thead>
                   <tr>
-                    <th scope="col">資格名</th>
-                    <th scope="col">分野</th>
+                    <th scope="col" data-i18n="certs.colName">資格名</th>
+                    <th scope="col" data-i18n="certs.colField">分野</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td>日商簿記 2級</td>
-                    <td>簿記・会計</td>
+                    <td data-i18n="certs.boki2">日商簿記 2級</td>
+                    <td data-i18n="certs.fieldAccounting">簿記・会計</td>
                   </tr>
                   <tr>
-                    <td>統計検定 2級</td>
-                    <td>統計・データ分析</td>
+                    <td data-i18n="certs.stat2">統計検定 2級</td>
+                    <td data-i18n="certs.fieldStats">統計・データ分析</td>
                   </tr>
                   <tr>
-                    <td>統計検定 3級</td>
-                    <td>統計・データ分析</td>
+                    <td data-i18n="certs.stat3">統計検定 3級</td>
+                    <td data-i18n="certs.fieldStats">統計・データ分析</td>
                   </tr>
                   <tr>
-                    <td>ITパスポート</td>
-                    <td>IT基礎</td>
+                    <td data-i18n="certs.itp">ITパスポート</td>
+                    <td data-i18n="certs.fieldIt">IT基礎</td>
                   </tr>
                   <tr>
                     <td>MOS Excel 365 Expert</td>
-                    <td>表計算・実務</td>
+                    <td data-i18n="certs.fieldExcel">表計算・実務</td>
                   </tr>
                 </tbody>
               </table>
@@ -949,8 +1084,8 @@
           <div id="study-materials" class="subsection">
             <div class="study-header-bar">
               <div>
-                <h3 class="subsection-heading">資格勉強で使った教材</h3>
-                <p class="section-intro study-intro">
+                <h3 class="subsection-heading" data-i18n="nav.studyHeading">資格勉強で使った教材</h3>
+                <p class="section-intro study-intro" data-i18n="certs.studyIntro">
                   ステータスで絞り込み、各カードをクリックして使用した講義・テキスト・問題集を確認できます。
                 </p>
               </div>
@@ -958,13 +1093,13 @@
               <!-- ステータスフィルタータブ（FLIP アニメーション連動） -->
               <div class="filter-tabs" role="group" aria-label="資格ステータスで絞り込み">
                 <button type="button" class="filter-tab is-active" data-filter="all" aria-pressed="true">
-                  すべて <span class="filter-count">6</span>
+                  <span data-i18n="certs.filterAll">すべて</span> <span class="filter-count">6</span>
                 </button>
                 <button type="button" class="filter-tab" data-filter="acquired" aria-pressed="false">
-                  取得済み <span class="filter-count">5</span>
+                  <span data-i18n="certs.filterAcquired">取得済み</span> <span class="filter-count">5</span>
                 </button>
                 <button type="button" class="filter-tab" data-filter="studying" aria-pressed="false">
-                  勉強中 <span class="filter-count">1</span>
+                  <span data-i18n="certs.filterStudying">勉強中</span> <span class="filter-count">1</span>
                 </button>
               </div>
             </div>
@@ -980,22 +1115,22 @@
                       </svg>
                     </span>
                     <span class="accordion-heading-wrap">
-                      <span class="accordion-title">日商簿記 1級</span>
-                      <span class="status-badge status-badge-studying">勉強中</span>
+                      <span class="accordion-title" data-i18n="certs.boki1">日商簿記 1級</span>
+                      <span class="status-badge status-badge-studying" data-i18n="certs.filterStudying">勉強中</span>
                     </span>
                   </summary>
                   <div class="dads-accordion-body">
                     <dl class="study-dl">
                       <div class="study-dl-row">
-                        <dt>講義・教材</dt>
+                        <dt data-i18n="certs.dtLectures">講義・教材</dt>
                         <dd>CPAラーニング（日商簿記1級 商業簿記・工業簿記）</dd>
                       </div>
                       <div class="study-dl-row">
-                        <dt>テキスト・問題集</dt>
+                        <dt data-i18n="certs.dtTextbooks">テキスト・問題集</dt>
                         <dd>みんなが欲しかった！簿記の教科書・問題集 日商1級（商業簿記・会計学 1〜3／工業簿記・原価計算 1〜3）</dd>
                       </div>
                       <div class="study-dl-row">
-                        <dt>演習・理論</dt>
+                        <dt data-i18n="certs.dtPracticeTheory">演習・理論</dt>
                         <dd>
                           <ul class="dads-bullet-list">
                             <li>合格するための過去問題集 日商簿記1級</li>
@@ -1019,22 +1154,22 @@
                       </svg>
                     </span>
                     <span class="accordion-heading-wrap">
-                      <span class="accordion-title">日商簿記 2級</span>
-                      <span class="status-badge status-badge-acquired">取得済み</span>
+                      <span class="accordion-title" data-i18n="certs.boki2">日商簿記 2級</span>
+                      <span class="status-badge status-badge-acquired" data-i18n="certs.filterAcquired">取得済み</span>
                     </span>
                   </summary>
                   <div class="dads-accordion-body">
                     <dl class="study-dl">
                       <div class="study-dl-row">
-                        <dt>動画講義</dt>
+                        <dt data-i18n="certs.dtVideo">動画講義</dt>
                         <dd>ふくしままさゆき（YouTube）</dd>
                       </div>
                       <div class="study-dl-row">
-                        <dt>テキスト・問題集</dt>
+                        <dt data-i18n="certs.dtTextbooks">テキスト・問題集</dt>
                         <dd>みんなが欲しかった！簿記の教科書・問題集 日商2級（商業簿記・工業簿記）</dd>
                       </div>
                       <div class="study-dl-row">
-                        <dt>演習・仕訳</dt>
+                        <dt data-i18n="certs.dtPracticeJournal">演習・仕訳</dt>
                         <dd>
                           <ul class="dads-bullet-list">
                             <li>合格するための本試験問題集 日商簿記2級</li>
@@ -1057,14 +1192,14 @@
                       </svg>
                     </span>
                     <span class="accordion-heading-wrap">
-                      <span class="accordion-title">統計検定 2級</span>
-                      <span class="status-badge status-badge-acquired">取得済み</span>
+                      <span class="accordion-title" data-i18n="certs.stat2">統計検定 2級</span>
+                      <span class="status-badge status-badge-acquired" data-i18n="certs.filterAcquired">取得済み</span>
                     </span>
                   </summary>
                   <div class="dads-accordion-body">
                     <dl class="study-dl">
                       <div class="study-dl-row">
-                        <dt>テキスト</dt>
+                        <dt data-i18n="certs.dtText">テキスト</dt>
                         <dd>
                           <ul class="dads-bullet-list">
                             <li>統計学基礎（日本統計学会公式認定）</li>
@@ -1074,7 +1209,7 @@
                         </dd>
                       </div>
                       <div class="study-dl-row">
-                        <dt>問題集</dt>
+                        <dt data-i18n="certs.dtWorkbook">問題集</dt>
                         <dd>統計検定2級 公式問題集（2012-2014 / 2015-2017 / 2018-2021）</dd>
                       </div>
                     </dl>
@@ -1092,18 +1227,18 @@
                       </svg>
                     </span>
                     <span class="accordion-heading-wrap">
-                      <span class="accordion-title">統計検定 3級</span>
-                      <span class="status-badge status-badge-acquired">取得済み</span>
+                      <span class="accordion-title" data-i18n="certs.stat3">統計検定 3級</span>
+                      <span class="status-badge status-badge-acquired" data-i18n="certs.filterAcquired">取得済み</span>
                     </span>
                   </summary>
                   <div class="dads-accordion-body">
                     <dl class="study-dl">
                       <div class="study-dl-row">
-                        <dt>テキスト</dt>
+                        <dt data-i18n="certs.dtText">テキスト</dt>
                         <dd>データの分析（日本統計学会公式認定）</dd>
                       </div>
                       <div class="study-dl-row">
-                        <dt>問題集</dt>
+                        <dt data-i18n="certs.dtWorkbook">問題集</dt>
                         <dd>統計検定3級・4級 公式問題集（CBT対応版）</dd>
                       </div>
                     </dl>
@@ -1121,18 +1256,18 @@
                       </svg>
                     </span>
                     <span class="accordion-heading-wrap">
-                      <span class="accordion-title">ITパスポート</span>
-                      <span class="status-badge status-badge-acquired">取得済み</span>
+                      <span class="accordion-title" data-i18n="certs.itp">ITパスポート</span>
+                      <span class="status-badge status-badge-acquired" data-i18n="certs.filterAcquired">取得済み</span>
                     </span>
                   </summary>
                   <div class="dads-accordion-body">
                     <dl class="study-dl">
                       <div class="study-dl-row">
-                        <dt>テキスト</dt>
+                        <dt data-i18n="certs.dtText">テキスト</dt>
                         <dd>いちばんやさしい ITパスポート 絶対合格の教科書＋出る順問題集</dd>
                       </div>
                       <div class="study-dl-row">
-                        <dt>動画講義</dt>
+                        <dt data-i18n="certs.dtVideo">動画講義</dt>
                         <dd>ITすきま教室（YouTube）</dd>
                       </div>
                     </dl>
@@ -1151,13 +1286,13 @@
                     </span>
                     <span class="accordion-heading-wrap">
                       <span class="accordion-title">MOS Excel 365 Expert</span>
-                      <span class="status-badge status-badge-acquired">取得済み</span>
+                      <span class="status-badge status-badge-acquired" data-i18n="certs.filterAcquired">取得済み</span>
                     </span>
                   </summary>
                   <div class="dads-accordion-body">
                     <dl class="study-dl">
                       <div class="study-dl-row">
-                        <dt>テキスト・問題集</dt>
+                        <dt data-i18n="certs.dtTextbooks">テキスト・問題集</dt>
                         <dd>よくわかるマスター MOS Excel 365 Expert 対策テキスト＆問題集（富士通ラーニングメディア）</dd>
                       </div>
                     </dl>
@@ -1175,16 +1310,16 @@
   <footer class="site-footer">
     <div class="footer-container footer-inner">
       <div class="footer-top">
-        <a class="footer-link" href="#top">ページの先頭へ戻る</a>
-        <a class="footer-link" href="./lab.html">Lab（Workstation）</a>
+        <a class="footer-link" href="#top" data-i18n="common.backToTop">ページの先頭へ戻る</a>
+        <a class="footer-link" href="./lab.html">Lab (Workstation)</a>
         <a class="footer-link footer-link-external" href="https://github.com/9ga-dev" target="_blank" rel="noopener noreferrer">
-          <span>GitHub（9ga-dev）</span>
+          <span>GitHub (9ga-dev)</span>
           <svg class="icon-external" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
             <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" fill="currentColor"/>
           </svg>
-          <span class="visually-hidden">（新しいタブで開きます）</span>
+          <span class="visually-hidden" data-i18n="common.opensNewTab">（新しいタブで開きます）</span>
         </a>
-        <button type="button" class="footer-action-link" id="footer-cmd-btn">
+        <button type="button" class="footer-action-link" id="footer-cmd-btn" data-i18n="footer.quickSearch">
           クイック検索（Ctrl+K）
         </button>
       </div>
@@ -1195,6 +1330,7 @@
           class="footer-replay-btn"
           id="replay-central-dogma-btn"
           aria-label="セントラルドグマによる蛍光タンパク質発現アニメーションを最初から再生"
+          data-i18n-aria="footer.replayDogmaAria"
         >
           <span class="footer-replay-icon" aria-hidden="true">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" focusable="false">
@@ -1202,11 +1338,11 @@
             </svg>
           </span>
           <span class="footer-replay-label">Replay Central Dogma</span>
-          <span class="footer-replay-sub">蛍光タンパク質発現アニメーションを再生</span>
+          <span class="footer-replay-sub" data-i18n="footer.replayDogmaSub">蛍光タンパク質発現アニメーションを再生</span>
         </button>
       </div>
 
-      <p class="footer-disclaimer">
+      <p class="footer-disclaimer" data-i18n="footer.disclaimer">
         本サイトは個人のポートフォリオです。UI設計にデジタル庁デザインシステム（DADS）を参考にしています（デジタル庁の公式サイトではありません）。
       </p>
 
@@ -1218,7 +1354,7 @@
   <dialog class="dads-dialog command-dialog" id="command-dialog" aria-labelledby="command-dialog-title">
     <div class="dialog-sheet-handle" aria-hidden="true"></div>
     <div class="command-header">
-      <h2 id="command-dialog-title" class="visually-hidden">クイック検索・コマンドパレット</h2>
+      <h2 id="command-dialog-title" class="visually-hidden" data-i18n="cmd.title">クイック検索・コマンドパレット</h2>
       <div class="command-input-wrap">
         <svg class="command-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
           <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z" fill="currentColor"/>
@@ -1228,20 +1364,21 @@
           id="command-input"
           class="command-input"
           placeholder="セクション移動・操作を検索（例: 制作物, RPG, 蛍光, コピー）"
+          data-i18n-placeholder="cmd.placeholderProfile"
           autocomplete="off"
           aria-label="コマンドやセクションを検索"
           aria-controls="command-list"
           aria-autocomplete="list"
         >
-        <button type="button" class="dialog-esc-btn" id="command-close-btn">閉じる</button>
+        <button type="button" class="dialog-esc-btn" id="command-close-btn" data-i18n="common.close">閉じる</button>
       </div>
     </div>
     <ul id="command-list" class="command-list" role="listbox" aria-label="クイック操作一覧"></ul>
-    <p id="command-empty" class="command-empty" hidden>該当する項目は見つかりませんでした。</p>
+    <p id="command-empty" class="command-empty" data-i18n="cmd.empty" hidden>該当する項目は見つかりませんでした。</p>
     <div class="command-footer" aria-hidden="true">
-      <span><kbd>↑</kbd> <kbd>↓</kbd> 選択</span>
-      <span><kbd>Enter</kbd> 実行</span>
-      <span><kbd>Esc</kbd> 閉じる</span>
+      <span><kbd>↑</kbd> <kbd>↓</kbd> <span data-i18n="cmd.keySelect">選択</span></span>
+      <span><kbd>Enter</kbd> <span data-i18n="cmd.keyRun">実行</span></span>
+      <span><kbd>Esc</kbd> <span data-i18n="common.close">閉じる</span></span>
     </div>
   </dialog>
 
@@ -1254,38 +1391,39 @@
       <p class="project-dialog-summary" id="project-dialog-summary"></p>
 
       <div class="project-dialog-section">
-        <h3 class="project-dialog-sub">使用技術</h3>
+        <h3 class="project-dialog-sub" data-i18n="projects.dlTech">使用技術</h3>
         <ul class="chip-list" id="project-dialog-tech"></ul>
       </div>
 
       <div class="project-dialog-section">
-        <h3 class="project-dialog-sub">工夫した点・補足</h3>
+        <h3 class="project-dialog-sub" data-i18n="projects.dialogHighlights">工夫した点・補足</h3>
         <ul class="dads-bullet-list" id="project-dialog-points"></ul>
       </div>
     </div>
     <div class="project-dialog-footer">
-      <button type="button" class="dads-btn dads-btn-secondary" id="project-dialog-close">
+      <button type="button" class="dads-btn dads-btn-secondary" id="project-dialog-close" data-i18n="common.close">
         閉じる
       </button>
       <div class="project-dialog-actions" id="project-dialog-actions"></div>
     </div>
   </dialog>
 
-  <!-- 3D蛍光タンパク質（ライト: mCherry ⇄ ダーク: mTurquoise2）スクロール連動観察窓＆トップへ戻るボタン -->
+  <!-- 3D蛍光タンパク質観察窓＆トップへ戻るボタン -->
   <aside
     class="gfp-widget glass-surface"
     id="gfp-widget"
     role="button"
     tabindex="0"
     aria-label="ページ上部へ戻る"
+    data-i18n-aria="common.backToTop"
   >
     <span class="gfp-top-badge" aria-hidden="true">↑ TOP</span>
     <div class="gfp-aura" id="gfp-aura" aria-hidden="true"></div>
     <div class="gfp-stage-btn" id="gfp-stage-btn">
       <canvas class="gfp-canvas" id="gfp-canvas" width="164" height="152" aria-hidden="true"></canvas>
       <span class="gfp-label" id="gfp-label">
-        <span class="gfp-label-main" id="gfp-label-main">mTurquoise2</span>
-        <span class="gfp-label-sub" id="gfp-label-sub">Em: 474 nm</span>
+        <span class="gfp-label-main" id="gfp-label-main">GFP</span>
+        <span class="gfp-label-sub" id="gfp-label-sub">Ex: 488 nm</span>
       </span>
     </div>
   </aside>
@@ -1293,7 +1431,7 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=35" defer></script>
-  <script type="module" src="./central-dogma.js?v=3"></script>
+  <script src="./main.js?v=36" defer></script>
+  <script type="module" src="./central-dogma.js?v=4"></script>
 </body>
 </html>

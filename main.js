@@ -98,6 +98,8 @@
         if (projDlg && projDlg.open) return true;
         const mobDrawer = document.getElementById('mobile-drawer');
         if (mobDrawer && !mobDrawer.hidden) return true;
+        const fwPop = document.getElementById('filter-wheel-popover');
+        if (fwPop && !fwPop.hidden) return true;
         return false;
       };
 
@@ -465,34 +467,573 @@
     }
 
     /* =========================================================================
-       3. テーマ切替（光学顕微鏡 Light ⇄ 蛍光顕微鏡 Dark + localStorage 保存）
+       3. 多言語（JP / EN）＆ 蛍光チャンネル（フィルターホイール）＆ テーマ切替
        ========================================================================= */
-    const themeToggleBtn = document.getElementById('theme-toggle');
-    const themeToggleLabel = document.getElementById('theme-toggle-label');
-    const modeIndicator = document.getElementById('mode-indicator');
     const THEME_KEY = 'dads-portfolio-theme';
+    const CHANNEL_KEY = 'dads-portfolio-channel';
+    const LANG_KEY = 'dads-portfolio-lang';
+    const isLabPageEarly = document.body.getAttribute('data-page') === 'lab';
+
+    const FLUOR_CHANNELS = {
+      gfp: {
+        id: 'gfp',
+        name: 'GFP',
+        shortName: 'GFP',
+        exNm: 488,
+        wavelength: 'Ex: 488 nm',
+        color: '#34D399',
+        jaColor: 'グリーン',
+        enColor: 'Green',
+      },
+      cfp: {
+        id: 'cfp',
+        name: 'CFP',
+        shortName: 'CFP',
+        exNm: 433,
+        wavelength: 'Ex: 433 nm',
+        color: '#38BDF8',
+        jaColor: 'シアン・ブルー',
+        enColor: 'Cyan-Blue',
+      },
+      mcherry: {
+        id: 'mcherry',
+        name: 'mCherry',
+        shortName: 'mCherry',
+        exNm: 587,
+        wavelength: 'Ex: 587 nm',
+        color: '#FB7185',
+        jaColor: 'マゼンタ・レッド',
+        enColor: 'Magenta-Red',
+      },
+      yfp: {
+        id: 'yfp',
+        name: 'YFP',
+        shortName: 'YFP',
+        exNm: 514,
+        wavelength: 'Ex: 514 nm',
+        color: '#FBBF24',
+        jaColor: 'イエロー・アンバー',
+        enColor: 'Yellow-Amber',
+      },
+    };
+    const VALID_CHANNELS = ['gfp', 'cfp', 'mcherry', 'yfp'];
+
+    const I18N = {
+      ja: {
+        'meta.titleProfile': '9ga-dev | 個人ポートフォリオ',
+        'meta.descProfile': '9ga-dev の個人ポートフォリオサイトです。in silico 計算科学の学び、制作物、保有資格・学習教材について掲載しています。',
+        'meta.titleLab': 'Lab | 9ga-dev 個人ポートフォリオ',
+        'meta.descLab': '9ga-dev の実験・開発環境ページ（Lab）。メインのワークステーション（PCスペック）と開発環境をインタラクティブなターミナルで紹介しています。',
+        'common.skipToMain': 'メインコンテンツへ移動',
+        'common.close': '閉じる',
+        'common.copy': 'コピー',
+        'common.copied': 'コピー済み',
+        'common.copySuccess': '{label}をコピーしました',
+        'common.copyFailed': 'コピーに失敗しました',
+        'common.opensNewTab': '（新しいタブで開きます）',
+        'common.backToTop': 'ページの先頭へ戻る',
+        'copy.siteUrlLabel': 'サイトURL',
+        'copy.handleLabel': 'ハンドルネーム',
+        'copy.specLabel': 'PCスペック',
+        'header.openMenu': 'メニューを開く',
+        'header.closeMenu': 'メニューを閉じる',
+        'header.logoHomeAria': '9ga-dev ポートフォリオの先頭へ戻る',
+        'header.logoProfileAria': '9ga-dev ポートフォリオ（Profile）へ戻る',
+        'header.pageSwitchAria': 'ページ切り替え',
+        'header.search': '検索',
+        'header.searchTooltip': 'クイック移動・操作（Ctrl+K）',
+        'header.themeTooltip': '光学顕微鏡 ⇄ 蛍光顕微鏡テーマ切替',
+        'header.themeOpticalShort': '光学',
+        'header.themeFluoroShort': '蛍光',
+        'header.themeToOpticalAria': '光学顕微鏡（ライト）へ切り替え',
+        'header.themeToFluoroAria': '蛍光顕微鏡（ダーク）へ切り替え',
+        'header.langTooltip': '表示言語切替（日本語 ⇄ English）',
+        'toast.themeDark': '蛍光顕微鏡（ダーク）に切替',
+        'toast.themeLight': '光学顕微鏡（ライト）に切替',
+        'toast.langSwitched': '表示言語を日本語に切り替えました',
+        'toast.channelSwitched': '蛍光フィルターを {name}（{nm}nm）に切替',
+        'toast.channelSwitchedAutoDark': '蛍光モードへ切替 · {name}（{nm}nm）',
+        'toast.gameClosed': 'ゲームを終了してメモリを解放しました',
+        'toast.gameClosedOnSlide': 'スライド切替に伴い起動中のゲームを終了しました',
+        'filter.buttonAria': '蛍光フィルターチャンネルを切り替え',
+        'filter.tooltip': '蛍光フィルター切替（GFP / CFP / mCherry / YFP）',
+        'filter.popoverAria': '蛍光フィルターホイール',
+        'filter.title': 'Filter Wheel',
+        'filter.groupAria': '励起波長チャンネル',
+        'filter.gfpDesc': '488 nm · グリーン',
+        'filter.cfpDesc': '433 nm · シアン・ブルー',
+        'filter.mcherryDesc': '587 nm · マゼンタ・レッド',
+        'filter.yfpDesc': '514 nm · イエロー・アンバー',
+        'filter.opticalNote': 'チャンネルを選択すると自動で蛍光モード（ダーク）に切り替わります。',
+        'drawer.navAria': 'メインメニュー',
+        'drawer.title': 'メニュー',
+        'drawer.closeAria': 'メニューを閉じる',
+        'drawer.pageSwitch': 'ページ切り替え',
+        'drawer.filterLabel': '蛍光フィルター',
+        'drawer.toc': 'このページの目次',
+        'drawer.projectsItem': '制作物（3D FPS / 2D RPG）',
+        'drawer.externalLinks': 'ページ・外部リンク',
+        'drawer.labLink': 'Lab（Workstation / PCスペック）',
+        'drawer.profileLink': 'Profile（自己紹介・制作物・資格）',
+        'drawer.openSearch': 'クイック検索を開く',
+        'drawer.copyUrl': 'このサイトのURLをコピー',
+        'bc.portfolio': '個人ポートフォリオ',
+        'nav.profile': '自己紹介',
+        'nav.projects': '制作物',
+        'nav.certifications': '資格・教材',
+        'nav.certShort': '保有資格',
+        'nav.certList': '保有・学習中の資格',
+        'nav.studyMaterials': '使用している学習教材',
+        'nav.studyHeading': '資格勉強で使った教材',
+        'sidebar.aria': 'ページ内目次',
+        'sidebar.heading': 'このページの目次',
+        'hero.lead': '学割700円台で使える Gemini Pro（Antigravity）で様々なスクリプトやゲームを作成しており、その記録をまとめています。',
+        'hero.copySiteUrl': 'サイトURLをコピー',
+        'hero.githubProfile': 'GitHub プロフィール',
+        'profile.bio': '大学では <em>in silico</em>（計算科学・シミュレーション）系の分野を専攻しています。就職後は事業会社の財務管理部門に配属予定のため、実務の効率化を見据えて AIエージェント を活用しながらスクリプト作成や自動化を学習中です。',
+        'profile.handleLabel': 'ハンドルネーム',
+        'profile.majorLabel': '大学での専攻',
+        'profile.majorValue': '<em>in silico</em>（計算科学・シミュレーション）系分野',
+        'profile.focusLabel': '今後の予定・関心',
+        'profile.focusValue': '事業会社の財務管理部門へ配属予定。AIエージェントを活用した業務スクリプト作成・自動化を学習中',
+        'profile.stackHeading': '技術スタック',
+        'projects.intro': '個人で制作・学習しているブラウザゲーム、自動化ツール、ゲームModの概要です。各カードから技術的な補足や詳細パネルも確認できます。',
+        'projects.tabRpg': '2D: 生化学RPG',
+        'projects.skyCategory': '3D FPS / ブラウザゲーム',
+        'projects.skyTitle': 'Sky Town: Dragon Raid（天空の古龍討伐 3D FPS）',
+        'projects.launchGame': 'ゲームを起動する',
+        'projects.skyRunning': 'Sky Town: Dragon Raid 起動中（画面クリックでFPS操作 / ESCでポーズ）',
+        'projects.openNewTab': '別タブで開く',
+        'projects.closeGame': 'ゲームを閉じる（メモリ解放）',
+        'projects.skyDesc': 'ギリシャのメテオラやイタリアのチヴィタをモチーフにした天空の町を舞台に、弓矢と風の跳躍（立体機動）で古龍に挑む3D FPS。柔らかい丸ゴシックGUIと精密な弓の引き絞りモーション、炎のエフェクトを実装。',
+        'projects.tagPcTouch': 'PC・タッチ対応',
+        'projects.openFullscreen': '別タブでフルスクリーンで開く',
+        'projects.viewCode': 'GitHubでコードを見る',
+        'projects.rpgCategory': 'Webアプリ / ブラウザゲーム',
+        'projects.rpgTitle': '2D生化学RPG（ブラウザゲーム）',
+        'projects.rpgArtTitle': '2D生化学RPG',
+        'projects.rpgArtSub': '生化学の知識 × ブラウザRPGプロトタイプ',
+        'projects.rpgRunning': '2D生化学RPG 起動中',
+        'projects.rpgDesc': '生化学のテーマを取り入れて制作した、ブラウザ上でそのまま動作する2D RPGのデモ作品です。環境構築不要ですぐに遊べる構成にし、画面上の情報が見やすく整理されるようUIと操作性を調整しました。',
+        'projects.tagBiochem': '生化学',
+        'projects.rpgDisclosureTitle': '制作背景・今後の予定',
+        'projects.rpgDisclosureBody': '大学の学習分野である生化学の知識を遊びながら触れられる形に落とし込んだ試作デモです。今後はイベントやバランス調整の追加を予定しています。',
+        'projects.detailsUrl': '詳細・URL',
+        'projects.carouselHint': 'タブ・左右ボタン・横スワイプで切替（切替時に起動中のゲームは自動終了してメモリ解放）',
+        'projects.autoCategory': '業務効率化 / 自動化ツール',
+        'projects.autoTitle': '業務・日常の自動化スクリプト',
+        'projects.dlOverview': '概要',
+        'projects.dlTech': '使用技術',
+        'projects.dlHighlight': '工夫した点',
+        'projects.autoOverview': 'Google Apps Script（GAS）と Discord Webhook を用いて、YouTube の通知を Discord に表示するスクリプトを作成しました。',
+        'projects.autoTech': 'Google Apps Script (GAS) / Google スプレッドシート / Discord Webhook',
+        'projects.autoHighlight': 'スプレッドシートで通知の欲しい YouTuber を手動で登録・管理できるように設計しました。',
+        'projects.autoDisclosureTitle': '実務への応用メモ',
+        'projects.autoDisclosureBody': '財務管理部門での定型集計・リマインド・ファイル整理の自動化を想定し、エラー時に気づきやすい通知設計と設定の分離を重視しています。',
+        'projects.detailsNotes': '構成・補足',
+        'projects.mcCategory': 'ゲームMod / Java',
+        'projects.mcTitle': 'Minecraft Mod 開発（Fabric / Java）',
+        'projects.mcOverview': 'プレイ中に欲しいと感じた補助機能や、画面上のHUD表示などを Java で自作している個人開発です。',
+        'projects.mcHighlight': 'ゲーム本体の視界や操作感を妨げないよう、必要な情報だけを分かりやすく配置するHUD設計を心がけました。',
+        'projects.mcDisclosureTitle': '設計上の意識ポイント',
+        'projects.mcDisclosureBody': 'バニラ環境との違和感を減らしつつ、Fabric のイベント仕組みに沿って軽量に動作するクライアント側機能の実装に取り組んでいます。',
+        'projects.dialogHighlights': '工夫した点・補足',
+        'certs.colName': '資格名',
+        'certs.colField': '分野',
+        'certs.boki1': '日商簿記 1級',
+        'certs.boki2': '日商簿記 2級',
+        'certs.stat2': '統計検定 2級',
+        'certs.stat3': '統計検定 3級',
+        'certs.itp': 'ITパスポート',
+        'certs.fieldAccounting': '簿記・会計',
+        'certs.fieldStats': '統計・データ分析',
+        'certs.fieldIt': 'IT基礎',
+        'certs.fieldExcel': '表計算・実務',
+        'certs.studyIntro': 'ステータスで絞り込み、各カードをクリックして使用した講義・テキスト・問題集を確認できます。',
+        'certs.filterAll': 'すべて',
+        'certs.filterAcquired': '取得済み',
+        'certs.filterStudying': '勉強中',
+        'certs.dtLectures': '講義・教材',
+        'certs.dtTextbooks': 'テキスト・問題集',
+        'certs.dtPracticeTheory': '演習・理論',
+        'certs.dtVideo': '動画講義',
+        'certs.dtPracticeJournal': '演習・仕訳',
+        'certs.dtText': 'テキスト',
+        'certs.dtWorkbook': '問題集',
+        'footer.quickSearch': 'クイック検索（Ctrl+K）',
+        'footer.profileLink': 'Profile（自己紹介・制作物）',
+        'footer.replayDogmaAria': 'セントラルドグマによる蛍光タンパク質発現アニメーションを最初から再生',
+        'footer.replayDogmaSub': '蛍光タンパク質発現アニメーションを再生',
+        'footer.replayBootAria': 'Labの起動アニメーション（ブートシーケンス）を最初から再生',
+        'footer.replayBootSub': '起動アニメーションを再再生',
+        'footer.disclaimer': '本サイトは個人のポートフォリオです。UI設計にデジタル庁デザインシステム（DADS）を参考にしています（デジタル庁の公式サイトではありません）。',
+        'cmd.title': 'クイック検索・コマンドパレット',
+        'cmd.placeholderProfile': 'セクション移動・操作を検索（例: 制作物, RPG, 蛍光, コピー）',
+        'cmd.placeholderLab': 'ページ移動・操作を検索（例: Profile, Workstation, 蛍光, コピー）',
+        'cmd.empty': '該当する項目は見つかりませんでした。',
+        'cmd.keySelect': '選択',
+        'cmd.keyRun': '実行',
+        'lab.secWorkstation': 'Workstation / PCスペック',
+        'lab.secCreeper': 'クリーパー・アスキーアート',
+        'lab.secShell': 'インタラクティブ・ターミナル',
+        'lab.lead': '日々の開発・<em>in silico</em> 学習・検証を支えるハードウェア環境とツール構成をまとめています。',
+        'lab.wsHeading': 'PCスペック',
+        'lab.wsBody1': 'Dospara の BTO カスタムデスクトップをベースに、<strong>Windows 11 + WSL2（Ubuntu）</strong>のハイブリッド構成で日々の開発・スクリプト検証・<em>in silico</em> 計算科学の学習を行っています。',
+        'lab.wsBody2': '<strong>AMD Ryzen 7 9700X（8C / 16T）</strong>と <strong>32GB DDR5</strong>、<strong>GeForce RTX 5070（12GB GDDR7）</strong>の組み合わせにより、Linux 環境での並列処理やローカル開発から、デュアルモニターでのマルチタスク・ゲーム用途まで余裕を持って動作します。',
+        'lab.wsBody3': '大学や外出先では <strong>14インチノートPC</strong> をサブ機として併用し、GitHub 経由で設定やコードを同期しています。',
+        'lab.copySpec': 'スペックをコピー',
+        'lab.backToProfile': 'Profile へ戻る',
+        'lab.creeperHeading': 'クリーパー・アスキーアート',
+        'lab.creeperBody1': 'Minecraft（Fabric Mod 開発など）への興味と、ターミナル表現の遊び心を掛け合わせたインタラクティブな実験セクションです。',
+        'lab.creeperBody2': '等幅ブロック文字（<code class="inline-code">█</code>）だけで構成されたクリーパーをカラー描画し、画面内へスクロールした瞬間にコマンド入力から行単位のレンダリングまでを再生します。',
+        'lab.creeperBody3': 'クリーパーにカーソルを合わせる（スマホではタップする）と導火線に火が付き、点滅・膨張のあとに爆発する<strong>ホバー起爆ギミック</strong>を仕込んでいます。起爆前にカーソルを離せば解除も可能です。',
+        'lab.creeperFuseBtn': '起爆テスト（Sssss...）',
+        'lab.viewProjects': '制作物一覧を見る',
+        'lab.shellHeading': 'インタラクティブ・ターミナル',
+        'lab.shellIntro': 'コマンドを入力して、仮想ファイルにまとめたゲームプロフィール等を閲覧できます。実行履歴はリロードまで保持され、ターミナル内をスクロールして見返せます（<kbd class="shell-kbd">↑</kbd><kbd class="shell-kbd">↓</kbd> で履歴呼出、<kbd class="shell-kbd">Tab</kbd> で補完）。',
+        'lab.shellGuideSub': 'コマンド一覧（クリックで即実行）',
+        'lab.cmdLs': '仮想ファイル一覧を表示',
+        'lab.cmdLsRlt': '更新日時順で詳細表示',
+        'lab.cmdCatPogo': 'Pokémon GO プロフィールを表示',
+        'lab.cmdCatMc': 'Minecraft プロフィールを表示',
+        'lab.cmdCatApex': 'Apex Legends プロフィールを表示',
+        'lab.cmdCatMh': 'モンハンライズ: サンブレイク記録を表示',
+        'lab.cmdCdUp': '親ディレクトリ（~）へ移動',
+        'lab.cmdGrep': 'ホーム配下からキーワード検索',
+        'lab.cmdFilterList': '現在の蛍光フィルターと一覧を表示',
+        'lab.cmdFilterSwitch': '蛍光チャンネルを mCherry（587nm）へ切替',
+        'lab.cmdHelp': '使える通常コマンド一覧を表示',
+        'lab.cmdClear': 'ターミナルの表示履歴を消去',
+        'lab.cmdReboot': 'ブートシーケンスを再再生',
+        'lab.secretHint': '※隠しコマンドもいくつか存在します',
+      },
+      en: {
+        'meta.titleProfile': '9ga-dev | Personal Portfolio',
+        'meta.descProfile': 'Personal portfolio of 9ga-dev showcasing in silico computational science studies, browser games, automation tools, and certifications.',
+        'meta.titleLab': 'Lab | 9ga-dev Portfolio',
+        'meta.descLab': '9ga-dev Lab page featuring workstation specs, ASCII sandbox, and an interactive virtual Linux terminal.',
+        'common.skipToMain': 'Skip to main content',
+        'common.close': 'Close',
+        'common.copy': 'Copy',
+        'common.copied': 'Copied',
+        'common.copySuccess': 'Copied {label}',
+        'common.copyFailed': 'Failed to copy',
+        'common.opensNewTab': '(opens in a new tab)',
+        'common.backToTop': 'Back to top',
+        'copy.siteUrlLabel': 'site URL',
+        'copy.handleLabel': 'handle',
+        'copy.specLabel': 'workstation specs',
+        'header.openMenu': 'Open menu',
+        'header.closeMenu': 'Close menu',
+        'header.logoHomeAria': 'Back to top of 9ga-dev portfolio',
+        'header.logoProfileAria': 'Return to 9ga-dev Profile page',
+        'header.pageSwitchAria': 'Switch page',
+        'header.search': 'Search',
+        'header.searchTooltip': 'Quick navigation & actions (Ctrl+K)',
+        'header.themeTooltip': 'Switch Optical ⇄ Fluorescence theme',
+        'header.themeOpticalShort': 'Optical',
+        'header.themeFluoroShort': 'Fluoro',
+        'header.themeToOpticalAria': 'Switch to Optical Microscopy (Light) mode',
+        'header.themeToFluoroAria': 'Switch to Fluorescence Microscopy (Dark) mode',
+        'header.langTooltip': 'Switch language (JP ⇄ EN)',
+        'toast.themeDark': 'Switched to Fluorescence (Dark) mode',
+        'toast.themeLight': 'Switched to Optical (Light) mode',
+        'toast.langSwitched': 'Switched language to English',
+        'toast.channelSwitched': 'Filter switched to {name} ({nm} nm)',
+        'toast.channelSwitchedAutoDark': 'Fluorescence mode · {name} ({nm} nm)',
+        'toast.gameClosed': 'Game closed and memory released',
+        'toast.gameClosedOnSlide': 'Closed active game on slide switch',
+        'filter.buttonAria': 'Switch fluorescence filter channel',
+        'filter.tooltip': 'Fluorescence filter wheel (GFP / CFP / mCherry / YFP)',
+        'filter.popoverAria': 'Fluorescence Filter Wheel',
+        'filter.title': 'Filter Wheel',
+        'filter.groupAria': 'Excitation wavelength channels',
+        'filter.gfpDesc': '488 nm · Green',
+        'filter.cfpDesc': '433 nm · Cyan-Blue',
+        'filter.mcherryDesc': '587 nm · Magenta-Red',
+        'filter.yfpDesc': '514 nm · Yellow-Amber',
+        'filter.opticalNote': 'Selecting a channel automatically switches to Fluorescence (Dark) mode.',
+        'drawer.navAria': 'Main menu',
+        'drawer.title': 'Menu',
+        'drawer.closeAria': 'Close menu',
+        'drawer.pageSwitch': 'Pages',
+        'drawer.filterLabel': 'Fluorescence Filter',
+        'drawer.toc': 'On This Page',
+        'drawer.projectsItem': 'Projects (3D FPS / 2D RPG)',
+        'drawer.externalLinks': 'Pages & External Links',
+        'drawer.labLink': 'Lab (Workstation / Specs)',
+        'drawer.profileLink': 'Profile (About / Projects / Certs)',
+        'drawer.openSearch': 'Open Quick Search',
+        'drawer.copyUrl': 'Copy Site URL',
+        'bc.portfolio': 'Portfolio',
+        'nav.profile': 'Profile',
+        'nav.projects': 'Projects',
+        'nav.certifications': 'Certifications',
+        'nav.certShort': 'Credentials',
+        'nav.certList': 'Credentials & Goals',
+        'nav.studyMaterials': 'Study Materials',
+        'nav.studyHeading': 'Study Materials',
+        'sidebar.aria': 'Table of contents',
+        'sidebar.heading': 'On This Page',
+        'hero.lead': 'Building scripts, tools, and browser games with student-plan Gemini Pro (Antigravity) and documenting the journey here.',
+        'hero.copySiteUrl': 'Copy Site URL',
+        'hero.githubProfile': 'GitHub Profile',
+        'profile.bio': 'University student majoring in <em>in silico</em> computational science and molecular simulation. Joining a corporate financial management division after graduation, currently learning workflow scripting and automation with AI agents.',
+        'profile.handleLabel': 'Handle',
+        'profile.majorLabel': 'Major',
+        'profile.majorValue': '<em>in silico</em> Computational Science & Simulation',
+        'profile.focusLabel': 'Next Step & Focus',
+        'profile.focusValue': 'Joining a corporate finance division; learning business workflow scripting & automation with AI agents',
+        'profile.stackHeading': 'Tech Stack',
+        'projects.intro': 'Personal browser games, automation scripts, and Minecraft mods. Open any card for technical notes and live embeds.',
+        'projects.tabRpg': '2D: Biochem RPG',
+        'projects.skyCategory': '3D FPS / Browser Game',
+        'projects.skyTitle': 'Sky Town: Dragon Raid (3D FPS)',
+        'projects.launchGame': 'Launch Game',
+        'projects.skyRunning': 'Sky Town: Dragon Raid running (Click viewport for FPS / ESC to pause)',
+        'projects.openNewTab': 'Open in New Tab',
+        'projects.closeGame': 'Close Game (Free Memory)',
+        'projects.skyDesc': 'A 3D FPS set in a floating cliff town inspired by Meteora and Civita. Battle an ancient dragon using precision bow mechanics, wind-dash aerial mobility, rounded GUI, and flame effects.',
+        'projects.tagPcTouch': 'PC & Touch',
+        'projects.openFullscreen': 'Open Fullscreen in New Tab',
+        'projects.viewCode': 'View Source on GitHub',
+        'projects.rpgCategory': 'Web App / Browser Game',
+        'projects.rpgTitle': '2D Biochemistry RPG (Browser Game)',
+        'projects.rpgArtTitle': '2D Biochemistry RPG',
+        'projects.rpgArtSub': 'Biochemistry Concepts × Browser RPG Prototype',
+        'projects.rpgRunning': '2D Biochemistry RPG running',
+        'projects.rpgDesc': 'A zero-install 2D browser RPG prototype themed around biochemistry, crafted with clean status displays and approachable controls.',
+        'projects.tagBiochem': 'Biochemistry',
+        'projects.rpgDisclosureTitle': 'Background & Roadmap',
+        'projects.rpgDisclosureBody': 'A prototype turning university biochemistry concepts into playable mechanics. Planned updates include new story events and balance tuning.',
+        'projects.detailsUrl': 'Details & URL',
+        'projects.carouselHint': 'Switch via tabs, arrows, or swipe (active game auto-unloads to save memory)',
+        'projects.autoCategory': 'Productivity / Automation',
+        'projects.autoTitle': 'Workflow & Daily Automation Scripts',
+        'projects.dlOverview': 'Overview',
+        'projects.dlTech': 'Tech Stack',
+        'projects.dlHighlight': 'Highlights',
+        'projects.autoOverview': 'Built a Google Apps Script (GAS) + Discord Webhook pipeline that delivers YouTube upload alerts straight to Discord.',
+        'projects.autoTech': 'Google Apps Script (GAS) / Google Sheets / Discord Webhook',
+        'projects.autoHighlight': 'Designed a Google Sheets registry so target channels can be added or managed without editing code.',
+        'projects.autoDisclosureTitle': 'Practical Finance Applications',
+        'projects.autoDisclosureBody': 'Focused on clear error alerting and config separation with future financial reporting, reminders, and file-sorting automation in mind.',
+        'projects.detailsNotes': 'Architecture & Notes',
+        'projects.mcCategory': 'Game Mod / Java',
+        'projects.mcTitle': 'Minecraft Mod Development (Fabric / Java)',
+        'projects.mcOverview': 'Personal client-side Fabric mods in Java adding quality-of-life utilities and custom HUD overlays during gameplay.',
+        'projects.mcHighlight': 'Minimal HUD layouts that surface key info without obstructing gameplay visibility or feel.',
+        'projects.mcDisclosureTitle': 'Design Principles',
+        'projects.mcDisclosureBody': 'Keeping client-side features lightweight and native to Fabric event hooks while staying faithful to vanilla aesthetics.',
+        'projects.dialogHighlights': 'Highlights & Notes',
+        'certs.colName': 'Certification',
+        'certs.colField': 'Field',
+        'certs.boki1': 'Nissho Bookkeeping Level 1',
+        'certs.boki2': 'Nissho Bookkeeping Level 2',
+        'certs.stat2': 'Japan Statistical Society Cert. Grade 2',
+        'certs.stat3': 'Japan Statistical Society Cert. Grade 3',
+        'certs.itp': 'IT Passport (IPA)',
+        'certs.fieldAccounting': 'Bookkeeping & Accounting',
+        'certs.fieldStats': 'Statistics & Data Analysis',
+        'certs.fieldIt': 'IT Fundamentals',
+        'certs.fieldExcel': 'Spreadsheets & Operations',
+        'certs.studyIntro': 'Filter by status and expand each card to view the courses, textbooks, and workbooks used.',
+        'certs.filterAll': 'All',
+        'certs.filterAcquired': 'Earned',
+        'certs.filterStudying': 'Studying',
+        'certs.dtLectures': 'Lectures & Courses',
+        'certs.dtTextbooks': 'Textbooks & Workbooks',
+        'certs.dtPracticeTheory': 'Practice & Theory',
+        'certs.dtVideo': 'Video Lectures',
+        'certs.dtPracticeJournal': 'Practice & Journals',
+        'certs.dtText': 'Textbooks',
+        'certs.dtWorkbook': 'Workbooks',
+        'footer.quickSearch': 'Quick Search (Ctrl+K)',
+        'footer.profileLink': 'Profile (About / Projects)',
+        'footer.replayDogmaAria': 'Replay Central Dogma fluorescent protein expression animation',
+        'footer.replayDogmaSub': 'Replay fluorescent protein expression 3D intro',
+        'footer.replayBootAria': 'Replay Lab fullscreen boot sequence animation',
+        'footer.replayBootSub': 'Replay boot sequence animation',
+        'footer.disclaimer': 'This is a personal portfolio site. UI design references Japan Digital Agency Design System (DADS) — not an official government site.',
+        'cmd.title': 'Quick Search & Command Palette',
+        'cmd.placeholderProfile': 'Search sections or actions (e.g. Projects, RPG, Filter, Copy)',
+        'cmd.placeholderLab': 'Search pages or actions (e.g. Profile, Workstation, Filter, Copy)',
+        'cmd.empty': 'No matching items found.',
+        'cmd.keySelect': 'Select',
+        'cmd.keyRun': 'Run',
+        'lab.secWorkstation': 'Workstation / Specs',
+        'lab.secCreeper': 'Creeper ASCII Art',
+        'lab.secShell': 'Interactive Terminal',
+        'lab.lead': 'Hardware environment, workstation setup, and interactive tools powering daily dev and <em>in silico</em> study.',
+        'lab.wsHeading': 'Workstation Specs',
+        'lab.wsBody1': 'Running a hybrid <strong>Windows 11 + WSL2 (Ubuntu)</strong> environment on a Dospara BTO custom desktop for daily development, scripting, and <em>in silico</em> computational science study.',
+        'lab.wsBody2': 'Powered by <strong>AMD Ryzen 7 9700X (8C / 16T)</strong>, <strong>32GB DDR5</strong>, and <strong>GeForce RTX 5070 (12GB GDDR7)</strong> — handling parallel Linux workloads, local dev, dual-monitor multitasking, and gaming smoothly.',
+        'lab.wsBody3': 'Paired with a <strong>14-inch laptop</strong> for campus and mobile study, keeping configs and repositories synced via GitHub.',
+        'lab.copySpec': 'Copy Specs',
+        'lab.backToProfile': 'Back to Profile',
+        'lab.creeperHeading': 'Creeper ASCII Art',
+        'lab.creeperBody1': 'An interactive sandbox combining Minecraft (Fabric modding) enthusiasm with terminal ASCII art.',
+        'lab.creeperBody2': 'Renders a colorized Creeper purely from monospace block characters (<code class="inline-code">█</code>), animating line-by-line when scrolled into view.',
+        'lab.creeperBody3': 'Hover (or tap on mobile) to ignite the <strong>fuse gimmick</strong> — watch it flash, swell, and detonate, or move away in time to defuse.',
+        'lab.creeperFuseBtn': 'Test Fuse (Sssss...)',
+        'lab.viewProjects': 'View Projects',
+        'lab.shellHeading': 'Interactive Terminal',
+        'lab.shellIntro': 'Type Linux commands to explore virtual files and game profiles. Session history persists until reload (<kbd class="shell-kbd">↑</kbd><kbd class="shell-kbd">↓</kbd> history, <kbd class="shell-kbd">Tab</kbd> autocomplete).',
+        'lab.shellGuideSub': 'Command Guide (Click to Run)',
+        'lab.cmdLs': 'List virtual files',
+        'lab.cmdLsRlt': 'Long list sorted by modified time',
+        'lab.cmdCatPogo': 'Show Pokémon GO profile',
+        'lab.cmdCatMc': 'Show Minecraft profile',
+        'lab.cmdCatApex': 'Show Apex Legends profile',
+        'lab.cmdCatMh': 'Show MH Rise: Sunbreak record',
+        'lab.cmdCdUp': 'Move to parent directory (~)',
+        'lab.cmdGrep': 'Search keyword recursively under ~',
+        'lab.cmdFilterList': 'Show current fluorescence filter & list',
+        'lab.cmdFilterSwitch': 'Switch channel to mCherry (587 nm)',
+        'lab.cmdHelp': 'List available commands',
+        'lab.cmdClear': 'Clear terminal output',
+        'lab.cmdReboot': 'Replay fullscreen boot sequence',
+        'lab.secretHint': '* A few hidden Easter-egg commands also exist',
+      },
+    };
+
+    const getCurrentLang = () =>
+      document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'ja';
+
+    const t = (key, vars = null) => {
+      const lang = getCurrentLang();
+      let str = (I18N[lang] && I18N[lang][key]) || (I18N.ja && I18N.ja[key]) || key;
+      if (vars) {
+        Object.entries(vars).forEach(([k, v]) => {
+          str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));
+        });
+      }
+      return str;
+    };
 
     const getCurrentTheme = () =>
       document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
 
+    const getCurrentChannel = () => {
+      const ch = (document.documentElement.getAttribute('data-channel') || 'gfp').toLowerCase();
+      return VALID_CHANNELS.includes(ch) ? ch : 'gfp';
+    };
+
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeToggleLabel = document.getElementById('theme-toggle-label');
+    const modeIndicator = document.getElementById('mode-indicator');
+    const langToggleBtn = document.getElementById('lang-toggle');
+
+    const fwWrap = document.getElementById('filter-wheel-wrap');
+    const fwBtn = document.getElementById('filter-wheel-btn');
+    const fwSwatch = document.getElementById('filter-wheel-swatch');
+    const fwCode = document.getElementById('filter-wheel-code');
+    const fwWaveBadge = document.getElementById('filter-wheel-wave-badge');
+    const fwPopover = document.getElementById('filter-wheel-popover');
+
+    const syncChannelUI = (channel) => {
+      const ch = VALID_CHANNELS.includes(channel) ? channel : 'gfp';
+      const meta = FLUOR_CHANNELS[ch];
+      document.documentElement.setAttribute('data-channel', ch);
+
+      if (fwSwatch) {
+        fwSwatch.style.setProperty('--fw-color', meta.color);
+      }
+      if (fwCode) {
+        fwCode.textContent = meta.name;
+      }
+      if (fwWaveBadge) {
+        fwWaveBadge.textContent = meta.wavelength;
+      }
+      document.querySelectorAll('[data-channel-select]').forEach((btn) => {
+        const isCurrent = btn.getAttribute('data-channel-select') === ch;
+        btn.classList.toggle('is-active', isCurrent);
+        if (btn.getAttribute('role') === 'radio') {
+          btn.setAttribute('aria-checked', String(isCurrent));
+        } else {
+          btn.setAttribute('aria-pressed', String(isCurrent));
+        }
+      });
+    };
+
     const syncThemeUI = (theme) => {
       const isDark = theme === 'dark';
+      const chMeta = FLUOR_CHANNELS[getCurrentChannel()];
       document.documentElement.setAttribute('data-theme', theme);
       if (themeToggleBtn) {
         themeToggleBtn.setAttribute('aria-pressed', String(isDark));
         themeToggleBtn.setAttribute(
           'aria-label',
-          isDark ? '光学顕微鏡（ライト）へ切り替え' : '蛍光顕微鏡（ダーク）へ切り替え'
+          isDark ? t('header.themeToOpticalAria') : t('header.themeToFluoroAria')
         );
       }
       if (themeToggleLabel) {
-        themeToggleLabel.textContent = isDark ? '光学' : '蛍光';
+        themeToggleLabel.textContent = isDark
+          ? t('header.themeOpticalShort')
+          : t('header.themeFluoroShort');
       }
       if (modeIndicator) {
         modeIndicator.textContent = isDark
-          ? 'Fluorescence Microscopy / in silico Analysis'
+          ? `Fluorescence Microscopy · ${chMeta.name} ${chMeta.exNm} nm`
           : 'Optical Microscopy / Clean Lab';
       }
+    };
+
+    const closeFilterPopover = ({ restoreFocus = false } = {}) => {
+      if (!fwPopover || !fwBtn || fwPopover.hidden) return;
+      fwPopover.hidden = true;
+      fwBtn.classList.remove('is-open');
+      fwBtn.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) {
+        fwBtn.focus({ preventScroll: true });
+      }
+    };
+
+    const openFilterPopover = () => {
+      if (!fwPopover || !fwBtn) return;
+      fwPopover.hidden = false;
+      fwBtn.classList.add('is-open');
+      fwBtn.setAttribute('aria-expanded', 'true');
+    };
+
+    const setChannel = (nextChannel, { ensureDark = true, silent = false } = {}) => {
+      const normalized = String(nextChannel || '').toLowerCase();
+      if (!VALID_CHANNELS.includes(normalized)) return false;
+
+      const wasLight = getCurrentTheme() === 'light';
+      const prevChannel = getCurrentChannel();
+      let autoSwitchedToDark = false;
+
+      try {
+        localStorage.setItem(CHANNEL_KEY, normalized);
+      } catch (e) {}
+
+      syncChannelUI(normalized);
+
+      if (ensureDark && wasLight) {
+        autoSwitchedToDark = true;
+        try {
+          localStorage.setItem(THEME_KEY, 'dark');
+        } catch (e) {}
+        syncThemeUI('dark');
+        window.dispatchEvent(new CustomEvent('portfolio-theme-change', { detail: { theme: 'dark', channel: normalized } }));
+      } else {
+        syncThemeUI(getCurrentTheme());
+        if (prevChannel !== normalized || getCurrentTheme() === 'dark') {
+          window.dispatchEvent(new CustomEvent('portfolio-channel-change', { detail: { channel: normalized } }));
+        }
+      }
+
+      if (!silent) {
+        const meta = FLUOR_CHANNELS[normalized];
+        showToast(
+          t(autoSwitchedToDark ? 'toast.channelSwitchedAutoDark' : 'toast.channelSwitched', {
+            name: meta.name,
+            nm: meta.exNm,
+          })
+        );
+      }
+      return true;
     };
 
     const toggleTheme = () => {
@@ -501,18 +1042,133 @@
         localStorage.setItem(THEME_KEY, nextTheme);
       } catch (e) {}
       syncThemeUI(nextTheme);
-      window.dispatchEvent(new CustomEvent('portfolio-theme-change', { detail: { theme: nextTheme } }));
-      showToast(
-        nextTheme === 'dark'
-          ? '蛍光顕微鏡（ダーク）に切替'
-          : '光学顕微鏡（ライト）に切替'
-      );
+      window.dispatchEvent(new CustomEvent('portfolio-theme-change', { detail: { theme: nextTheme, channel: getCurrentChannel() } }));
+      showToast(nextTheme === 'dark' ? t('toast.themeDark') : t('toast.themeLight'));
     };
 
+    const applyLanguage = (lang, { silent = false } = {}) => {
+      const normalized = lang === 'en' ? 'en' : 'ja';
+      document.documentElement.setAttribute('lang', normalized);
+      try {
+        localStorage.setItem(LANG_KEY, normalized);
+      } catch (e) {}
+
+      // ページタイトル・meta description 更新
+      document.title = t(isLabPageEarly ? 'meta.titleLab' : 'meta.titleProfile');
+      const descMeta = document.querySelector('meta[name="description"]');
+      if (descMeta) {
+        descMeta.setAttribute('content', t(isLabPageEarly ? 'meta.descLab' : 'meta.descProfile'));
+      }
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (key) el.textContent = t(key);
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-html');
+        if (key) el.innerHTML = t(key);
+      });
+      document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-aria');
+        if (key) el.setAttribute('aria-label', t(key));
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (key) el.setAttribute('placeholder', t(key));
+      });
+      document.querySelectorAll('[data-i18n-tooltip]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-tooltip');
+        if (key) el.setAttribute('data-tooltip', t(key));
+      });
+      document.querySelectorAll('[data-i18n-copy-label]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-copy-label');
+        if (key) el.setAttribute('data-copy-label', t(key));
+      });
+
+      // トグル＆ドロワー言語ボタン同期
+      if (langToggleBtn) {
+        langToggleBtn.setAttribute(
+          'aria-label',
+          normalized === 'ja'
+            ? 'Language: Switch to English (JP / EN)'
+            : 'Language: 日本語へ切り替え (JP / EN)'
+        );
+        langToggleBtn.querySelectorAll('[data-lang-seg]').forEach((seg) => {
+          seg.classList.toggle('is-active', seg.getAttribute('data-lang-seg') === normalized);
+        });
+      }
+      document.querySelectorAll('[data-lang-select]').forEach((btn) => {
+        const active = btn.getAttribute('data-lang-select') === normalized;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+
+      syncThemeUI(getCurrentTheme());
+      window.dispatchEvent(new CustomEvent('portfolio-lang-change', { detail: { lang: normalized } }));
+
+      if (!silent) {
+        showToast(t('toast.langSwitched'));
+      }
+    };
+
+    const toggleLanguage = () => {
+      applyLanguage(getCurrentLang() === 'ja' ? 'en' : 'ja', { silent: false });
+    };
+
+    // 初期同期（チャンネル → テーマ → 言語）
+    syncChannelUI(getCurrentChannel());
     syncThemeUI(getCurrentTheme());
+    applyLanguage(getCurrentLang(), { silent: true });
+
     if (themeToggleBtn) {
       themeToggleBtn.addEventListener('click', toggleTheme);
     }
+
+    if (langToggleBtn) {
+      langToggleBtn.addEventListener('click', toggleLanguage);
+    }
+
+    document.querySelectorAll('[data-lang-select]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextLang = btn.getAttribute('data-lang-select');
+        if (nextLang && nextLang !== getCurrentLang()) {
+          applyLanguage(nextLang, { silent: false });
+        }
+      });
+    });
+
+    if (fwBtn && fwPopover) {
+      fwBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        if (fwPopover.hidden) {
+          openFilterPopover();
+        } else {
+          closeFilterPopover();
+        }
+      });
+
+      document.addEventListener('click', (event) => {
+        if (!fwPopover.hidden && fwWrap && !fwWrap.contains(event.target)) {
+          closeFilterPopover();
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !fwPopover.hidden) {
+          closeFilterPopover({ restoreFocus: true });
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-channel-select]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ch = btn.getAttribute('data-channel-select');
+        if (ch) {
+          setChannel(ch, { ensureDark: true, silent: false });
+          closeFilterPopover();
+        }
+      });
+    });
 
     /* =========================================================================
        4. ホログラムカード演出（ダークモード時のカーソル追従グロウ）
@@ -538,22 +1194,25 @@
 
       btn.addEventListener('click', async () => {
         const text = btn.getAttribute('data-copy-text');
-        const label = btn.getAttribute('data-copy-label') || 'テキスト';
+        const label = btn.getAttribute('data-copy-label') || 'URL';
         if (!text) return;
 
         try {
           await copyToClipboard(text);
           if (resetTimer) clearTimeout(resetTimer);
           btn.classList.add('is-copied');
-          if (labelEl) labelEl.textContent = 'コピー済み';
-          showToast(`${label}をコピーしました`);
+          if (labelEl) labelEl.textContent = t('common.copied');
+          showToast(t('common.copySuccess', { label }));
           resetTimer = setTimeout(() => {
             btn.classList.remove('is-copied');
-            if (labelEl) labelEl.textContent = originalText;
+            if (labelEl) {
+              const i18nKey = labelEl.getAttribute('data-i18n');
+              labelEl.textContent = i18nKey ? t(i18nKey) : originalText;
+            }
             resetTimer = null;
           }, 1500);
         } catch (e) {
-          showToast('コピーに失敗しました');
+          showToast(t('common.copyFailed'));
         }
       });
     };
@@ -784,9 +1443,9 @@
         try {
           await copyToClipboard('https://9ga-dev.github.io/');
           closeDrawer({ restoreFocus: false });
-          showToast('サイトURLをコピーしました');
+          showToast(t('common.copySuccess', { label: t('copy.siteUrlLabel') }));
         } catch (e) {
-          showToast('コピーに失敗しました');
+          showToast(t('common.copyFailed'));
         }
       });
     }
@@ -799,17 +1458,20 @@
     const bcCurrentLink = document.getElementById('bc-current-link');
 
     const spyTargets = [
-      { id: 'profile', navId: 'profile', label: '自己紹介' },
-      { id: 'projects', navId: 'projects', label: '制作物' },
-      { id: 'certifications', navId: 'certifications', label: '資格・教材' },
-      { id: 'certifications-list', navId: 'certifications', label: '保有・学習中の資格' },
-      { id: 'study-materials', navId: 'certifications', label: '使用している学習教材' },
+      { id: 'profile', navId: 'profile', labelKey: 'nav.profile' },
+      { id: 'projects', navId: 'projects', labelKey: 'nav.projects' },
+      { id: 'certifications', navId: 'certifications', labelKey: 'nav.certifications' },
+      { id: 'certifications-list', navId: 'certifications', labelKey: 'nav.certList' },
+      { id: 'study-materials', navId: 'certifications', labelKey: 'nav.studyMaterials' },
     ]
       .map((item) => ({ ...item, el: document.getElementById(item.id) }))
       .filter((item) => item.el);
 
+    let lastSpyTargetId = spyTargets.length > 0 ? spyTargets[0].id : null;
+
     const setActiveSpy = (targetId) => {
-      const matched = spyTargets.find((t) => t.id === targetId);
+      lastSpyTargetId = targetId;
+      const matched = spyTargets.find((tItem) => tItem.id === targetId);
       const activeNavId = matched ? matched.navId : targetId;
 
       indexLinks.forEach((link) => {
@@ -831,10 +1493,16 @@
       });
 
       if (bcCurrentLink && matched) {
-        bcCurrentLink.textContent = matched.label;
+        bcCurrentLink.textContent = t(matched.labelKey);
         bcCurrentLink.setAttribute('href', `#${matched.id}`);
       }
     };
+
+    window.addEventListener('portfolio-lang-change', () => {
+      if (lastSpyTargetId && spyTargets.length > 0) {
+        setActiveSpy(lastSpyTargetId);
+      }
+    });
 
     if ('IntersectionObserver' in window && spyTargets.length > 0) {
       const syncActiveSpy = () => {
@@ -897,54 +1565,106 @@
     /* =========================================================================
        10. 制作物詳細モーダル（PC）／ボトムシート（スマホ）
        ========================================================================= */
-    const PROJECTS = {
-      rpg: {
-        category: 'Webアプリ / ブラウザゲーム',
-        title: '2D生化学RPG（ブラウザゲーム）',
-        summary:
-          '生化学の概念をモチーフに制作した、ブラウザ上でそのままプレイできる2D RPGのデモ作品です。インストール不要ですぐに動かせる設計にしています。',
-        tech: ['JavaScript', 'HTML', 'CSS'],
-        points: [
-          '環境構築なしでブラウザから即座に起動・確認できる静的構成',
-          '状態表示や操作メニューが見やすく整理されるようUI配置を調整',
-          '大学の専攻分野である生化学の要素をゲームシステムへ取り込んだ試作',
-        ],
-        primaryUrl: 'https://9ga-dev.github.io/anti-ability-demo/',
-        primaryLabel: 'デモをプレイする',
-        copyUrl: 'https://9ga-dev.github.io/anti-ability-demo/',
-        copyLabel: 'デモURLをコピー',
+    const PROJECTS_I18N = {
+      ja: {
+        rpg: {
+          category: 'Webアプリ / ブラウザゲーム',
+          title: '2D生化学RPG（ブラウザゲーム）',
+          summary:
+            '生化学の概念をモチーフに制作した、ブラウザ上でそのままプレイできる2D RPGのデモ作品です。インストール不要ですぐに動かせる設計にしています。',
+          tech: ['JavaScript', 'HTML', 'CSS'],
+          points: [
+            '環境構築なしでブラウザから即座に起動・確認できる静的構成',
+            '状態表示や操作メニューが見やすく整理されるようUI配置を調整',
+            '大学の専攻分野である生化学の要素をゲームシステムへ取り込んだ試作',
+          ],
+          primaryUrl: 'https://9ga-dev.github.io/anti-ability-demo/',
+          primaryLabel: 'デモをプレイする',
+          copyUrl: 'https://9ga-dev.github.io/anti-ability-demo/',
+          copyLabel: 'デモURLをコピー',
+        },
+        automation: {
+          category: '業務効率化 / 自動化ツール',
+          title: '業務・日常の自動化スクリプト',
+          summary:
+            'Google Apps Script（GAS）と Discord Webhook を用いて、YouTube の通知を Discord に表示するスクリプトを作成しました。スプレッドシートで通知の欲しい YouTuber を手動で登録・管理できるように設計しています。',
+          tech: ['Google Apps Script (GAS)', 'Google スプレッドシート', 'Discord Webhook'],
+          points: [
+            'スプレッドシートで通知の欲しい YouTuber を手動で登録・管理できる柔軟な設計',
+            'GAS と Discord Webhook を連携させ、YouTube の更新通知を自動で Discord へ配信',
+            'AIエージェントを活用しながら、実務の定型自動化にも応用しやすい保守的な構成を意識',
+          ],
+          primaryUrl: 'https://github.com/9ga-dev',
+          primaryLabel: 'GitHubを見る',
+          copyUrl: 'https://github.com/9ga-dev',
+          copyLabel: 'GitHub URLをコピー',
+        },
+        minecraft: {
+          category: 'ゲームMod / Java',
+          title: 'Minecraft Mod 開発（Fabric / Java）',
+          summary:
+            'プレイ中に「あると便利」と感じた補助機能やHUD表示などを Java（Fabric）で自作している個人開発プロジェクトです。',
+          tech: ['Java', 'Fabric API', 'Git & GitHub'],
+          points: [
+            'ゲーム本来の視界や操作感を邪魔しない、簡潔で視認性の高いHUDレイアウト',
+            'Fabric の軽量なイベント構造に沿ったクライアント側の補助機能実装',
+            'バージョン更新時に追いやすいシンプルなコード整理を心がけている',
+          ],
+          primaryUrl: 'https://github.com/9ga-dev',
+          primaryLabel: 'GitHubを見る',
+          copyUrl: 'https://github.com/9ga-dev',
+          copyLabel: 'GitHub URLをコピー',
+        },
       },
-      automation: {
-        category: '業務効率化 / 自動化ツール',
-        title: '業務・日常の自動化スクリプト',
-        summary:
-          'Google Apps Script（GAS）と Discord Webhook を用いて、YouTube の通知を Discord に表示するスクリプトを作成しました。スプレッドシートで通知の欲しい YouTuber を手動で登録・管理できるように設計しています。',
-        tech: ['Google Apps Script (GAS)', 'Google スプレッドシート', 'Discord Webhook'],
-        points: [
-          'スプレッドシートで通知の欲しい YouTuber を手動で登録・管理できる柔軟な設計',
-          'GAS と Discord Webhook を連携させ、YouTube の更新通知を自動で Discord へ配信',
-          'AIエージェントを活用しながら、実務の定型自動化にも応用しやすい保守的な構成を意識',
-        ],
-        primaryUrl: 'https://github.com/9ga-dev',
-        primaryLabel: 'GitHubを見る',
-        copyUrl: 'https://github.com/9ga-dev',
-        copyLabel: 'GitHub URLをコピー',
-      },
-      minecraft: {
-        category: 'ゲームMod / Java',
-        title: 'Minecraft Mod 開発（Fabric / Java）',
-        summary:
-          'プレイ中に「あると便利」と感じた補助機能やHUD表示などを Java（Fabric）で自作している個人開発プロジェクトです。',
-        tech: ['Java', 'Fabric API', 'Git & GitHub'],
-        points: [
-          'ゲーム本来の視界や操作感を邪魔しない、簡潔で視認性の高いHUDレイアウト',
-          'Fabric の軽量なイベント構造に沿ったクライアント側の補助機能実装',
-          'バージョン更新時に追いやすいシンプルなコード整理を心がけている',
-        ],
-        primaryUrl: 'https://github.com/9ga-dev',
-        primaryLabel: 'GitHubを見る',
-        copyUrl: 'https://github.com/9ga-dev',
-        copyLabel: 'GitHub URLをコピー',
+      en: {
+        rpg: {
+          category: 'Web App / Browser Game',
+          title: '2D Biochemistry RPG (Browser Game)',
+          summary:
+            'A zero-install 2D browser RPG demo inspired by university biochemistry concepts, built to launch immediately in the browser.',
+          tech: ['JavaScript', 'HTML', 'CSS'],
+          points: [
+            'Static web architecture with zero setup required to play',
+            'Cleanly organized HUD and command menus for readable combat states',
+            'Prototype blending biochemistry mechanisms into RPG systems',
+          ],
+          primaryUrl: 'https://9ga-dev.github.io/anti-ability-demo/',
+          primaryLabel: 'Play Demo',
+          copyUrl: 'https://9ga-dev.github.io/anti-ability-demo/',
+          copyLabel: 'Copy Demo URL',
+        },
+        automation: {
+          category: 'Productivity / Automation',
+          title: 'Workflow & Daily Automation Scripts',
+          summary:
+            'An automation pipeline using Google Apps Script (GAS) and Discord Webhooks to deliver YouTube notifications to Discord, managed easily via Google Sheets.',
+          tech: ['Google Apps Script (GAS)', 'Google Sheets', 'Discord Webhook'],
+          points: [
+            'Manage target YouTube channels directly in Google Sheets without touching code',
+            'Automated delivery from GAS triggers to Discord Webhooks',
+            'Structured with clean config separation for real-world finance operations',
+          ],
+          primaryUrl: 'https://github.com/9ga-dev',
+          primaryLabel: 'View on GitHub',
+          copyUrl: 'https://github.com/9ga-dev',
+          copyLabel: 'Copy GitHub URL',
+        },
+        minecraft: {
+          category: 'Game Mod / Java',
+          title: 'Minecraft Mod Development (Fabric / Java)',
+          summary:
+            'Personal client-side Minecraft mods written in Java with Fabric API, adding custom HUD overlays and gameplay utilities.',
+          tech: ['Java', 'Fabric API', 'Git & GitHub'],
+          points: [
+            'Minimalist HUD layout that keeps gameplay sightlines clear',
+            'Lightweight client-side hooks following Fabric event conventions',
+            'Clean modular structure for smoother Minecraft version upgrades',
+          ],
+          primaryUrl: 'https://github.com/9ga-dev',
+          primaryLabel: 'View on GitHub',
+          copyUrl: 'https://github.com/9ga-dev',
+          copyLabel: 'Copy GitHub URL',
+        },
       },
     };
 
@@ -960,7 +1680,8 @@
     let lastProjectTrigger = null;
 
     const openProjectDialog = (projectId, triggerEl) => {
-      const data = PROJECTS[projectId];
+      const langMap = PROJECTS_I18N[getCurrentLang()] || PROJECTS_I18N.ja;
+      const data = langMap[projectId];
       if (!projectDialog || !data) return;
 
       lastProjectTrigger = triggerEl || null;
@@ -993,9 +1714,9 @@
         copyBtn.addEventListener('click', async () => {
           try {
             await copyToClipboard(data.copyUrl);
-            showToast('URLをコピーしました');
+            showToast(t('common.copySuccess', { label: 'URL' }));
           } catch (e) {
-            showToast('コピーに失敗しました');
+            showToast(t('common.copyFailed'));
           }
         });
         projectDialogActions.appendChild(copyBtn);
@@ -1007,7 +1728,7 @@
         link.href = data.primaryUrl;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        link.innerHTML = `<span>${data.primaryLabel}</span><span class="visually-hidden">（新しいタブで開きます）</span>`;
+        link.innerHTML = `<span>${data.primaryLabel}</span><span class="visually-hidden">${t('common.opensNewTab')}</span>`;
         projectDialogActions.appendChild(link);
       }
 
@@ -1067,162 +1788,194 @@
       }
     };
 
-    const getCommands = () => [
-      ...(isLabPage
-        ? [
-            {
-              id: 'cmd-workstation',
-              title: 'Workstation（PCスペック）へ移動',
-              desc: 'Ryzen 7 9700X / RTX 5070 / WSL2 開発環境ターミナル',
-              badge: '移動',
-              keywords: 'workstation lab pc spec スペック ryzen 9700x rtx 5070 wsl2 terminal',
-              run: () => jumpTo('#workstation'),
-            },
-            {
-              id: 'cmd-creeper',
-              title: 'クリーパー・アスキーアートへ移動',
-              desc: 'ホバー起爆ギミック付き ASCII Sandbox ターミナル',
-              badge: '移動',
-              keywords: 'creeper クリーパー ascii sandbox minecraft fuse 爆発 ギミック',
-              run: () => jumpTo('#creeper-ascii'),
-            },
-            {
-              id: 'cmd-shell',
-              title: 'インタラクティブ・ターミナルへ移動',
-              desc: 'help / ls / cat で遊べる仮想シェル＆コマンド説明書',
-              badge: '移動',
-              keywords: 'shell terminal interactive コマンド pokemon minecraft apex mhrise cat ls help',
-              run: () => jumpTo('#interactive-terminal'),
-            },
-            {
-              id: 'cmd-replay-lab-boot',
-              title: 'Lab 起動アニメーションを再再生',
-              desc: 'ページ先頭へ戻って全画面ブートシーケンスを再再生します',
-              badge: '演出',
-              keywords: 'lab boot reboot replay opening 起動 ブート アニメーション 再再生',
-              run: () => {
-                const btn = document.getElementById('replay-lab-boot-btn');
-                if (btn) btn.click();
+    const getCommands = () => {
+      const en = getCurrentLang() === 'en';
+      return [
+        ...(isLabPage
+          ? [
+              {
+                id: 'cmd-workstation',
+                title: en ? 'Jump to Workstation Specs' : 'Workstation（PCスペック）へ移動',
+                desc: en ? 'Ryzen 7 9700X / RTX 5070 / WSL2 terminal' : 'Ryzen 7 9700X / RTX 5070 / WSL2 開発環境ターミナル',
+                badge: en ? 'Jump' : '移動',
+                keywords: 'workstation lab pc spec スペック ryzen 9700x rtx 5070 wsl2 terminal',
+                run: () => jumpTo('#workstation'),
               },
-            },
-            {
-              id: 'cmd-go-profile',
-              title: 'Profile ページへ移動',
-              desc: '自己紹介・制作物・資格と教材一覧を見る',
-              badge: 'ページ',
-              keywords: 'profile home index 自己紹介 制作物 資格 ポートフォリオ',
-              run: () => {
-                window.location.href = './index.html';
+              {
+                id: 'cmd-creeper',
+                title: en ? 'Jump to Creeper ASCII Sandbox' : 'クリーパー・アスキーアートへ移動',
+                desc: en ? 'Interactive hover-to-fuse ASCII terminal' : 'ホバー起爆ギミック付き ASCII Sandbox ターミナル',
+                badge: en ? 'Jump' : '移動',
+                keywords: 'creeper クリーパー ascii sandbox minecraft fuse 爆発 ギミック',
+                run: () => jumpTo('#creeper-ascii'),
               },
-            },
-          ]
-        : [
-            {
-              id: 'cmd-go-lab',
-              title: 'Lab ページを開く（Workstation / PCスペック）',
-              desc: 'メイン開発環境と動的ターミナルを見る',
-              badge: 'ページ',
-              keywords: 'lab workstation pc spec スペック ryzen 9700x rtx 5070 terminal',
-              run: () => {
-                window.location.href = './lab.html';
+              {
+                id: 'cmd-shell',
+                title: en ? 'Jump to Interactive Terminal' : 'インタラクティブ・ターミナルへ移動',
+                desc: en ? 'Virtual Linux shell with ls / cd / grep / filter' : 'help / ls / cat / filter で遊べる仮想シェル＆説明書',
+                badge: en ? 'Jump' : '移動',
+                keywords: 'shell terminal interactive コマンド pokemon minecraft apex mhrise cat ls help filter',
+                run: () => jumpTo('#interactive-terminal'),
               },
-            },
-          ]),
-      {
-        id: 'cmd-profile',
-        title: '自己紹介（Profile）へ移動',
-        desc: '専攻・配属予定・技術スタックを見る',
-        badge: '移動',
-        keywords: 'profile 自己紹介 プロフィール スキル 技術スタック in silico',
-        run: () => jumpTo('#profile'),
-      },
-      {
-        id: 'cmd-projects',
-        title: '制作物（Projects）へ移動',
-        desc: 'Sky Town: Dragon Raid（3D FPS）・2D生化学RPG・自動化・Minecraft Mod',
-        badge: '移動',
-        keywords: 'projects 制作物 ポートフォリオ 3d fps sky town dragon raid rpg 自動化 minecraft fabric',
-        run: () => jumpTo('#projects'),
-      },
-      {
-        id: 'cmd-sky-town',
-        title: 'Sky Town: Dragon Raid（3D FPS）を開く',
-        desc: 'https://9ga-dev.github.io/sky-town-dragon-raid/',
-        badge: '外部',
-        keywords: 'sky town dragon raid 3d fps three.js 古龍 天空町 game ゲーム',
-        run: () => window.open('https://9ga-dev.github.io/sky-town-dragon-raid/', '_blank', 'noopener,noreferrer'),
-      },
-      {
-        id: 'cmd-certifications',
-        title: '資格・教材（Certifications）へ移動',
-        desc: '保有資格一覧と資格別の使用教材を見る',
-        badge: '移動',
-        keywords: 'certifications 資格 教材 簿記 1級 2級 統計検定 3級 itパスポート mos excel cpa',
-        run: () => jumpTo('#certifications'),
-      },
-      {
-        id: 'cmd-rpg',
-        title: '2D生化学RPG デモを開く',
-        desc: 'https://9ga-dev.github.io/anti-ability-demo/',
-        badge: '外部',
-        keywords: 'rpg game ゲーム デモ 生化学 anti-ability-demo play',
-        run: () => window.open('https://9ga-dev.github.io/anti-ability-demo/', '_blank', 'noopener,noreferrer'),
-      },
-      {
-        id: 'cmd-github',
-        title: 'GitHub プロフィールを開く',
-        desc: 'https://github.com/9ga-dev',
-        badge: '外部',
-        keywords: 'github 9ga-dev リポジトリ プロフィール',
-        run: () => window.open('https://github.com/9ga-dev', '_blank', 'noopener,noreferrer'),
-      },
-      {
-        id: 'cmd-copy-url',
-        title: 'このサイトのURLをコピー',
-        desc: 'https://9ga-dev.github.io/',
-        badge: '操作',
-        keywords: 'copy コピー url リンク 共有',
-        run: async () => {
-          try {
-            await copyToClipboard('https://9ga-dev.github.io/');
-            showToast('サイトURLをコピーしました');
-          } catch (e) {
-            showToast('コピーに失敗しました');
-          }
+              {
+                id: 'cmd-replay-lab-boot',
+                title: en ? 'Replay Lab Boot Sequence' : 'Lab 起動アニメーションを再再生',
+                desc: en ? 'Scroll to top and replay fullscreen boot overlay' : 'ページ先頭へ戻って全画面ブートシーケンスを再再生します',
+                badge: en ? 'FX' : '演出',
+                keywords: 'lab boot reboot replay opening 起動 ブート アニメーション 再再生',
+                run: () => {
+                  const btn = document.getElementById('replay-lab-boot-btn');
+                  if (btn) btn.click();
+                },
+              },
+              {
+                id: 'cmd-go-profile',
+                title: en ? 'Go to Profile Page' : 'Profile ページへ移動',
+                desc: en ? 'About, browser games, automation, and certifications' : '自己紹介・制作物・資格と教材一覧を見る',
+                badge: en ? 'Page' : 'ページ',
+                keywords: 'profile home index 自己紹介 制作物 資格 ポートフォリオ',
+                run: () => {
+                  window.location.href = './index.html';
+                },
+              },
+            ]
+          : [
+              {
+                id: 'cmd-go-lab',
+                title: en ? 'Open Lab Page (Workstation / Shell)' : 'Lab ページを開く（Workstation / PCスペック）',
+                desc: en ? 'Workstation specs, ASCII sandbox & virtual Linux shell' : 'メイン開発環境と動的ターミナルを見る',
+                badge: en ? 'Page' : 'ページ',
+                keywords: 'lab workstation pc spec スペック ryzen 9700x rtx 5070 terminal shell',
+                run: () => {
+                  window.location.href = './lab.html';
+                },
+              },
+            ]),
+        {
+          id: 'cmd-profile',
+          title: en ? 'Jump to Profile' : '自己紹介（Profile）へ移動',
+          desc: en ? 'Background, career focus, and tech stack' : '専攻・配属予定・技術スタックを見る',
+          badge: en ? 'Jump' : '移動',
+          keywords: 'profile 自己紹介 プロフィール スキル 技術スタック in silico',
+          run: () => jumpTo('#profile'),
         },
-      },
-      {
-        id: 'cmd-theme',
-        title:
-          getCurrentTheme() === 'dark'
-            ? '光学顕微鏡テーマ（ライト）へ切り替え'
-            : '蛍光顕微鏡テーマ（ダーク）へ切り替え',
-        desc: '画面の配色・背景演出を切り替えて保存します',
-        badge: '表示',
-        keywords: 'theme dark light 光学 蛍光 顕微鏡 ダーク ライト テーマ 配色 切り替え',
-        run: () => toggleTheme(),
-      },
-      {
-        id: 'cmd-top',
-        title: 'ページの先頭へ戻る',
-        desc: '画面の最上部へスクロールします',
-        badge: '移動',
-        keywords: 'top 先頭 上へ 戻る scroll',
-        run: () => window.scrollTo({ top: 0, behavior: isReducedMotion() ? 'auto' : 'smooth' }),
-      },
-      ...(window.CentralDogmaIntro
-        ? [
-            {
-              id: 'cmd-replay-dogma',
-              title: 'Central Dogma オープニングを再再生',
-              desc: '現在のテーマ色で3D蛍光タンパク質発現アニメーションを再生します',
-              badge: '演出',
-              keywords: 'central dogma replay opening 3d dna rna gfp mcherry mturquoise 再生 セントラルドグマ 蛍光タンパク質',
-              run: () => window.CentralDogmaIntro.play({ scrollToTop: true }),
-            },
-          ]
-        : []),
-    ];
+        {
+          id: 'cmd-projects',
+          title: en ? 'Jump to Projects' : '制作物（Projects）へ移動',
+          desc: en ? 'Sky Town: Dragon Raid (3D FPS), 2D Biochem RPG, Automation, Mods' : 'Sky Town: Dragon Raid（3D FPS）・2D生化学RPG・自動化・Minecraft Mod',
+          badge: en ? 'Jump' : '移動',
+          keywords: 'projects 制作物 ポートフォリオ 3d fps sky town dragon raid rpg 自動化 minecraft fabric',
+          run: () => jumpTo('#projects'),
+        },
+        {
+          id: 'cmd-sky-town',
+          title: en ? 'Open Sky Town: Dragon Raid (3D FPS)' : 'Sky Town: Dragon Raid（3D FPS）を開く',
+          desc: 'https://9ga-dev.github.io/sky-town-dragon-raid/',
+          badge: en ? 'Link' : '外部',
+          keywords: 'sky town dragon raid 3d fps three.js 古龍 天空町 game ゲーム',
+          run: () => window.open('https://9ga-dev.github.io/sky-town-dragon-raid/', '_blank', 'noopener,noreferrer'),
+        },
+        {
+          id: 'cmd-certifications',
+          title: en ? 'Jump to Certifications & Study Materials' : '資格・教材（Certifications）へ移動',
+          desc: en ? 'Earned credentials and study resources' : '保有資格一覧と資格別の使用教材を見る',
+          badge: en ? 'Jump' : '移動',
+          keywords: 'certifications 資格 教材 簿記 1級 2級 統計検定 3級 itパスポート mos excel cpa',
+          run: () => jumpTo('#certifications'),
+        },
+        {
+          id: 'cmd-rpg',
+          title: en ? 'Open 2D Biochemistry RPG Demo' : '2D生化学RPG デモを開く',
+          desc: 'https://9ga-dev.github.io/anti-ability-demo/',
+          badge: en ? 'Link' : '外部',
+          keywords: 'rpg game ゲーム デモ 生化学 anti-ability-demo play',
+          run: () => window.open('https://9ga-dev.github.io/anti-ability-demo/', '_blank', 'noopener,noreferrer'),
+        },
+        {
+          id: 'cmd-github',
+          title: en ? 'Open GitHub Profile' : 'GitHub プロフィールを開く',
+          desc: 'https://github.com/9ga-dev',
+          badge: en ? 'Link' : '外部',
+          keywords: 'github 9ga-dev リポジトリ プロフィール',
+          run: () => window.open('https://github.com/9ga-dev', '_blank', 'noopener,noreferrer'),
+        },
+        {
+          id: 'cmd-copy-url',
+          title: en ? 'Copy Site URL' : 'このサイトのURLをコピー',
+          desc: 'https://9ga-dev.github.io/',
+          badge: en ? 'Action' : '操作',
+          keywords: 'copy コピー url リンク 共有',
+          run: async () => {
+            try {
+              await copyToClipboard('https://9ga-dev.github.io/');
+              showToast(t('common.copySuccess', { label: t('copy.siteUrlLabel') }));
+            } catch (e) {
+              showToast(t('common.copyFailed'));
+            }
+          },
+        },
+        {
+          id: 'cmd-lang',
+          title: en ? 'Switch Language to Japanese (JP)' : '表示言語を英語（EN）へ切り替え',
+          desc: en ? 'Toggle JP / EN interface language' : 'サイト内のテキストを日本語 ⇄ 英語で切り替えます',
+          badge: 'JP/EN',
+          keywords: 'language lang jp en english japanese 英語 日本語 言語 翻訳 translate',
+          run: () => toggleLanguage(),
+        },
+        {
+          id: 'cmd-theme',
+          title:
+            getCurrentTheme() === 'dark'
+              ? en
+                ? 'Switch to Optical Microscopy (Light)'
+                : '光学顕微鏡テーマ（ライト）へ切り替え'
+              : en
+              ? 'Switch to Fluorescence Microscopy (Dark)'
+              : '蛍光顕微鏡テーマ（ダーク）へ切り替え',
+          desc: en ? 'Toggle color scheme and ambient microscopy effects' : '画面の配色・背景演出を切り替えて保存します',
+          badge: en ? 'Theme' : '表示',
+          keywords: 'theme dark light 光学 蛍光 顕微鏡 ダーク ライト テーマ 配色 切り替え',
+          run: () => toggleTheme(),
+        },
+        ...VALID_CHANNELS.map((ch) => {
+          const meta = FLUOR_CHANNELS[ch];
+          return {
+            id: `cmd-filter-${ch}`,
+            title: en
+              ? `Fluorescence Filter: ${meta.name} (${meta.exNm} nm · ${meta.enColor})`
+              : `蛍光フィルター: ${meta.name}（${meta.exNm} nm · ${meta.jaColor}）`,
+            desc: en
+              ? 'Switch excitation channel, 3D protein, and accent glow'
+              : '蛍光チャンネル・3Dタンパク質・背景発光色を切り替えます',
+            badge: 'Filter',
+            keywords: `filter channel fluorescence 蛍光 フィルター ${ch} ${meta.name} ${meta.exNm} ${meta.jaColor} ${meta.enColor}`,
+            run: () => setChannel(ch, { ensureDark: true, silent: false }),
+          };
+        }),
+        {
+          id: 'cmd-top',
+          title: en ? 'Back to Top' : 'ページの先頭へ戻る',
+          desc: en ? 'Scroll smoothly to the top of the page' : '画面の最上部へスクロールします',
+          badge: en ? 'Jump' : '移動',
+          keywords: 'top 先頭 上へ 戻る scroll',
+          run: () => window.scrollTo({ top: 0, behavior: isReducedMotion() ? 'auto' : 'smooth' }),
+        },
+        ...(window.CentralDogmaIntro
+          ? [
+              {
+                id: 'cmd-replay-dogma',
+                title: en ? 'Replay Central Dogma 3D Intro' : 'Central Dogma オープニングを再再生',
+                desc: en
+                  ? 'Play 3D fluorescent protein expression in the active filter color'
+                  : '現在の蛍光チャンネル色で3D蛍光タンパク質発現アニメーションを再生します',
+                badge: en ? 'FX' : '演出',
+                keywords: 'central dogma replay opening 3d dna rna gfp cfp mcherry yfp 再生 セントラルドグマ 蛍光タンパク質',
+                run: () => window.CentralDogmaIntro.play({ scrollToTop: true }),
+              },
+            ]
+          : []),
+      ];
+    };
 
     let filteredCommands = [];
 
@@ -1454,13 +2207,13 @@
     if (gfpWidget && gfpCanvas && gfpStageBtn) {
       const ctx = gfpCanvas.getContext('2d');
       if (ctx) {
-        // 実在する蛍光タンパク質ペア（FRET / 二重染色でも定番の赤×シアン組み合わせ）
+        // 実在する蛍光タンパク質プロファイル（光学: mCherry / 蛍光: GFP・CFP・mCherry・YFP）
         const PROTEIN_PROFILES = {
           light: {
             name: 'mCherry',
             shortName: 'mCherry',
             wavelength: 'Em: 610 nm',
-            ariaLabel: 'mCherry（赤色蛍光タンパク質・Em 610 nm）モデルを回転させる',
+            ariaLabel: 'mCherry（赤色蛍光タンパク質・Em 610 nm）',
             restHue: 346,
             cycleStops: [346, 326, 286, 174, 346],
             particleHues: [346, 328, 294, 174],
@@ -1473,23 +2226,79 @@
             auraLight: 46,
             labelColor: '#9F1239',
           },
-          dark: {
-            name: 'mTurquoise2',
-            shortName: 'mTurq2',
-            wavelength: 'Em: 474 nm',
-            ariaLabel: 'mTurquoise2（シアン蛍光タンパク質・Em 474 nm）モデルを回転させる',
-            restHue: 188,
-            cycleStops: [188, 162, 268, 316, 188],
-            particleHues: [188, 164, 210, 276],
-            strandSat: 90,
+          gfp: {
+            name: 'GFP',
+            shortName: 'GFP',
+            wavelength: 'Ex: 488 nm',
+            ariaLabel: 'GFP（緑色蛍光タンパク質・Ex 488 nm）',
+            restHue: 152,
+            cycleStops: [152, 168, 134, 184, 152],
+            particleHues: [152, 140, 166, 178],
+            strandSat: 88,
             strandLightMin: 44,
             strandLightSpan: 30,
             coreSat: 100,
             coreLight: 86,
-            helixHueOffset: -20,
+            helixHueOffset: 18,
+            auraLight: 58,
+            labelColor: '#34D399',
+          },
+          cfp: {
+            name: 'CFP',
+            shortName: 'CFP',
+            wavelength: 'Ex: 433 nm',
+            ariaLabel: 'CFP（シアン蛍光タンパク質・Ex 433 nm）',
+            restHue: 198,
+            cycleStops: [198, 214, 184, 240, 198],
+            particleHues: [198, 212, 188, 232],
+            strandSat: 90,
+            strandLightMin: 46,
+            strandLightSpan: 30,
+            coreSat: 100,
+            coreLight: 88,
+            helixHueOffset: 24,
             auraLight: 60,
             labelColor: '#38BDF8',
           },
+          mcherry: {
+            name: 'mCherry',
+            shortName: 'mCherry',
+            wavelength: 'Ex: 587 nm',
+            ariaLabel: 'mCherry（赤色蛍光タンパク質・Ex 587 nm）',
+            restHue: 348,
+            cycleStops: [348, 332, 356, 318, 348],
+            particleHues: [348, 336, 354, 320],
+            strandSat: 90,
+            strandLightMin: 48,
+            strandLightSpan: 28,
+            coreSat: 100,
+            coreLight: 86,
+            helixHueOffset: -18,
+            auraLight: 60,
+            labelColor: '#FB7185',
+          },
+          yfp: {
+            name: 'YFP',
+            shortName: 'YFP',
+            wavelength: 'Ex: 514 nm',
+            ariaLabel: 'YFP（黄色蛍光タンパク質・Ex 514 nm）',
+            restHue: 45,
+            cycleStops: [45, 56, 36, 72, 45],
+            particleHues: [45, 54, 38, 66],
+            strandSat: 94,
+            strandLightMin: 46,
+            strandLightSpan: 30,
+            coreSat: 100,
+            coreLight: 88,
+            helixHueOffset: 16,
+            auraLight: 58,
+            labelColor: '#FBBF24',
+          },
+        };
+
+        const resolveProteinKey = (theme = getCurrentTheme(), channel = getCurrentChannel()) => {
+          if (theme === 'light') return 'light';
+          return PROTEIN_PROFILES[channel] ? channel : 'gfp';
         };
 
         // 3D βバレル（11本鎖＋ターンループ）＋中央 αヘリックスのジオメトリ生成
@@ -1559,7 +2368,7 @@
         }
 
         // 状態管理
-        let activeProfileKey = getCurrentTheme();
+        let activeProfileKey = resolveProteinKey();
         let rotY = 0.45;
         let rotX = 0.28;
         let velY = 0;
@@ -1584,7 +2393,7 @@
         let cssW = 164;
         let cssH = 152;
 
-        const getProfile = () => PROTEIN_PROFILES[activeProfileKey] || PROTEIN_PROFILES.light;
+        const getProfile = () => PROTEIN_PROFILES[activeProfileKey] || PROTEIN_PROFILES.gfp;
 
         const syncLabelUI = (animatePop = false) => {
           const prof = getProfile();
@@ -1691,7 +2500,7 @@
         const syncWidgetCSS = () => {
           sanitizeState();
           const prof = getProfile();
-          const isDark = activeProfileKey === 'dark';
+          const isDark = activeProfileKey !== 'light';
           const h1 = safeNum(getFluorescentHue(0), prof.restHue);
           const h2 = safeNum(getFluorescentHue(95), prof.restHue);
           const sat = prof.strandSat;
@@ -1724,7 +2533,7 @@
           }
           ctx.clearRect(0, 0, cssW, cssH);
           const prof = getProfile();
-          const isDark = activeProfileKey === 'dark';
+          const isDark = activeProfileKey !== 'light';
           const cx = cssW * 0.5;
           const cy = cssH * 0.5;
           const scale = Math.min(cssW, cssH) * 0.38;
@@ -1916,7 +2725,7 @@
             rafId = window.requestAnimationFrame(tick);
           } else {
             isSwitching = false;
-            activeProfileKey = getCurrentTheme();
+            activeProfileKey = resolveProteinKey();
             rotY = safeNum(rotY, 0.45) % (Math.PI * 2);
             velY = 0;
             velX = 0;
@@ -1956,8 +2765,8 @@
           }
         };
 
-        const startThemeSwitchTransition = (targetTheme) => {
-          const nextKey = targetTheme === 'dark' ? 'dark' : 'light';
+        const startProfileSwitchTransition = (targetProfileKey) => {
+          const nextKey = PROTEIN_PROFILES[targetProfileKey] ? targetProfileKey : resolveProteinKey();
 
           // 進行中のアニメーションを確実にキャンセル＆状態リセット（連打競合防止）
           cancelActiveLoop();
@@ -2055,12 +2864,26 @@
 
         window.addEventListener('portfolio-theme-change', (event) => {
           const nextTheme = event.detail && event.detail.theme ? event.detail.theme : getCurrentTheme();
+          const nextChannel = event.detail && event.detail.channel ? event.detail.channel : getCurrentChannel();
+          const nextKey = resolveProteinKey(nextTheme, nextChannel);
           if (isDockEmpty) {
-            activeProfileKey = nextTheme === 'dark' ? 'dark' : 'light';
+            activeProfileKey = nextKey;
             syncLabelUI(false);
             return;
           }
-          startThemeSwitchTransition(nextTheme);
+          startProfileSwitchTransition(nextKey);
+        });
+
+        window.addEventListener('portfolio-channel-change', (event) => {
+          if (getCurrentTheme() === 'light') return;
+          const nextChannel = event.detail && event.detail.channel ? event.detail.channel : getCurrentChannel();
+          const nextKey = resolveProteinKey('dark', nextChannel);
+          if (isDockEmpty) {
+            activeProfileKey = nextKey;
+            syncLabelUI(false);
+            return;
+          }
+          startProfileSwitchTransition(nextKey);
         });
 
         let dockFlashTimer = null;
@@ -2069,7 +2892,7 @@
           document.documentElement.classList.remove('is-gfp-awaiting-dock');
           gfpWidget.classList.remove('is-dock-empty');
 
-          activeProfileKey = getCurrentTheme();
+          activeProfileKey = resolveProteinKey();
           if (event.detail && Number.isFinite(event.detail.rotY)) {
             rotY = ((event.detail.rotY % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
           }
@@ -2995,6 +3818,7 @@
         'pwd',
         'cat',
         'grep',
+        'filter',
         'whoami',
         'uname',
         'date',
@@ -3617,12 +4441,76 @@
         return !hadError;
       };
 
+      const runFilter = (args) => {
+        const en = getCurrentLang() === 'en';
+        if (args.length === 0) {
+          const curCh = getCurrentChannel();
+          const curMeta = FLUOR_CHANNELS[curCh];
+          const modeLabel =
+            getCurrentTheme() === 'dark'
+              ? `Fluorescence (${curMeta.name} · ${curMeta.exNm} nm)`
+              : en
+              ? `Optical (saved channel: ${curMeta.name} · ${curMeta.exNm} nm)`
+              : `光学モード（保存チャンネル: ${curMeta.name} · ${curMeta.exNm} nm）`;
+          appendShellLine([
+            makeSpan('shell-file-header', en ? 'Fluorescence Filter Channels:' : '蛍光フィルター・チャンネル一覧:'),
+          ]);
+          appendShellLine([
+            makeSpan('term-key', en ? '  Active  : ' : '  現在    : '),
+            makeSpan('term-val', modeLabel),
+          ]);
+          VALID_CHANNELS.forEach((ch) => {
+            const m = FLUOR_CHANNELS[ch];
+            const mark = ch === curCh ? '* ' : '  ';
+            appendShellLine([
+              makeSpan(ch === curCh ? 'shell-system' : 'term-key', `  ${mark}${ch.padEnd(8, ' ')}`),
+              makeSpan('term-val', `${m.name} (${m.exNm} nm / ${en ? m.enColor : m.jaColor})`),
+            ]);
+          });
+          appendShellLine([
+            makeSpan('shell-hint', en ? 'Usage: filter <gfp|cfp|mcherry|yfp>' : '使い方: filter <gfp|cfp|mcherry|yfp>'),
+          ]);
+          return true;
+        }
+
+        const target = String(args[0] || '').toLowerCase();
+        if (!VALID_CHANNELS.includes(target)) {
+          appendShellLine([
+            makeSpan(
+              'shell-error',
+              en
+                ? `filter: unknown channel '${args[0]}'`
+                : `filter: 不明なチャンネル '${args[0]}'`
+            ),
+            document.createTextNode(' '),
+            makeSpan('shell-hint', '(gfp | cfp | mcherry | yfp)'),
+          ]);
+          return false;
+        }
+
+        const wasLight = getCurrentTheme() === 'light';
+        setChannel(target, { ensureDark: true, silent: false });
+        const meta = FLUOR_CHANNELS[target];
+        appendShellLine([
+          makeSpan('shell-system', '[FILTER]'),
+          document.createTextNode(' '),
+          makeSpan(
+            'term-val',
+            en
+              ? `Switched fluorescence channel to ${meta.name} (${meta.exNm} nm${wasLight ? ', auto-enabled Fluorescence mode' : ''}).`
+              : `蛍光チャンネルを ${meta.name}（${meta.exNm} nm${wasLight ? '・蛍光モード自動切替' : ''}）に切り替えました。`
+          ),
+        ]);
+        return true;
+      };
+
       const executeSingleCommand = (segment) => {
         const tokens = tokenizeArgs(segment);
         if (tokens.length === 0) return true;
 
         const cmd = tokens[0];
         const args = tokens.slice(1);
+        const en = getCurrentLang() === 'en';
 
         if (cmd === 'clear') {
           shellOutput.innerHTML = '';
@@ -3636,14 +4524,42 @@
 
         if (cmd === 'help') {
           appendShellLine([makeSpan('shell-file-header', 'Available Commands:')]);
-          appendShellLine([makeSpan('term-key', '  ls [-altr] [path]      : '), makeSpan('term-val', 'ファイル・ディレクトリ一覧（-a/-l/-t/-r 結合可）')]);
-          appendShellLine([makeSpan('term-key', '  cd [path]              : '), makeSpan('term-val', 'ディレクトリ移動（.., ~, -, 相対/絶対パス対応）')]);
-          appendShellLine([makeSpan('term-key', '  pwd                    : '), makeSpan('term-val', '現在のカレントディレクトリを表示')]);
-          appendShellLine([makeSpan('term-key', '  cat <file...>          : '), makeSpan('term-val', 'ファイル内容を出力（複数同時指定可）')]);
-          appendShellLine([makeSpan('term-key', '  grep [-inr] <pat> <p>  : '), makeSpan('term-val', 'ファイル・ディレクトリ内のテキスト検索')]);
-          appendShellLine([makeSpan('term-key', '  whoami / uname -a      : '), makeSpan('term-val', 'ユーザー名・カーネル情報を表示')]);
-          appendShellLine([makeSpan('term-key', '  date / echo <text>     : '), makeSpan('term-val', '現在日時の表示・文字列出力')]);
-          appendShellLine([makeSpan('term-key', '  help / clear / reboot  : '), makeSpan('term-val', 'ヘルプ表示・履歴クリア・ブート再再生')]);
+          appendShellLine([
+            makeSpan('term-key', '  ls [-altr] [path]      : '),
+            makeSpan('term-val', en ? 'List files & directories (-a/-l/-t/-r combinable)' : 'ファイル・ディレクトリ一覧（-a/-l/-t/-r 結合可）'),
+          ]);
+          appendShellLine([
+            makeSpan('term-key', '  cd [path]              : '),
+            makeSpan('term-val', en ? 'Change directory (.., ~, -, relative/absolute)' : 'ディレクトリ移動（.., ~, -, 相対/絶対パス対応）'),
+          ]);
+          appendShellLine([
+            makeSpan('term-key', '  pwd                    : '),
+            makeSpan('term-val', en ? 'Print current working directory' : '現在のカレントディレクトリを表示'),
+          ]);
+          appendShellLine([
+            makeSpan('term-key', '  cat <file...>          : '),
+            makeSpan('term-val', en ? 'Display file contents (supports multiple files)' : 'ファイル内容を出力（複数同時指定可）'),
+          ]);
+          appendShellLine([
+            makeSpan('term-key', '  grep [-inr] <pat> <p>  : '),
+            makeSpan('term-val', en ? 'Search text across files & directories' : 'ファイル・ディレクトリ内のテキスト検索'),
+          ]);
+          appendShellLine([
+            makeSpan('term-key', '  filter [channel]       : '),
+            makeSpan('term-val', en ? 'Show or switch fluorescence filter (gfp/cfp/mcherry/yfp)' : '蛍光フィルター一覧表示・切替（gfp/cfp/mcherry/yfp）'),
+          ]);
+          appendShellLine([
+            makeSpan('term-key', '  whoami / uname -a      : '),
+            makeSpan('term-val', en ? 'Print user name or kernel info' : 'ユーザー名・カーネル情報を表示'),
+          ]);
+          appendShellLine([
+            makeSpan('term-key', '  date / echo <text>     : '),
+            makeSpan('term-val', en ? 'Show current date or echo text' : '現在日時の表示・文字列出力'),
+          ]);
+          appendShellLine([
+            makeSpan('term-key', '  help / clear / reboot  : '),
+            makeSpan('term-val', en ? 'Show help, clear output, or replay boot' : 'ヘルプ表示・履歴クリア・ブート再再生'),
+          ]);
           return true;
         }
 
@@ -3651,6 +4567,7 @@
         if (cmd === 'cd') return runCd(args);
         if (cmd === 'cat') return runCat(args);
         if (cmd === 'grep') return runGrep(args);
+        if (cmd === 'filter') return runFilter(args);
 
         if (cmd === 'pwd') {
           appendShellLine([makeSpan('term-val', cwd)]);
@@ -3732,7 +4649,10 @@
           appendShellLine([
             makeSpan('shell-system', '[SYSTEM]'),
             document.createTextNode(' '),
-            makeSpan('term-val', 'Switched microscope mode.'),
+            makeSpan(
+              'term-val',
+              en ? 'Switched microscope mode.' : '顕微鏡モードを切り替えました。'
+            ),
           ]);
           return true;
         }
@@ -3740,7 +4660,7 @@
         appendShellLine([
           makeSpan('shell-error', `command not found: ${segment}`),
           document.createTextNode(' '),
-          makeSpan('shell-hint', '(help でコマンド一覧を確認できます)'),
+          makeSpan('shell-hint', en ? "(Type 'help' to list available commands)" : '(help でコマンド一覧を確認できます)'),
         ]);
         return false;
       };
@@ -3813,11 +4733,25 @@
         if (!/\s/.test(val)) {
           const matches = PUBLIC_COMMANDS.filter((c) => c.startsWith(val.toLowerCase()));
           if (matches.length === 1) {
-            const needsSpace = ['cat', 'cd', 'grep', 'echo'].includes(matches[0]);
+            const needsSpace = ['cat', 'cd', 'grep', 'echo', 'filter'].includes(matches[0]);
             shellInput.value = needsSpace ? `${matches[0]} ` : matches[0];
           } else if (matches.length > 1) {
             const common = getCommonPrefix(matches);
             if (common.length > val.length) shellInput.value = common;
+          }
+          return;
+        }
+
+        // filter コマンドのチャンネル引数補完
+        const filterArgMatch = val.match(/^filter\s+(\S*)$/i);
+        if (filterArgMatch) {
+          const partialCh = filterArgMatch[1].toLowerCase();
+          const chMatches = VALID_CHANNELS.filter((ch) => ch.startsWith(partialCh));
+          if (chMatches.length === 1) {
+            shellInput.value = `filter ${chMatches[0]}`;
+          } else if (chMatches.length > 1) {
+            const common = getCommonPrefix(chMatches);
+            if (common.length > partialCh.length) shellInput.value = `filter ${common}`;
           }
           return;
         }
@@ -4390,9 +5324,9 @@
     // =========================================================================
     if (isLabPage && bcCurrentLink) {
       const labSections = [
-        { id: 'workstation', label: 'Workstation / PCスペック' },
-        { id: 'creeper-ascii', label: 'クリーパー・アスキーアート' },
-        { id: 'interactive-terminal', label: 'インタラクティブ・ターミナル' },
+        { id: 'workstation', labelKey: 'lab.secWorkstation' },
+        { id: 'creeper-ascii', labelKey: 'lab.secCreeper' },
+        { id: 'interactive-terminal', labelKey: 'lab.secShell' },
       ]
         .map((item) => ({ ...item, el: document.getElementById(item.id) }))
         .filter((item) => item.el);
@@ -4400,7 +5334,7 @@
       if (labSections.length > 0) {
         const updateLabBreadcrumb = () => {
           if (window.scrollY < 80) {
-            bcCurrentLink.textContent = labSections[0].label;
+            bcCurrentLink.textContent = t(labSections[0].labelKey);
             bcCurrentLink.setAttribute('href', `#${labSections[0].id}`);
             return;
           }
@@ -4408,7 +5342,7 @@
             window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
           if (nearBottom) {
             const last = labSections[labSections.length - 1];
-            bcCurrentLink.textContent = last.label;
+            bcCurrentLink.textContent = t(last.labelKey);
             bcCurrentLink.setAttribute('href', `#${last.id}`);
             return;
           }
@@ -4419,7 +5353,7 @@
               current = sec;
             }
           }
-          bcCurrentLink.textContent = current.label;
+          bcCurrentLink.textContent = t(current.labelKey);
           bcCurrentLink.setAttribute('href', `#${current.id}`);
         };
 
@@ -4437,6 +5371,7 @@
           },
           { passive: true }
         );
+        window.addEventListener('portfolio-lang-change', updateLabBreadcrumb);
         updateLabBreadcrumb();
       }
     }
@@ -4533,7 +5468,7 @@
         // パフォーマンス保護：スライド切替時に起動中ゲームを必ず破棄してメモリ解放
         if (normalized !== currentSlideIndex && activeIframes.size > 0) {
           unmountAllGames();
-          showToast('スライド切替に伴い起動中のゲームを終了しました');
+          showToast(t('toast.gameClosedOnSlide'));
         }
 
         currentSlideIndex = normalized;
@@ -4615,7 +5550,7 @@
         btn.addEventListener('click', () => {
           const slide = btn.closest('.proj-carousel-slide');
           unmountSlideGame(slide, { restoreFocus: true });
-          showToast('ゲームを終了してメモリを解放しました');
+          showToast(t('toast.gameClosed'));
         });
       });
 
