@@ -1171,16 +1171,24 @@
     });
 
     /* =========================================================================
-       4. ホログラムカード演出（ダークモード時のカーソル追従グロウ）
+       4. PC向けカバーガラス・スポットライト光沢（--mouse-x / --mouse-y 追従）
+          - ホバー可能な精密ポインター環境（PC）かつ reduced-motion 無効時のみ動作
        ========================================================================= */
-    document.querySelectorAll('.holo-card').forEach((card) => {
+    const fineHoverQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const spotlightTargets = document.querySelectorAll(
+      '.profile-panel, .dads-card, .study-card, .table-wrapper, .index-card, .lab-copy-card, .terminal-window, .holo-card'
+    );
+    spotlightTargets.forEach((card) => {
+      card.classList.add('spotlight-card');
       card.addEventListener('pointermove', (event) => {
-        if (isReducedMotion() || getCurrentTheme() !== 'dark') return;
+        if (isReducedMotion() || !fineHoverQuery.matches || event.pointerType === 'touch') return;
         const rect = card.getBoundingClientRect();
-        const x = event.clientX - rect.left;
-        const y = event.clientY - rect.top;
-        card.style.setProperty('--mx', `${x}px`);
-        card.style.setProperty('--my', `${y}px`);
+        const x = `${(event.clientX - rect.left).toFixed(1)}px`;
+        const y = `${(event.clientY - rect.top).toFixed(1)}px`;
+        card.style.setProperty('--mouse-x', x);
+        card.style.setProperty('--mouse-y', y);
+        card.style.setProperty('--mx', x);
+        card.style.setProperty('--my', y);
       });
     });
 

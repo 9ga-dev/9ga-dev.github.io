@@ -330,11 +330,13 @@ main,
   box-shadow: var(--shadow-glass);
 }
 
-/* ホログラムカード演出（ダークモード・カーソル追従グロウ） */
+/* カバーガラス・スポットライト光沢（旧 holo-card を上位互換統合） */
 .holo-card {
   position: relative;
   --mx: 50%;
   --my: 50%;
+  --mouse-x: 50%;
+  --mouse-y: 50%;
 }
 
 .holo-card::before {
@@ -345,17 +347,7 @@ main,
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.25s ease;
-  background: radial-gradient(
-    360px circle at var(--mx) var(--my),
-    rgba(var(--fluo-rgb, 52, 211, 153), 0.16),
-    rgba(var(--fluo-secondary-rgb, 45, 212, 191), 0.08) 42%,
-    transparent 74%
-  );
-}
-
-[data-theme="dark"] .holo-card:hover::before {
-  opacity: 1;
+  transition: opacity 0.28s ease;
 }
 
 .holo-card > * {
@@ -6127,5 +6119,397 @@ body.is-helix-dragging {
   .helix-coil-front,
   .helix-arrow {
     transition: none;
+  }
+}
+
+
+/* ==========================================================================
+   すりガラス・光学機器（カバーガラス）UI質感統一レイヤー（Apple / Linear風）
+   - 白のごく薄い反射光を主役とし、蛍光チャンネル色は1〜2割の控えめな滲みに留める
+   - 文字コントラスト（DADS基準 4.5:1以上）と可読性を最優先
+   ========================================================================== */
+:root,
+[data-theme="light"] {
+  --cover-card-bg: rgba(255, 255, 255, 0.68);
+  --cover-card-border: rgba(15, 23, 42, 0.08);
+  --cover-card-border-hover: rgba(15, 23, 42, 0.15);
+  --cover-card-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 10px 30px rgba(15, 23, 42, 0.06),
+    0 1px 2px rgba(15, 23, 42, 0.04);
+  --cover-card-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 16px 38px rgba(15, 23, 42, 0.09),
+    0 2px 6px rgba(15, 23, 42, 0.05);
+  --cover-pill-bg: rgba(255, 255, 255, 0.64);
+  --cover-pill-bg-hover: rgba(255, 255, 255, 0.86);
+  --cover-pill-border: rgba(15, 23, 42, 0.11);
+  --cover-pill-highlight: rgba(255, 255, 255, 0.85);
+  --divider-gradient: linear-gradient(
+    90deg,
+    transparent,
+    rgba(15, 23, 42, 0.12) 20%,
+    rgba(15, 23, 42, 0.12) 80%,
+    transparent
+  );
+}
+
+[data-theme="dark"] {
+  --cover-card-bg: rgba(15, 20, 30, 0.58);
+  --cover-card-border: rgba(255, 255, 255, 0.08);
+  --cover-card-border-hover: rgba(255, 255, 255, 0.15);
+  --cover-card-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 12px 32px rgba(0, 0, 0, 0.28);
+  --cover-card-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.19),
+    0 16px 40px rgba(0, 0, 0, 0.36),
+    0 0 24px rgba(var(--fluo-rgb, 52, 211, 153), 0.06);
+  --cover-pill-bg: rgba(255, 255, 255, 0.045);
+  --cover-pill-bg-hover: rgba(255, 255, 255, 0.09);
+  --cover-pill-border: rgba(255, 255, 255, 0.10);
+  --cover-pill-highlight: rgba(255, 255, 255, 0.11);
+  --divider-gradient: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.12) 20%,
+    rgba(255, 255, 255, 0.12) 80%,
+    transparent
+  );
+}
+
+/* --------------------------------------------------------------------------
+   2. 背景の淡いアンビエント発光（すりガラス越しに奥行きを演出・蛍光チャンネル連動）
+   -------------------------------------------------------------------------- */
+.ambient-bg::before,
+.ambient-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease, background 0.5s ease;
+}
+
+/* ライト（光学モード）：極控えめな光学ティール＋ソフトホワイト（0.04〜0.07） */
+[data-theme="light"] .ambient-bg::before {
+  background:
+    radial-gradient(640px circle at 16% 14%, rgba(13, 148, 136, 0.065), transparent 62%),
+    radial-gradient(560px circle at 84% 38%, rgba(14, 165, 233, 0.055), transparent 64%),
+    radial-gradient(600px circle at 48% 88%, rgba(13, 148, 136, 0.045), transparent 66%);
+}
+
+[data-theme="light"] .ambient-bg::after {
+  background: radial-gradient(780px circle at 50% 0%, rgba(255, 255, 255, 0.55), transparent 60%);
+}
+
+/* ダーク（蛍光モード）：現在チャンネル（GFP/CFP/mCherry/YFP）連動の静かな滲み（0.06〜0.11） */
+[data-theme="dark"] .ambient-bg::before {
+  background:
+    radial-gradient(680px circle at 14% 18%, rgba(var(--fluo-rgb, 52, 211, 153), 0.10), transparent 60%),
+    radial-gradient(620px circle at 86% 42%, rgba(var(--fluo-secondary-rgb, 45, 212, 191), 0.085), transparent 62%),
+    radial-gradient(640px circle at 32% 88%, rgba(var(--fluo-rgb, 52, 211, 153), 0.065), transparent 64%);
+}
+
+[data-theme="dark"] .ambient-bg::after {
+  background: radial-gradient(900px ellipse at 50% -10%, rgba(255, 255, 255, 0.035), transparent 58%);
+}
+
+/* --------------------------------------------------------------------------
+   1. 「上辺だけ光る」すりガラスカード（カバーガラス風）
+   -------------------------------------------------------------------------- */
+.glass-surface {
+  background-color: var(--cover-card-bg);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  border: 1px solid var(--cover-card-border);
+  box-shadow: var(--cover-card-shadow);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dads-card.glass-surface:hover,
+.study-card.glass-surface:hover,
+.profile-panel.glass-surface:hover,
+.lab-copy-card.glass-surface:hover,
+.table-wrapper.glass-surface:hover,
+.index-card.glass-surface:hover {
+  border-color: var(--cover-card-border-hover);
+  box-shadow: var(--cover-card-shadow-hover);
+}
+
+/* --------------------------------------------------------------------------
+   3. PC向けホバー時のスポットライト光沢（白主役＋チャンネル色1〜2割の滲み）
+   -------------------------------------------------------------------------- */
+.spotlight-card {
+  position: relative;
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+}
+
+.spotlight-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background: radial-gradient(
+      340px circle at var(--mouse-x) var(--mouse-y),
+      rgba(255, 255, 255, 0.44),
+      rgba(13, 148, 136, 0.04) 44%,
+      transparent 72%
+    );
+  }
+
+  [data-theme="dark"] .spotlight-card::before {
+    background: radial-gradient(
+      360px circle at var(--mouse-x) var(--mouse-y),
+      rgba(255, 255, 255, 0.068),
+      rgba(var(--fluo-rgb, 52, 211, 153), 0.038) 42%,
+      transparent 74%
+    );
+  }
+
+  /* 枠線付近に浮かび上がる極細ガラス反射リム */
+  .spotlight-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background: radial-gradient(
+      260px circle at var(--mouse-x) var(--mouse-y),
+      rgba(15, 23, 42, 0.22),
+      rgba(13, 148, 136, 0.10) 45%,
+      transparent 72%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+
+  [data-theme="dark"] .spotlight-card::after {
+    background: radial-gradient(
+      260px circle at var(--mouse-x) var(--mouse-y),
+      rgba(255, 255, 255, 0.26),
+      rgba(var(--fluo-rgb, 52, 211, 153), 0.13) 45%,
+      transparent 72%
+    );
+  }
+
+  .spotlight-card:hover::before,
+  .spotlight-card:hover::after {
+    opacity: 1;
+  }
+
+  /* ターミナル枠は ::before を既存光沢に維持し、::after のみ枠線スポットライトを適用 */
+  .terminal-window.spotlight-card::before {
+    opacity: 1;
+    background: linear-gradient(
+      115deg,
+      transparent 36%,
+      rgba(255, 255, 255, 0.035) 48%,
+      rgba(var(--fluo-rgb, 52, 211, 153), 0.03) 54%,
+      transparent 64%
+    );
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. 細かいパーツの質感統一（ピル型ボタン・バッジ・コピーボタン・ディバイダー・ヘッダー・ドロワー・ターミナル）
+   -------------------------------------------------------------------------- */
+.header-action-btn,
+.header-hamburger-btn,
+.copy-btn,
+.dads-btn-secondary,
+.footer-replay-btn,
+.filter-tab,
+.proj-carousel-tab,
+.proj-carousel-arrow {
+  background-color: var(--cover-pill-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-color: var(--cover-pill-border);
+  box-shadow: inset 0 1px 0 var(--cover-pill-highlight);
+}
+
+.header-action-btn:hover,
+.header-hamburger-btn:hover,
+.copy-btn:hover,
+.dads-btn-secondary:hover,
+.footer-replay-btn:hover,
+.filter-tab:hover,
+.proj-carousel-tab:hover,
+.proj-carousel-arrow:hover {
+  background-color: var(--cover-pill-bg-hover);
+  border-color: var(--cover-card-border-hover);
+}
+
+.dads-btn-primary {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 6px 18px -6px rgba(0, 0, 0, 0.25);
+}
+
+.chip-label {
+  background-color: var(--cover-pill-bg);
+  border: 1px solid var(--cover-pill-border);
+  box-shadow: inset 0 1px 0 var(--cover-pill-highlight);
+}
+
+.shell-cheat-btn {
+  background-color: var(--cover-pill-bg);
+  border: 1px solid var(--cover-pill-border);
+  box-shadow: inset 0 1px 0 var(--cover-pill-highlight);
+}
+
+.shell-cheat-btn:hover {
+  background-color: var(--cover-pill-bg-hover);
+  border-color: var(--cover-card-border-hover);
+}
+
+/* 項目間の区切り線：左右の端に向かって透明に消える繊細なグラデーション線 */
+.page-hero {
+  border-bottom: 1px solid transparent;
+  border-image: var(--divider-gradient) 1;
+}
+
+.content-section + .content-section {
+  border-top: 1px solid transparent;
+  border-image: var(--divider-gradient) 1;
+}
+
+.site-footer {
+  border-top: 1px solid transparent;
+  border-image: var(--divider-gradient) 1;
+}
+
+.dads-dl-row:not(:last-child) {
+  border-bottom: 1px solid transparent;
+  border-image: var(--divider-gradient) 1;
+}
+
+.study-dl-row:not(:first-child) {
+  border-top: 1px solid transparent;
+  border-image: var(--divider-gradient) 1;
+}
+
+.index-card-footer,
+.drawer-utilities {
+  border-top: 1px solid transparent;
+  border-image: var(--divider-gradient) 1;
+}
+
+.drawer-header,
+.filter-wheel-pop-head {
+  border-bottom: 1px solid transparent;
+  border-image: var(--divider-gradient) 1;
+}
+
+/* ヘッダー・ドロワー・フィルターポップオーバーのカバーガラス統一 */
+[data-theme="dark"] .header-shell {
+  background-color: rgba(10, 15, 26, 0.72);
+  backdrop-filter: blur(16px) saturate(125%);
+  -webkit-backdrop-filter: blur(16px) saturate(125%);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+[data-theme="light"] .header-shell {
+  background-color: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(16px) saturate(120%);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  border-bottom-color: rgba(15, 23, 42, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90);
+}
+
+.site-header.is-scrolled .header-shell {
+  border: 1px solid var(--cover-card-border);
+  box-shadow: var(--cover-card-shadow);
+}
+
+.mobile-drawer {
+  background-color: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  border-right-color: var(--cover-card-border);
+}
+
+[data-theme="dark"] .mobile-drawer {
+  background-color: rgba(10, 15, 25, 0.84);
+  border-right-color: rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.06),
+    16px 0 44px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] .filter-wheel-popover {
+  background-color: rgba(12, 17, 28, 0.86);
+  border-color: rgba(255, 255, 255, 0.10);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    0 20px 44px rgba(0, 0, 0, 0.48),
+    0 0 22px rgba(var(--fluo-rgb, 52, 211, 153), 0.08);
+}
+
+/* ターミナル枠：深いスモークガラス＋極細上辺ハイライト（内部文字コントラストは維持） */
+.terminal-window {
+  background: linear-gradient(155deg, rgba(13, 19, 32, 0.86) 0%, rgba(9, 14, 24, 0.82) 100%);
+  backdrop-filter: blur(16px) saturate(120%);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 18px 44px -14px rgba(15, 23, 42, 0.34);
+}
+
+[data-theme="dark"] .terminal-window {
+  background: linear-gradient(155deg, rgba(11, 16, 28, 0.78) 0%, rgba(7, 11, 20, 0.74) 100%);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    0 20px 48px -16px rgba(0, 0, 0, 0.56),
+    0 0 24px -8px rgba(var(--fluo-rgb, 52, 211, 153), 0.10);
+}
+
+.terminal-window-shell:focus-within {
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 20px 48px -16px rgba(0, 0, 0, 0.52),
+    0 0 0 1px rgba(var(--fluo-rgb, 52, 211, 153), 0.24),
+    0 0 26px -8px rgba(var(--fluo-rgb, 52, 211, 153), 0.14);
+}
+
+.terminal-titlebar {
+  background: rgba(255, 255, 255, 0.035);
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.10) 15%, rgba(255, 255, 255, 0.10) 85%, transparent) 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-card::before,
+  .spotlight-card::after {
+    display: none !important;
   }
 }
