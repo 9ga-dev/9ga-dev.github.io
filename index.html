@@ -46,6 +46,19 @@
           var t = vtRank(toUrl);
           return t > f ? 'forward' : t < f ? 'backward' : null;
         };
+        var initialVtDir = null;
+        try {
+          var savedDirEarly = sessionStorage.getItem('portfolio-vt-dir');
+          if (savedDirEarly === 'forward' || savedDirEarly === 'backward') {
+            initialVtDir = savedDirEarly;
+          }
+        } catch (_) {}
+        if (!initialVtDir && document.referrer) {
+          initialVtDir = resolveVtDir(document.referrer, location.href);
+        }
+        if (initialVtDir && !reduced) {
+          document.documentElement.setAttribute('data-vt-dir', initialVtDir);
+        }
         window.addEventListener('pageswap', function (ev) {
           if (!ev.viewTransition || !ev.activation) return;
           var dir = resolveVtDir(
@@ -54,35 +67,30 @@
           );
           if (dir) {
             document.documentElement.setAttribute('data-vt-dir', dir);
-            if (ev.viewTransition.types) ev.viewTransition.types.add('slide-' + dir);
             try { sessionStorage.setItem('portfolio-vt-dir', dir); } catch (_) {}
           }
         });
         window.addEventListener('pagereveal', function (ev) {
           if (!ev.viewTransition) return;
-          if (reduced || awaitingIntro) {
+          if (reduced) {
             ev.viewTransition.skipTransition();
             return;
           }
           var act = window.navigation && window.navigation.activation;
           var dir = act
             ? resolveVtDir(act.from && act.from.url, act.entry && act.entry.url)
-            : null;
-          if (!dir) {
-            try {
-              var savedDir = sessionStorage.getItem('portfolio-vt-dir');
-              if (savedDir === 'forward' || savedDir === 'backward') dir = savedDir;
-            } catch (_) {}
-          }
+            : initialVtDir;
           if (dir) {
             document.documentElement.setAttribute('data-vt-dir', dir);
-            if (ev.viewTransition.types) ev.viewTransition.types.add('slide-' + dir);
           }
           ev.viewTransition.finished.finally(function () {
             document.documentElement.removeAttribute('data-vt-dir');
             try { sessionStorage.removeItem('portfolio-vt-dir'); } catch (_) {}
           });
         });
+        window.setTimeout(function () {
+          document.documentElement.removeAttribute('data-vt-dir');
+        }, 1200);
       } catch (e) {
         document.documentElement.setAttribute('data-theme', theme);
         document.documentElement.setAttribute('data-channel', channel);
@@ -93,7 +101,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=31">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      @view-transition {
+        navigation: auto;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./styles.css?v=32">
 </head>
 <body id="top" data-central-dogma-autoplay>
   <!-- 背景演出レイヤー（ライト: 光学顕微鏡コースティクス / ダーク: 蛍光顕微鏡トポグラフィック等高線） -->
@@ -1482,7 +1497,7 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=37" defer></script>
+  <script src="./main.js?v=38" defer></script>
   <script type="module" src="./central-dogma.js?v=4"></script>
 </body>
 </html>

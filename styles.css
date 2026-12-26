@@ -5752,15 +5752,13 @@ html.is-gfp-awaiting-dock .gfp-widget .gfp-top-badge,
 /* ==========================================================================
    View Transitions API（MPA Cross-Document View Transitions）
    - index.html (Profile) ⇄ lab.html (Lab) をアプリのように滑らかに横スライド遷移
-   - 背景・ヘッダー・アクティブタブピル・右下3D蛍光タンパク質ウィジェットを定位置維持
-   - prefers-reduced-motion: reduce 時は遷移アニメーションを無効化
+   - root（ビューポート）を方向付き横スライドさせ、ヘッダー・タブ・右下3Dウィジェットを固定維持
+   - prefers-reduced-motion: no-preference 時のみ有効化
    ========================================================================== */
-@view-transition {
-  navigation: auto;
-}
-
-.ambient-bg {
-  view-transition-name: site-bg;
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
 }
 
 .site-header {
@@ -5775,53 +5773,31 @@ html.is-gfp-awaiting-dock .gfp-widget .gfp-top-badge,
   view-transition-name: gfp-widget;
 }
 
-#main-content {
-  view-transition-name: page-main;
-}
-
-.site-footer {
-  view-transition-name: page-footer;
-}
-
 .mobile-drawer,
 .drawer-backdrop {
   view-transition-name: none;
 }
 
-/* スライド中のメインコンテンツがヘッダーや3Dウィジェットの上を横切らないよう重なり順を制御 */
-::view-transition-group(site-bg) {
-  z-index: 0;
-  animation: none;
-}
-
-::view-transition-old(root),
-::view-transition-new(root),
-::view-transition-old(site-bg),
-::view-transition-new(site-bg) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-::view-transition-group(page-main),
-::view-transition-group(page-footer) {
+/* スライド中のページ本体がヘッダーや3Dウィジェットの上を横切らないよう重なり順を制御 */
+::view-transition-group(root) {
   z-index: 1;
 }
 
 ::view-transition-group(site-header) {
   z-index: 10;
-  animation-duration: 0.28s;
+  animation-duration: 0.3s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 ::view-transition-group(active-page-tab) {
   z-index: 11;
-  animation-duration: 0.34s;
+  animation-duration: 0.36s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 ::view-transition-group(gfp-widget) {
   z-index: 12;
-  animation-duration: 0.28s;
+  animation-duration: 0.3s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -5831,47 +5807,36 @@ html.is-gfp-awaiting-dock .gfp-widget .gfp-top-badge,
 ::view-transition-new(gfp-widget) {
   animation-duration: 0.22s;
   animation-timing-function: ease;
+  mix-blend-mode: normal;
 }
 
-/* デフォルト遷移（同ページ遷移や方向未判定時は控えめなクロスフェード） */
-::view-transition-old(page-main),
-::view-transition-old(page-footer) {
-  animation: vt-fade-out 0.22s ease both;
+/* デフォルト遷移（方向未判定時は滑らかなクロスフェード） */
+::view-transition-old(root) {
+  animation: vt-fade-out 0.24s ease both;
+  mix-blend-mode: normal;
 }
 
-::view-transition-new(page-main),
-::view-transition-new(page-footer) {
-  animation: vt-fade-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+::view-transition-new(root) {
+  animation: vt-fade-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  mix-blend-mode: normal;
 }
 
-/* Profile → Lab（左へスライド：forward） */
-html[data-vt-dir="forward"]::view-transition-old(page-main),
-html[data-vt-dir="forward"]::view-transition-old(page-footer),
-html:active-view-transition-type(slide-forward)::view-transition-old(page-main),
-html:active-view-transition-type(slide-forward)::view-transition-old(page-footer) {
-  animation: vt-slide-out-left 0.26s cubic-bezier(0.4, 0, 1, 1) both;
+/* Profile → Lab（左へスライド：forward）※非対応擬似クラスと混ぜず単独セレクタで確実に適用 */
+html[data-vt-dir="forward"]::view-transition-old(root) {
+  animation: vt-slide-out-left 0.34s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
-html[data-vt-dir="forward"]::view-transition-new(page-main),
-html[data-vt-dir="forward"]::view-transition-new(page-footer),
-html:active-view-transition-type(slide-forward)::view-transition-new(page-main),
-html:active-view-transition-type(slide-forward)::view-transition-new(page-footer) {
-  animation: vt-slide-in-from-right 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+html[data-vt-dir="forward"]::view-transition-new(root) {
+  animation: vt-slide-in-from-right 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Lab → Profile（右へスライド：backward） */
-html[data-vt-dir="backward"]::view-transition-old(page-main),
-html[data-vt-dir="backward"]::view-transition-old(page-footer),
-html:active-view-transition-type(slide-backward)::view-transition-old(page-main),
-html:active-view-transition-type(slide-backward)::view-transition-old(page-footer) {
-  animation: vt-slide-out-right 0.26s cubic-bezier(0.4, 0, 1, 1) both;
+html[data-vt-dir="backward"]::view-transition-old(root) {
+  animation: vt-slide-out-right 0.34s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
-html[data-vt-dir="backward"]::view-transition-new(page-main),
-html[data-vt-dir="backward"]::view-transition-new(page-footer),
-html:active-view-transition-type(slide-backward)::view-transition-new(page-main),
-html:active-view-transition-type(slide-backward)::view-transition-new(page-footer) {
-  animation: vt-slide-in-from-left 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+html[data-vt-dir="backward"]::view-transition-new(root) {
+  animation: vt-slide-in-from-left 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes vt-fade-out {
@@ -5898,15 +5863,15 @@ html:active-view-transition-type(slide-backward)::view-transition-new(page-foote
     transform: translate3d(0, 0, 0);
   }
   to {
-    opacity: 0;
-    transform: translate3d(-64px, 0, 0);
+    opacity: 0.15;
+    transform: translate3d(-32%, 0, 0);
   }
 }
 
 @keyframes vt-slide-in-from-right {
   from {
-    opacity: 0;
-    transform: translate3d(64px, 0, 0);
+    opacity: 0.45;
+    transform: translate3d(100%, 0, 0);
   }
   to {
     opacity: 1;
@@ -5920,15 +5885,15 @@ html:active-view-transition-type(slide-backward)::view-transition-new(page-foote
     transform: translate3d(0, 0, 0);
   }
   to {
-    opacity: 0;
-    transform: translate3d(64px, 0, 0);
+    opacity: 0.15;
+    transform: translate3d(32%, 0, 0);
   }
 }
 
 @keyframes vt-slide-in-from-left {
   from {
-    opacity: 0;
-    transform: translate3d(-64px, 0, 0);
+    opacity: 0.45;
+    transform: translate3d(-100%, 0, 0);
   }
   to {
     opacity: 1;
@@ -5937,10 +5902,6 @@ html:active-view-transition-type(slide-backward)::view-transition-new(page-foote
 }
 
 @media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
-
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
