@@ -6720,13 +6720,30 @@ body.is-helix-dragging {
   }
 }
 
-/* ドックアイコン列 */
+/* ドックアイコン列（4アイコン構成に合わせた均整ある余白） */
 .liquid-dock-items {
   position: relative;
   z-index: 1;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+}
+
+/* 左端ページ切替アイコン（Lab ⇄ Profile）のさりげないハイライト */
+.liquid-dock-item-switch {
+  background-color: rgba(13, 148, 136, 0.11);
+  border-color: rgba(13, 148, 136, 0.22);
+  color: var(--color-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+[data-theme="dark"] .liquid-dock-item-switch {
+  background-color: rgba(var(--fluo-rgb, 52, 211, 153), 0.14);
+  border-color: rgba(var(--fluo-rgb, 52, 211, 153), 0.30);
+  color: var(--color-accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    0 0 14px rgba(var(--fluo-rgb, 52, 211, 153), 0.16);
 }
 
 .liquid-dock-item {
@@ -7005,7 +7022,7 @@ body.is-helix-dragging {
   }
 
   .liquid-dock-items {
-    gap: 4px;
+    gap: 6px;
   }
 
   .liquid-dock-item {

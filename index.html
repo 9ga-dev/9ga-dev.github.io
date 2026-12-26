@@ -108,7 +108,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./styles.css?v=36">
+  <link rel="stylesheet" href="./styles.css?v=37">
 </head>
 <body id="top" data-central-dogma-autoplay>
   <!-- 背景演出レイヤー（ライト: 光学顕微鏡コースティクス / ダーク: 蛍光顕微鏡トポグラフィック等高線） -->
@@ -1502,27 +1502,12 @@
       <div class="liquid-dock-glint" aria-hidden="true"></div>
       <div class="liquid-dock-items">
         <a
-          class="liquid-dock-item is-active"
-          href="./index.html"
-          aria-current="page"
-          aria-label="Profile（自己紹介・制作物）"
-          data-i18n-aria="dock.tipProfile"
-          data-dock-tip="Profile"
-          data-i18n-dock-tip="dock.tipProfile"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <circle cx="12" cy="8" r="4"/>
-            <path d="M5 20a7 7 0 0 1 14 0"/>
-          </svg>
-        </a>
-
-        <a
-          class="liquid-dock-item"
+          class="liquid-dock-item liquid-dock-item-switch"
           href="./lab.html"
-          aria-label="Lab（ワークステーション・シェル）"
-          data-i18n-aria="dock.tipLab"
-          data-dock-tip="Lab"
-          data-i18n-dock-tip="dock.tipLab"
+          aria-label="Lab へ移動"
+          data-i18n-aria="dock.tipGoLab"
+          data-dock-tip="Lab へ移動"
+          data-i18n-dock-tip="dock.tipGoLab"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <path d="M9 3h6"/>
@@ -1612,7 +1597,7 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=42" defer></script>
+  <script src="./main.js?v=43" defer></script>
   <script type="module" src="./central-dogma.js?v=4"></script>
 </body>
 </html>

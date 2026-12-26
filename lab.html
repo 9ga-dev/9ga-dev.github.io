@@ -111,7 +111,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./styles.css?v=36">
+  <link rel="stylesheet" href="./styles.css?v=37">
 </head>
 <body id="top" data-page="lab">
   <!-- 背景演出レイヤー（ライト: 光学顕微鏡コースティクス / ダーク: 蛍光顕微鏡トポグラフィック等高線） -->
@@ -963,32 +963,16 @@
       <div class="liquid-dock-glint" aria-hidden="true"></div>
       <div class="liquid-dock-items">
         <a
-          class="liquid-dock-item"
+          class="liquid-dock-item liquid-dock-item-switch"
           href="./index.html"
-          aria-label="Profile（自己紹介・制作物）"
-          data-i18n-aria="dock.tipProfile"
-          data-dock-tip="Profile"
-          data-i18n-dock-tip="dock.tipProfile"
+          aria-label="Profile へ戻る"
+          data-i18n-aria="dock.tipBackProfile"
+          data-dock-tip="Profile へ戻る"
+          data-i18n-dock-tip="dock.tipBackProfile"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <circle cx="12" cy="8" r="4"/>
             <path d="M5 20a7 7 0 0 1 14 0"/>
-          </svg>
-        </a>
-
-        <a
-          class="liquid-dock-item is-active"
-          href="./lab.html"
-          aria-current="page"
-          aria-label="Lab（ワークステーション・シェル）"
-          data-i18n-aria="dock.tipLab"
-          data-dock-tip="Lab"
-          data-i18n-dock-tip="dock.tipLab"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <path d="M9 3h6"/>
-            <path d="M10 3v5.4L4.7 18.2A2 2 0 0 0 6.4 21h11.2a2 2 0 0 0 1.7-2.8L14 8.4V3"/>
-            <path d="M7.5 15h9"/>
           </svg>
         </a>
 
@@ -1073,6 +1057,6 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=42" defer></script>
+  <script src="./main.js?v=43" defer></script>
 </body>
 </html>
