@@ -5593,6 +5593,46 @@
       // 初期スライド確定
       goToSlide(0);
     }
+
+    // =========================================================================
+    // View Transitions API（MPA 遷移前のオーバーレイ整理＆方向フォールバック記録）
+    // =========================================================================
+    const VT_DIR_KEY = 'portfolio-vt-dir';
+    const getVtPageRank = (href) => {
+      try {
+        const url = new URL(href, window.location.href);
+        if (url.origin !== window.location.origin) return null;
+        return /\/lab(?:\.html)?$/i.test(url.pathname) ? 1 : 0;
+      } catch (_) {
+        return null;
+      }
+    };
+
+    document.addEventListener('click', (event) => {
+      const link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+      if (!link) return;
+      if (link.target === '_blank' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const href = link.getAttribute('href') || '';
+      if (!href || href.startsWith('#')) return;
+
+      const fromRank = getVtPageRank(window.location.href);
+      const toRank = getVtPageRank(link.href);
+      if (fromRank !== null && toRank !== null && fromRank !== toRank) {
+        const dir = toRank > fromRank ? 'forward' : 'backward';
+        document.documentElement.setAttribute('data-vt-dir', dir);
+        try {
+          sessionStorage.setItem(VT_DIR_KEY, dir);
+        } catch (_) {}
+      }
+    });
+
+    window.addEventListener('pageswap', () => {
+      closeFilterPopover();
+      closeDrawer({ restoreFocus: false });
+      if (siteHeader) {
+        siteHeader.classList.remove('is-hidden');
+      }
+    });
   };
 
   if (document.readyState === 'loading') {

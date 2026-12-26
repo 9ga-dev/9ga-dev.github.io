@@ -5747,3 +5747,203 @@ html.is-gfp-awaiting-dock .gfp-widget .gfp-top-badge,
     transition: none;
   }
 }
+
+
+/* ==========================================================================
+   View Transitions API（MPA Cross-Document View Transitions）
+   - index.html (Profile) ⇄ lab.html (Lab) をアプリのように滑らかに横スライド遷移
+   - 背景・ヘッダー・アクティブタブピル・右下3D蛍光タンパク質ウィジェットを定位置維持
+   - prefers-reduced-motion: reduce 時は遷移アニメーションを無効化
+   ========================================================================== */
+@view-transition {
+  navigation: auto;
+}
+
+.ambient-bg {
+  view-transition-name: site-bg;
+}
+
+.site-header {
+  view-transition-name: site-header;
+}
+
+.header-nav .page-tab.is-active {
+  view-transition-name: active-page-tab;
+}
+
+.gfp-widget {
+  view-transition-name: gfp-widget;
+}
+
+#main-content {
+  view-transition-name: page-main;
+}
+
+.site-footer {
+  view-transition-name: page-footer;
+}
+
+.mobile-drawer,
+.drawer-backdrop {
+  view-transition-name: none;
+}
+
+/* スライド中のメインコンテンツがヘッダーや3Dウィジェットの上を横切らないよう重なり順を制御 */
+::view-transition-group(site-bg) {
+  z-index: 0;
+  animation: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-old(site-bg),
+::view-transition-new(site-bg) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(page-main),
+::view-transition-group(page-footer) {
+  z-index: 1;
+}
+
+::view-transition-group(site-header) {
+  z-index: 10;
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-group(active-page-tab) {
+  z-index: 11;
+  animation-duration: 0.34s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-group(gfp-widget) {
+  z-index: 12;
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(site-header),
+::view-transition-new(site-header),
+::view-transition-old(gfp-widget),
+::view-transition-new(gfp-widget) {
+  animation-duration: 0.22s;
+  animation-timing-function: ease;
+}
+
+/* デフォルト遷移（同ページ遷移や方向未判定時は控えめなクロスフェード） */
+::view-transition-old(page-main),
+::view-transition-old(page-footer) {
+  animation: vt-fade-out 0.22s ease both;
+}
+
+::view-transition-new(page-main),
+::view-transition-new(page-footer) {
+  animation: vt-fade-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Profile → Lab（左へスライド：forward） */
+html[data-vt-dir="forward"]::view-transition-old(page-main),
+html[data-vt-dir="forward"]::view-transition-old(page-footer),
+html:active-view-transition-type(slide-forward)::view-transition-old(page-main),
+html:active-view-transition-type(slide-forward)::view-transition-old(page-footer) {
+  animation: vt-slide-out-left 0.26s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+html[data-vt-dir="forward"]::view-transition-new(page-main),
+html[data-vt-dir="forward"]::view-transition-new(page-footer),
+html:active-view-transition-type(slide-forward)::view-transition-new(page-main),
+html:active-view-transition-type(slide-forward)::view-transition-new(page-footer) {
+  animation: vt-slide-in-from-right 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Lab → Profile（右へスライド：backward） */
+html[data-vt-dir="backward"]::view-transition-old(page-main),
+html[data-vt-dir="backward"]::view-transition-old(page-footer),
+html:active-view-transition-type(slide-backward)::view-transition-old(page-main),
+html:active-view-transition-type(slide-backward)::view-transition-old(page-footer) {
+  animation: vt-slide-out-right 0.26s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+html[data-vt-dir="backward"]::view-transition-new(page-main),
+html[data-vt-dir="backward"]::view-transition-new(page-footer),
+html:active-view-transition-type(slide-backward)::view-transition-new(page-main),
+html:active-view-transition-type(slide-backward)::view-transition-new(page-footer) {
+  animation: vt-slide-in-from-left 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes vt-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vt-slide-out-left {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(-64px, 0, 0);
+  }
+}
+
+@keyframes vt-slide-in-from-right {
+  from {
+    opacity: 0;
+    transform: translate3d(64px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes vt-slide-out-right {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(64px, 0, 0);
+  }
+}
+
+@keyframes vt-slide-in-from-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-64px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
