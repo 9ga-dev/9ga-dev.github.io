@@ -706,6 +706,13 @@
         'lab.cmdClear': 'ターミナルの表示履歴を消去',
         'lab.cmdReboot': 'ブートシーケンスを再再生',
         'lab.secretHint': '※隠しコマンドもいくつか存在します',
+        'dock.navAria': 'クイックナビゲーションドック',
+        'dock.flyoutAria': '蛍光フィルター＆テーマ切替',
+        'dock.tipProfile': 'Profile（自己紹介・制作物）',
+        'dock.tipLab': 'Lab（ワークステーション・シェル）',
+        'dock.tipFilter': '蛍光フィルター / テーマ',
+        'dock.tipLang': '言語切替（JP / EN）',
+        'dock.tipMenu': 'メニュー',
       },
       en: {
         'meta.titleProfile': '9ga-dev | Personal Portfolio',
@@ -894,6 +901,13 @@
         'lab.cmdClear': 'Clear terminal output',
         'lab.cmdReboot': 'Replay fullscreen boot sequence',
         'lab.secretHint': '* A few hidden Easter-egg commands also exist',
+        'dock.navAria': 'Quick navigation dock',
+        'dock.flyoutAria': 'Fluorescence filter & theme switcher',
+        'dock.tipProfile': 'Profile (About & Projects)',
+        'dock.tipLab': 'Lab (Workstation & Shell)',
+        'dock.tipFilter': 'Filter / Theme',
+        'dock.tipLang': 'Language (JP / EN)',
+        'dock.tipMenu': 'Menu',
       },
     };
 
@@ -1084,6 +1098,14 @@
         const key = el.getAttribute('data-i18n-copy-label');
         if (key) el.setAttribute('data-copy-label', t(key));
       });
+      document.querySelectorAll('[data-i18n-dock-tip]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-dock-tip');
+        if (key) el.setAttribute('data-dock-tip', t(key));
+      });
+      const dockLangBadge = document.getElementById('dock-lang-badge');
+      if (dockLangBadge) {
+        dockLangBadge.textContent = normalized === 'en' ? 'EN' : 'JP';
+      }
 
       // トグル＆ドロワー言語ボタン同期
       if (langToggleBtn) {
@@ -6027,6 +6049,191 @@
           startGlowLoop();
         }
       });
+    }
+
+    // =========================================================================
+    // Apple（Liquid Glass / visionOS）風 フローティング・リキッドガラス・ドック
+    // - ドットマトリクス発光（PCホバー追従）
+    // - マグネット吸着（PCカーソル近接）
+    // - スプリング押下物理 & ミニピル（光学⇄蛍光・4チャンネル）& 言語・メニュー連動
+    // =========================================================================
+    const dockShell = document.getElementById('liquid-dock-shell');
+    const liquidDock = document.getElementById('liquid-dock');
+    const dockFilterBtn = document.getElementById('dock-filter-btn');
+    const dockFlyout = document.getElementById('dock-filter-flyout');
+    const dockChannelIndicator = document.getElementById('dock-channel-indicator');
+    const dockLangBtn = document.getElementById('dock-lang-btn');
+    const dockMenuBtn = document.getElementById('dock-menu-btn');
+
+    if (dockShell && liquidDock) {
+      const dockItems = Array.from(liquidDock.querySelectorAll('.liquid-dock-item'));
+      const dockLightBtn = dockFlyout ? dockFlyout.querySelector('[data-dock-theme="light"]') : null;
+
+      const syncDockVisualState = () => {
+        const isDark = getCurrentTheme() === 'dark';
+        const ch = getCurrentChannel();
+        const meta = FLUOR_CHANNELS[ch] || FLUOR_CHANNELS.gfp;
+
+        if (dockChannelIndicator) {
+          dockChannelIndicator.style.setProperty('--dock-ch-color', isDark ? meta.color : '#0D9488');
+        }
+        if (dockLightBtn) {
+          dockLightBtn.classList.toggle('is-active', !isDark);
+          dockLightBtn.setAttribute('aria-pressed', String(!isDark));
+        }
+        if (dockFlyout) {
+          dockFlyout.querySelectorAll('[data-channel-select]').forEach((btn) => {
+            const active = isDark && btn.getAttribute('data-channel-select') === ch;
+            btn.classList.toggle('is-active', active);
+          });
+        }
+      };
+
+      const closeDockFlyout = ({ restoreFocus = false } = {}) => {
+        if (!dockFlyout || !dockFilterBtn || dockFlyout.hidden) return;
+        dockFlyout.hidden = true;
+        dockFilterBtn.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) {
+          dockFilterBtn.focus({ preventScroll: true });
+        }
+      };
+
+      const openDockFlyout = () => {
+        if (!dockFlyout || !dockFilterBtn) return;
+        closeFilterPopover();
+        dockFlyout.hidden = false;
+        dockFilterBtn.setAttribute('aria-expanded', 'true');
+      };
+
+      if (dockFilterBtn && dockFlyout) {
+        dockFilterBtn.addEventListener('click', (event) => {
+          event.stopPropagation();
+          if (dockFlyout.hidden) {
+            openDockFlyout();
+          } else {
+            closeDockFlyout();
+          }
+        });
+
+        if (dockLightBtn) {
+          dockLightBtn.addEventListener('click', () => {
+            if (getCurrentTheme() !== 'light') {
+              toggleTheme();
+            }
+            closeDockFlyout();
+          });
+        }
+
+        dockFlyout.querySelectorAll('[data-channel-select]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            closeDockFlyout();
+          });
+        });
+
+        document.addEventListener('click', (event) => {
+          if (!dockFlyout.hidden && !dockShell.contains(event.target)) {
+            closeDockFlyout();
+          }
+        });
+
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && !dockFlyout.hidden) {
+            closeDockFlyout({ restoreFocus: true });
+          }
+        });
+      }
+
+      if (dockLangBtn) {
+        dockLangBtn.addEventListener('click', () => {
+          toggleLanguage();
+        });
+      }
+
+      if (dockMenuBtn && drawer) {
+        dockMenuBtn.addEventListener('click', () => {
+          closeDockFlyout();
+          if (drawer.hidden || !drawer.classList.contains('is-open')) {
+            openDrawer();
+          } else {
+            closeDrawer();
+          }
+        });
+
+        const dockDrawerObserver = new MutationObserver(() => {
+          const isOpen = !drawer.hidden && drawer.classList.contains('is-open');
+          dockMenuBtn.setAttribute('aria-expanded', String(isOpen));
+        });
+        dockDrawerObserver.observe(drawer, { attributes: true, attributeFilter: ['hidden', 'class'] });
+      }
+
+      // スプリング押下感（PC・スマホ共通）
+      dockItems.forEach((item) => {
+        const release = () => item.classList.remove('is-pressed');
+        item.addEventListener('pointerdown', () => {
+          if (isReducedMotion()) return;
+          item.classList.add('is-pressed');
+        });
+        item.addEventListener('pointerup', release);
+        item.addEventListener('pointercancel', release);
+        item.addEventListener('pointerleave', release);
+      });
+
+      // PC向け：ドットマトリクス発光＆マグネット吸着（カーソル座標追従）
+      const resetMagnet = () => {
+        liquidDock.classList.remove('is-hovering');
+        dockItems.forEach((item) => {
+          item.style.setProperty('--mag-x', '0px');
+          item.style.setProperty('--mag-y', '0px');
+          item.style.setProperty('--mag-scale', '1');
+        });
+      };
+
+      liquidDock.addEventListener('pointermove', (event) => {
+        if (isReducedMotion() || !fineHoverQuery.matches || event.pointerType === 'touch') return;
+        const dockRect = liquidDock.getBoundingClientRect();
+        const relX = event.clientX - dockRect.left;
+        const relY = event.clientY - dockRect.top;
+
+        liquidDock.classList.add('is-hovering');
+        liquidDock.style.setProperty('--dock-x', `${relX.toFixed(1)}px`);
+        liquidDock.style.setProperty('--dock-y', `${relY.toFixed(1)}px`);
+
+        const MAGNET_RADIUS = 96;
+        dockItems.forEach((item) => {
+          const r = item.getBoundingClientRect();
+          const cx = r.left + r.width * 0.5;
+          const cy = r.top + r.height * 0.5;
+          const dx = event.clientX - cx;
+          const dy = event.clientY - cy;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < MAGNET_RADIUS) {
+            const norm = 1 - dist / MAGNET_RADIUS;
+            const strength = norm * norm;
+            const pullX = (dx / Math.max(1, dist)) * strength * 4.5;
+            const pullY = (dy / Math.max(1, dist)) * strength * 3.0 - strength * 2.6;
+            const scale = 1 + strength * 0.14;
+            item.style.setProperty('--mag-x', `${pullX.toFixed(2)}px`);
+            item.style.setProperty('--mag-y', `${pullY.toFixed(2)}px`);
+            item.style.setProperty('--mag-scale', scale.toFixed(3));
+          } else {
+            item.style.setProperty('--mag-x', '0px');
+            item.style.setProperty('--mag-y', '0px');
+            item.style.setProperty('--mag-scale', '1');
+          }
+        });
+      });
+
+      liquidDock.addEventListener('pointerleave', resetMagnet);
+
+      window.addEventListener('portfolio-theme-change', syncDockVisualState);
+      window.addEventListener('portfolio-channel-change', syncDockVisualState);
+      window.addEventListener('pageswap', () => {
+        closeDockFlyout();
+        resetMagnet();
+      });
+
+      syncDockVisualState();
     }
   };
 

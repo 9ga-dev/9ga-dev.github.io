@@ -6553,3 +6553,507 @@ body.is-helix-dragging {
     display: none !important;
   }
 }
+
+
+/* ==========================================================================
+   Apple（Liquid Glass / visionOS）風 フローティング・リキッドガラス・ドック
+   + ドットマトリクス発光 / マグネット吸着 / スプリング物理 / View Transitions 引き継ぎ
+   ========================================================================== */
+:root {
+  --spring-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* フッター下部にドック分の余白を確保し、最下部テキストやボタンの隠れを防止 */
+.site-footer {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+/* トースト通知がドックと重ならないよう上へ配置調整 */
+.toast-container {
+  bottom: calc(92px + env(safe-area-inset-bottom));
+}
+
+/* ドック外枠（下部中央常駐・View Transitions API 引き継ぎ対象） */
+.liquid-dock-shell {
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 98;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  view-transition-name: liquid-dock;
+}
+
+::view-transition-group(liquid-dock) {
+  z-index: 15;
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(liquid-dock),
+::view-transition-new(liquid-dock) {
+  animation-duration: 0.2s;
+  mix-blend-mode: normal;
+}
+
+/* 背面のオーロラ光（蛍光モード時に現在チャンネル＋シアン・マゼンタが柔らかく揺らぐ） */
+.liquid-dock-aurora {
+  position: absolute;
+  inset: -12px -22px -10px;
+  z-index: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  opacity: 0.36;
+  filter: blur(18px);
+  background:
+    radial-gradient(circle at 22% 55%, rgba(13, 148, 136, 0.22), transparent 58%),
+    radial-gradient(circle at 78% 45%, rgba(14, 165, 233, 0.18), transparent 60%);
+  transition: opacity 0.35s ease, background 0.45s ease;
+}
+
+[data-theme="dark"] .liquid-dock-aurora {
+  opacity: 0.85;
+  background:
+    radial-gradient(ellipse 52% 95% at 24% 52%, rgba(var(--fluo-rgb, 52, 211, 153), 0.34), transparent 68%),
+    radial-gradient(ellipse 46% 90% at 54% 48%, rgba(56, 189, 248, 0.20), transparent 70%),
+    radial-gradient(ellipse 48% 92% at 80% 54%, rgba(244, 114, 182, 0.17), transparent 70%);
+  animation: dock-aurora-drift 11s ease-in-out infinite alternate;
+}
+
+@keyframes dock-aurora-drift {
+  0% {
+    transform: translate3d(-4px, 1px, 0) scale(0.98);
+    filter: blur(18px) hue-rotate(-6deg);
+  }
+  50% {
+    transform: translate3d(3px, -2px, 0) scale(1.03);
+    filter: blur(20px) hue-rotate(8deg);
+  }
+  100% {
+    transform: translate3d(5px, 1px, 0) scale(0.99);
+    filter: blur(18px) hue-rotate(-4deg);
+  }
+}
+
+/* Liquid Glass カプセル本体 */
+.liquid-dock {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.06),
+    inset 0 0 18px rgba(255, 255, 255, 0.35),
+    0 16px 38px rgba(15, 23, 42, 0.14),
+    0 2px 8px rgba(15, 23, 42, 0.06);
+  --dock-x: 50%;
+  --dock-y: 50%;
+  transition: background-color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+[data-theme="dark"] .liquid-dock {
+  background-color: rgba(12, 17, 28, 0.56);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 20px rgba(255, 255, 255, 0.045),
+    0 20px 44px rgba(0, 0, 0, 0.50),
+    0 4px 12px rgba(0, 0, 0, 0.30);
+}
+
+/* ホバー時のドットマトリクス発光＆ラジアルハイライト（通常時不可視） */
+.liquid-dock-dots,
+.liquid-dock-glint {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.26s ease;
+}
+
+.liquid-dock-dots {
+  background-image: radial-gradient(circle, rgba(15, 23, 42, 0.32) 1px, transparent 1.25px);
+  background-size: 6px 6px;
+  -webkit-mask-image: radial-gradient(92px circle at var(--dock-x) var(--dock-y), #000 0%, rgba(0, 0, 0, 0.45) 48%, transparent 100%);
+  mask-image: radial-gradient(92px circle at var(--dock-x) var(--dock-y), #000 0%, rgba(0, 0, 0, 0.45) 48%, transparent 100%);
+}
+
+[data-theme="dark"] .liquid-dock-dots {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.52) 1px, transparent 1.25px);
+}
+
+.liquid-dock-glint {
+  background: radial-gradient(
+    110px circle at var(--dock-x) var(--dock-y),
+    rgba(255, 255, 255, 0.46) 0%,
+    rgba(13, 148, 136, 0.08) 46%,
+    transparent 74%
+  );
+}
+
+[data-theme="dark"] .liquid-dock-glint {
+  background: radial-gradient(
+    120px circle at var(--dock-x) var(--dock-y),
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(var(--fluo-rgb, 52, 211, 153), 0.12) 44%,
+    transparent 74%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .liquid-dock.is-hovering .liquid-dock-dots,
+  .liquid-dock.is-hovering .liquid-dock-glint {
+    opacity: 1;
+  }
+}
+
+/* ドックアイコン列 */
+.liquid-dock-items {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.liquid-dock-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--color-text);
+  text-decoration: none;
+  cursor: pointer;
+  --mag-x: 0px;
+  --mag-y: 0px;
+  --mag-scale: 1;
+  transform: translate3d(var(--mag-x), var(--mag-y), 0) scale(var(--mag-scale));
+  transition:
+    transform 0.34s var(--spring-ease),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+  will-change: transform;
+}
+
+.liquid-dock-item:hover {
+  background-color: rgba(15, 23, 42, 0.07);
+  border-color: rgba(15, 23, 42, 0.08);
+  color: var(--color-primary);
+}
+
+[data-theme="dark"] .liquid-dock-item:hover {
+  background-color: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+}
+
+/* スプリング押下感（押した瞬間に scale(0.88) へぷにっと沈み、離すとバネで弾む） */
+.liquid-dock-item:active,
+.liquid-dock-item.is-pressed {
+  transform: translate3d(var(--mag-x), var(--mag-y), 0) scale(0.88) !important;
+  transition-duration: 0.12s;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* アクティブページ表示（現在ページピル＋下辺インジケータードット） */
+.liquid-dock-item.is-active {
+  background-color: rgba(13, 148, 136, 0.14);
+  border-color: rgba(13, 148, 136, 0.28);
+  color: var(--color-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+[data-theme="dark"] .liquid-dock-item.is-active {
+  background-color: rgba(var(--fluo-rgb, 52, 211, 153), 0.18);
+  border-color: rgba(var(--fluo-rgb, 52, 211, 153), 0.38);
+  color: var(--color-accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 16px rgba(var(--fluo-rgb, 52, 211, 153), 0.22);
+}
+
+.liquid-dock-item.is-active::before {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  transform: translateX(-50%);
+  background-color: currentColor;
+}
+
+/* 蛍光チャンネルドット＆言語バッジ（アイコン右下の極小インジケーター） */
+.dock-channel-indicator {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: var(--dock-ch-color, var(--color-accent));
+  border: 1.5px solid var(--color-bg);
+  box-shadow: 0 0 8px var(--dock-ch-color, var(--color-accent));
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.dock-lang-badge {
+  position: absolute;
+  right: 4px;
+  bottom: 5px;
+  padding: 1px 4px;
+  border-radius: 9999px;
+  background-color: var(--color-primary-btn-bg);
+  color: var(--color-primary-btn-text);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+/* PCホバー時：上方向へふわっと出る控えめツールチップ */
+@media (hover: hover) and (pointer: fine) {
+  .liquid-dock-item::after {
+    content: attr(data-dock-tip);
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    transform: translate(-50%, 6px) scale(0.95);
+    padding: 5px 10px;
+    border-radius: 9999px;
+    background-color: rgba(15, 23, 42, 0.86);
+    color: #F8FAFC;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    transition: opacity 0.18s ease, transform 0.22s var(--spring-ease);
+  }
+
+  .liquid-dock-item:hover::after,
+  .liquid-dock-item:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+/* 上方向へ展開する Liquid Glass ミニピル（光学⇄蛍光・4チャンネル選択） */
+.liquid-dock-flyout {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: calc(100vw - 24px);
+  padding: 6px 8px;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 14px 32px rgba(15, 23, 42, 0.16);
+  animation: dock-flyout-in 0.26s var(--spring-ease);
+}
+
+[data-theme="dark"] .liquid-dock-flyout {
+  background-color: rgba(12, 17, 28, 0.78);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+.liquid-dock-flyout[hidden] {
+  display: none;
+}
+
+@keyframes dock-flyout-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.dock-flyout-sep {
+  width: 1px;
+  height: 20px;
+  background-color: var(--color-border-subtle);
+  flex-shrink: 0;
+}
+
+.dock-flyout-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.28s var(--spring-ease), background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.dock-flyout-chip:hover {
+  background-color: var(--color-primary-tint);
+}
+
+.dock-flyout-chip:active {
+  transform: scale(0.9);
+}
+
+.dock-flyout-chip.is-active {
+  background-color: rgba(var(--fw-item-rgb, 13, 148, 136), 0.18);
+  border-color: var(--fw-item-color, var(--color-primary));
+}
+
+.dock-flyout-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background-color: var(--fw-item-color, var(--color-primary));
+  box-shadow: 0 0 8px var(--fw-item-color, var(--color-primary));
+  flex-shrink: 0;
+}
+
+.dock-flyout-dot-light {
+  background: linear-gradient(135deg, #F8FAFC 0%, #0D9488 100%);
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.25);
+}
+
+/* 既存主要ボタンへも心地よいスプリング押下感を統一適用 */
+.dads-btn,
+.header-action-btn,
+.header-hamburger-btn,
+.copy-btn,
+.filter-tab,
+.proj-carousel-tab,
+.proj-carousel-arrow,
+.footer-replay-btn {
+  transition-timing-function: var(--spring-ease);
+}
+
+.dads-btn:active,
+.header-action-btn:active,
+.header-hamburger-btn:active,
+.copy-btn:active,
+.filter-tab:active,
+.proj-carousel-tab:active,
+.proj-carousel-arrow:active,
+.footer-replay-btn:active {
+  transform: scale(0.94);
+}
+
+/* スマホ幅：コンパクトなドック＋右下3D蛍光タンパク質ウィジェットを少し上にずらして安全共存 */
+@media (max-width: 959px) {
+  .gfp-widget {
+    bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .liquid-dock-shell {
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+
+  .liquid-dock {
+    padding: 5px 8px;
+  }
+
+  .liquid-dock-items {
+    gap: 4px;
+  }
+
+  .liquid-dock-item {
+    width: 44px;
+    height: 44px;
+  }
+
+  .liquid-dock-flyout {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 5px 6px;
+    gap: 3px;
+  }
+
+  .liquid-dock-flyout::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dock-flyout-chip {
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-dock-aurora {
+    animation: none;
+  }
+
+  .liquid-dock-dots,
+  .liquid-dock-glint {
+    display: none !important;
+  }
+
+  .liquid-dock-item,
+  .liquid-dock-flyout,
+  .dock-flyout-chip {
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    animation: none;
+  }
+
+  .liquid-dock-item:active,
+  .liquid-dock-item.is-pressed,
+  .dads-btn:active,
+  .header-action-btn:active,
+  .header-hamburger-btn:active,
+  .copy-btn:active {
+    transform: none !important;
+  }
+}

@@ -108,7 +108,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./styles.css?v=35">
+  <link rel="stylesheet" href="./styles.css?v=36">
 </head>
 <body id="top" data-central-dogma-autoplay>
   <!-- 背景演出レイヤー（ライト: 光学顕微鏡コースティクス / ダーク: 蛍光顕微鏡トポグラフィック等高線） -->
@@ -1474,6 +1474,121 @@
     </div>
   </dialog>
 
+  <!-- フローティング・リキッドガラス・ドック（Apple / visionOS 風） -->
+  <nav class="liquid-dock-shell" id="liquid-dock-shell" aria-label="クイックナビゲーションドック" data-i18n-aria="dock.navAria">
+    <div class="liquid-dock-flyout" id="dock-filter-flyout" role="region" aria-label="蛍光フィルター＆テーマ切替" data-i18n-aria="dock.flyoutAria" hidden>
+      <button type="button" class="dock-flyout-chip" data-dock-theme="light">
+        <span class="dock-flyout-dot dock-flyout-dot-light" aria-hidden="true"></span>
+        <span data-i18n="header.themeOpticalShort">光学</span>
+      </button>
+      <span class="dock-flyout-sep" aria-hidden="true"></span>
+      <button type="button" class="dock-flyout-chip" data-channel-select="gfp" style="--fw-item-color:#34D399; --fw-item-rgb:52, 211, 153;">
+        <span class="dock-flyout-dot" aria-hidden="true"></span><span>GFP</span>
+      </button>
+      <button type="button" class="dock-flyout-chip" data-channel-select="cfp" style="--fw-item-color:#38BDF8; --fw-item-rgb:56, 189, 248;">
+        <span class="dock-flyout-dot" aria-hidden="true"></span><span>CFP</span>
+      </button>
+      <button type="button" class="dock-flyout-chip" data-channel-select="mcherry" style="--fw-item-color:#FB7185; --fw-item-rgb:251, 113, 133;">
+        <span class="dock-flyout-dot" aria-hidden="true"></span><span>mCherry</span>
+      </button>
+      <button type="button" class="dock-flyout-chip" data-channel-select="yfp" style="--fw-item-color:#FBBF24; --fw-item-rgb:251, 191, 36;">
+        <span class="dock-flyout-dot" aria-hidden="true"></span><span>YFP</span>
+      </button>
+    </div>
+
+    <div class="liquid-dock-aurora" aria-hidden="true"></div>
+    <div class="liquid-dock" id="liquid-dock">
+      <div class="liquid-dock-dots" aria-hidden="true"></div>
+      <div class="liquid-dock-glint" aria-hidden="true"></div>
+      <div class="liquid-dock-items">
+        <a
+          class="liquid-dock-item is-active"
+          href="./index.html"
+          aria-current="page"
+          aria-label="Profile（自己紹介・制作物）"
+          data-i18n-aria="dock.tipProfile"
+          data-dock-tip="Profile"
+          data-i18n-dock-tip="dock.tipProfile"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M5 20a7 7 0 0 1 14 0"/>
+          </svg>
+        </a>
+
+        <a
+          class="liquid-dock-item"
+          href="./lab.html"
+          aria-label="Lab（ワークステーション・シェル）"
+          data-i18n-aria="dock.tipLab"
+          data-dock-tip="Lab"
+          data-i18n-dock-tip="dock.tipLab"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M9 3h6"/>
+            <path d="M10 3v5.4L4.7 18.2A2 2 0 0 0 6.4 21h11.2a2 2 0 0 0 1.7-2.8L14 8.4V3"/>
+            <path d="M7.5 15h9"/>
+          </svg>
+        </a>
+
+        <button
+          type="button"
+          class="liquid-dock-item"
+          id="dock-filter-btn"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="dock-filter-flyout"
+          aria-label="蛍光フィルター / テーマ切替"
+          data-i18n-aria="dock.tipFilter"
+          data-dock-tip="蛍光フィルター / テーマ"
+          data-i18n-dock-tip="dock.tipFilter"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>
+            <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>
+          </svg>
+          <span class="dock-channel-indicator" id="dock-channel-indicator" aria-hidden="true"></span>
+        </button>
+
+        <button
+          type="button"
+          class="liquid-dock-item"
+          id="dock-lang-btn"
+          aria-label="言語切替（JP / EN）"
+          data-i18n-aria="dock.tipLang"
+          data-dock-tip="言語切替（JP / EN）"
+          data-i18n-dock-tip="dock.tipLang"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M3.6 9h16.8M3.6 15h16.8"/>
+            <path d="M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/>
+          </svg>
+          <span class="dock-lang-badge" id="dock-lang-badge" aria-hidden="true">JP</span>
+        </button>
+
+        <button
+          type="button"
+          class="liquid-dock-item"
+          id="dock-menu-btn"
+          aria-controls="mobile-drawer"
+          aria-expanded="false"
+          aria-label="メニューを開く"
+          data-i18n-aria="dock.tipMenu"
+          data-dock-tip="メニュー"
+          data-i18n-dock-tip="dock.tipMenu"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/>
+            <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/>
+            <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/>
+            <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
   <!-- 3D蛍光タンパク質観察窓＆トップへ戻るボタン -->
   <aside
     class="gfp-widget glass-surface"
@@ -1497,7 +1612,7 @@
   <!-- トースト通知（ユーザー操作の結果確認用・aria-live対応） -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./main.js?v=41" defer></script>
+  <script src="./main.js?v=42" defer></script>
   <script type="module" src="./central-dogma.js?v=4"></script>
 </body>
 </html>
