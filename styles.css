@@ -5908,3 +5908,224 @@ html[data-vt-dir="backward"]::view-transition-new(root) {
     animation: none !important;
   }
 }
+
+
+/* ==========================================================================
+   αヘリックス＋先端矢印（タンパク質リボン図モチーフ）カスタムスクロールバー
+   - ページ全体（右端 fixed）および ドロワーメニュー内右端 の2箇所に適用
+   - 光学（ライト）＆蛍光4チャンネル（GFP / CFP / mCherry / YFP）連動
+   ========================================================================== */
+html,
+body,
+.mobile-drawer {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.mobile-drawer::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* ドラッグ中のテキスト選択・スムーズスクロール遅延を防止 */
+html.is-helix-dragging {
+  scroll-behavior: auto !important;
+}
+
+body.is-helix-dragging {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  cursor: grabbing !important;
+}
+
+/* 右下3D蛍光タンパク質ウィジェットをわずかに内側へ寄せ、右端ヘリックスレーンと干渉防止 */
+.gfp-widget {
+  right: 32px;
+}
+
+/* ドロワー内側右端にヘリックス用の余裕を確保 */
+.mobile-drawer {
+  padding-right: 30px;
+}
+
+/* カスタムスクロールバー本体 */
+.helix-scrollbar {
+  position: fixed;
+  z-index: 96;
+  width: 24px;
+  top: calc(var(--header-height) + 12px);
+  bottom: 16px;
+  right: 4px;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 0.88;
+  transition: opacity 0.22s ease, transform 0.18s ease;
+  view-transition-name: none;
+}
+
+.helix-scrollbar:hover,
+.helix-scrollbar.is-dragging {
+  opacity: 1;
+}
+
+.helix-scrollbar.is-dragging {
+  cursor: grabbing;
+}
+
+.helix-scrollbar.is-hidden {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* ドロワー専用スクロールバー（JSでドロワー右端の座標へ自動同期） */
+.helix-scrollbar-drawer {
+  z-index: 215;
+  width: 20px;
+  top: 16px;
+  bottom: 16px;
+  right: auto;
+  left: 0;
+}
+
+/* 背景レール（半透明トラック） */
+.helix-track-rail {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 50%;
+  width: 3px;
+  transform: translateX(-50%);
+  border-radius: 9999px;
+  background-color: rgba(15, 23, 42, 0.14);
+  transition: background-color 0.2s ease, width 0.2s ease, box-shadow 0.2s ease;
+  pointer-events: none;
+}
+
+[data-theme="dark"] .helix-track-rail {
+  background-color: rgba(148, 163, 184, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(var(--fluo-rgb, 52, 211, 153), 0.14);
+}
+
+.helix-scrollbar:hover .helix-track-rail,
+.helix-scrollbar.is-dragging .helix-track-rail {
+  width: 4px;
+  background-color: var(--color-primary-tint-hover);
+}
+
+/* 動的SVG（線幅一定・らせん＋先端矢印） */
+.helix-svg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.18));
+  transition: filter 0.25s ease;
+}
+
+[data-theme="dark"] .helix-svg {
+  filter: drop-shadow(0 0 5px rgba(var(--fluo-rgb, 52, 211, 153), 0.72));
+}
+
+[data-theme="dark"] .helix-scrollbar:hover .helix-svg,
+[data-theme="dark"] .helix-scrollbar.is-dragging .helix-svg {
+  filter: drop-shadow(0 0 9px rgba(var(--fluo-rgb, 52, 211, 153), 0.95));
+}
+
+/* N末端キャップ */
+.helix-cap {
+  fill: var(--color-primary);
+  transition: fill 0.25s ease;
+}
+
+/* αヘリックス背面ターン（立体感を生む裏側リボン） */
+.helix-coil-back {
+  fill: none;
+  stroke: var(--color-primary);
+  opacity: 0.34;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.25s ease;
+}
+
+[data-theme="dark"] .helix-coil-back {
+  stroke: var(--color-link-default);
+  opacity: 0.42;
+}
+
+/* αヘリックス前面ターン（主鎖リボン） */
+.helix-coil-front {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.25s ease;
+}
+
+[data-theme="dark"] .helix-coil-front {
+  stroke: var(--color-accent);
+}
+
+/* 先端の下向き矢印（タンパク質二次構造リボン図の矢印モチーフ） */
+.helix-arrow {
+  fill: var(--color-primary);
+  stroke: var(--color-bg);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  transition: fill 0.25s ease, stroke 0.25s ease;
+}
+
+[data-theme="dark"] .helix-arrow {
+  fill: var(--color-accent);
+  stroke: rgba(7, 11, 20, 0.85);
+}
+
+/* モバイル幅：細め・控えめな幅で画面端の操作を邪魔しない */
+@media (max-width: 959px) {
+  .gfp-widget {
+    right: 22px;
+  }
+
+  .helix-scrollbar-page {
+    width: 15px;
+    right: 2px;
+    top: calc(var(--header-height) + 8px);
+    bottom: 12px;
+    opacity: 0.78;
+  }
+
+  .helix-scrollbar-drawer {
+    width: 16px;
+  }
+
+  .helix-track-rail {
+    width: 2px;
+  }
+
+  .helix-scrollbar:hover .helix-track-rail,
+  .helix-scrollbar.is-dragging .helix-track-rail {
+    width: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .helix-scrollbar,
+  .helix-track-rail,
+  .helix-svg,
+  .helix-cap,
+  .helix-coil-back,
+  .helix-coil-front,
+  .helix-arrow {
+    transition: none;
+  }
+}

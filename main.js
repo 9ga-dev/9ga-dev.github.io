@@ -5633,6 +5633,288 @@
         siteHeader.classList.remove('is-hidden');
       }
     });
+
+    // =========================================================================
+    // αヘリックス＋先端矢印（タンパク質リボン図モチーフ）カスタムスクロールバー
+    // - ページ全体（右端 fixed）と ドロワーメニュー内右端 の2箇所へ適用
+    // - ピクセル等倍 viewBox で動的パス生成し、伸縮時も線幅を一定に維持
+    // =========================================================================
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    const createHelixScrollbar = ({ mode, targetEl = null }) => {
+      const isDrawerMode = mode === 'drawer';
+      if (isDrawerMode && !targetEl) return null;
+
+      const bar = document.createElement('div');
+      bar.className = isDrawerMode
+        ? 'helix-scrollbar helix-scrollbar-drawer is-hidden'
+        : 'helix-scrollbar helix-scrollbar-page is-hidden';
+      bar.setAttribute('aria-hidden', 'true');
+
+      const rail = document.createElement('div');
+      rail.className = 'helix-track-rail';
+
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('class', 'helix-svg');
+      svg.setAttribute('focusable', 'false');
+
+      const cap = document.createElementNS(SVG_NS, 'circle');
+      cap.setAttribute('class', 'helix-cap');
+
+      const backPath = document.createElementNS(SVG_NS, 'path');
+      backPath.setAttribute('class', 'helix-coil-back');
+
+      const frontPath = document.createElementNS(SVG_NS, 'path');
+      frontPath.setAttribute('class', 'helix-coil-front');
+
+      const arrowPath = document.createElementNS(SVG_NS, 'path');
+      arrowPath.setAttribute('class', 'helix-arrow');
+
+      svg.append(backPath, cap, frontPath, arrowPath);
+      bar.append(rail, svg);
+      document.body.appendChild(bar);
+
+      let rafPending = false;
+      let isDragging = false;
+      let activePointerId = null;
+      let lastMetrics = { w: 24, h: 300, minTipY: 34, maxTipY: 296 };
+
+      const getScrollMetrics = () => {
+        if (isDrawerMode) {
+          const maxScroll = Math.max(0, targetEl.scrollHeight - targetEl.clientHeight);
+          const scrollTop = Math.max(0, Math.min(maxScroll, targetEl.scrollTop));
+          return { maxScroll, scrollTop };
+        }
+        const docEl = document.documentElement;
+        const maxScroll = Math.max(0, docEl.scrollHeight - window.innerHeight);
+        const scrollTop = Math.max(0, Math.min(maxScroll, window.scrollY));
+        return { maxScroll, scrollTop };
+      };
+
+      const applyScrollRatio = (ratio) => {
+        const clamped = ratio < 0 ? 0 : ratio > 1 ? 1 : ratio;
+        const { maxScroll } = getScrollMetrics();
+        if (maxScroll <= 0) return;
+        const nextTop = clamped * maxScroll;
+        if (isDrawerMode) {
+          targetEl.scrollTop = nextTop;
+        } else {
+          window.scrollTo({ top: nextTop, behavior: 'auto' });
+        }
+      };
+
+      const render = () => {
+        rafPending = false;
+
+        if (isDrawerMode) {
+          const drawerVisible = !targetEl.hidden && targetEl.classList.contains('is-open');
+          if (!drawerVisible) {
+            bar.classList.add('is-hidden');
+            return;
+          }
+          const dRect = targetEl.getBoundingClientRect();
+          const barW = bar.offsetWidth || 20;
+          if (dRect.right <= barW + 4 || dRect.height < 80) {
+            bar.classList.add('is-hidden');
+            return;
+          }
+          bar.style.left = `${Math.round(dRect.right - barW - 3)}px`;
+          bar.style.top = `${Math.round(dRect.top + 14)}px`;
+          bar.style.height = `${Math.max(60, Math.round(dRect.height - 28))}px`;
+          bar.style.bottom = 'auto';
+        }
+
+        const { maxScroll, scrollTop } = getScrollMetrics();
+        if (maxScroll <= 2) {
+          bar.classList.add('is-hidden');
+          return;
+        }
+        bar.classList.remove('is-hidden');
+
+        const rect = bar.getBoundingClientRect();
+        const w = Math.max(12, rect.width || (isDrawerMode ? 20 : 24));
+        const h = Math.max(64, rect.height || 300);
+        const compact = isDrawerMode || window.innerWidth <= 959;
+
+        const startY = 5;
+        const minTipY = compact ? 28 : 34;
+        const maxTipY = Math.max(minTipY + 8, h - 4);
+        const progress = maxScroll > 0 ? scrollTop / maxScroll : 0;
+        const tipY = minTipY + progress * (maxTipY - minTipY);
+        lastMetrics = { w, h, minTipY, maxTipY };
+
+        const arrowH = compact ? 8.5 : 10.5;
+        const arrowHalfW = compact ? 4.4 : 5.8;
+        const coilEndY = Math.max(startY + 6, tipY - arrowH + 1.8);
+        const coilLen = coilEndY - startY;
+
+        const cx = w * 0.5;
+        const amp = Math.min(compact ? 4.0 : 6.0, Math.max(2.6, w * 0.34));
+        // 上端ではギュッと縮んだコイル、下に伸びるにつれてバネのようにピッチが広がりつつ自然に伸長
+        const turns = 2.0 + coilLen / (compact ? 25 : 29);
+        const steps = Math.max(28, Math.min(360, Math.ceil(turns * 16)));
+
+        let backD = '';
+        let frontD = '';
+        let prevX = cx;
+        let prevY = startY;
+
+        for (let i = 1; i <= steps; i += 1) {
+          const t = i / steps;
+          const theta = t * turns * Math.PI * 2;
+          // N末端・C末端付近で振幅を滑らかに中心軸へ収束させる
+          const envStart = t < 0.08 ? t / 0.08 : 1;
+          const envEnd = t > 0.92 ? (1 - t) / 0.08 : 1;
+          const env = envStart * envEnd;
+          const x = cx + Math.sin(theta) * amp * env;
+          const y = startY + t * coilLen;
+
+          const midTheta = ((i - 0.5) / steps) * turns * Math.PI * 2;
+          const seg = `M${prevX.toFixed(2)} ${prevY.toFixed(2)}L${x.toFixed(2)} ${y.toFixed(2)}`;
+          if (Math.cos(midTheta) >= 0) {
+            frontD += seg;
+          } else {
+            backD += seg;
+          }
+          prevX = x;
+          prevY = y;
+        }
+
+        const neckY = tipY - arrowH;
+        const indentY = tipY - arrowH * 0.72;
+        const arrowD =
+          `M${(cx - arrowHalfW).toFixed(2)} ${neckY.toFixed(2)}` +
+          `L${cx.toFixed(2)} ${indentY.toFixed(2)}` +
+          `L${(cx + arrowHalfW).toFixed(2)} ${neckY.toFixed(2)}` +
+          `L${cx.toFixed(2)} ${tipY.toFixed(2)}Z`;
+
+        svg.setAttribute('viewBox', `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`);
+        cap.setAttribute('cx', cx.toFixed(2));
+        cap.setAttribute('cy', startY.toFixed(2));
+        cap.setAttribute('r', compact ? '2.1' : '2.6');
+
+        const frontW = compact ? '2.1' : '2.65';
+        const backW = compact ? '1.6' : '2.0';
+        frontPath.setAttribute('stroke-width', frontW);
+        backPath.setAttribute('stroke-width', backW);
+        backPath.setAttribute('d', backD);
+        frontPath.setAttribute('d', frontD);
+        arrowPath.setAttribute('d', arrowD);
+      };
+
+      const scheduleRender = () => {
+        if (rafPending) return;
+        rafPending = true;
+        window.requestAnimationFrame(render);
+      };
+
+      const scrollFromClientY = (clientY) => {
+        const rect = bar.getBoundingClientRect();
+        const localY = clientY - rect.top;
+        const span = Math.max(1, lastMetrics.maxTipY - lastMetrics.minTipY);
+        const ratio = (localY - lastMetrics.minTipY) / span;
+        applyScrollRatio(ratio);
+        scheduleRender();
+      };
+
+      const stopDrag = (event) => {
+        if (!isDragging) return;
+        if (event && activePointerId !== null && event.pointerId !== activePointerId) return;
+        isDragging = false;
+        if (activePointerId !== null) {
+          try {
+            bar.releasePointerCapture(activePointerId);
+          } catch (_) {}
+          activePointerId = null;
+        }
+        bar.classList.remove('is-dragging');
+        document.documentElement.classList.remove('is-helix-dragging');
+        document.body.classList.remove('is-helix-dragging');
+      };
+
+      bar.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0 && event.pointerType === 'mouse') return;
+        event.preventDefault();
+        event.stopPropagation();
+        isDragging = true;
+        activePointerId = event.pointerId;
+        bar.classList.add('is-dragging');
+        document.documentElement.classList.add('is-helix-dragging');
+        document.body.classList.add('is-helix-dragging');
+        try {
+          bar.setPointerCapture(event.pointerId);
+        } catch (_) {}
+        scrollFromClientY(event.clientY);
+      });
+
+      bar.addEventListener('pointermove', (event) => {
+        if (!isDragging || event.pointerId !== activePointerId) return;
+        event.preventDefault();
+        scrollFromClientY(event.clientY);
+      });
+
+      bar.addEventListener('pointerup', stopDrag);
+      bar.addEventListener('pointercancel', stopDrag);
+
+      if (isDrawerMode) {
+        targetEl.addEventListener('scroll', scheduleRender, { passive: true });
+        window.addEventListener('resize', scheduleRender, { passive: true });
+
+        // ドロワー開閉アニメーション中（約320ms）も座標を滑らかに追従
+        let drawerTrackRaf = null;
+        const trackDrawerMotion = () => {
+          if (drawerTrackRaf !== null) {
+            window.cancelAnimationFrame(drawerTrackRaf);
+            drawerTrackRaf = null;
+          }
+          const start = performance.now();
+          const step = (now) => {
+            render();
+            if (now - start < 340 && !targetEl.hidden && targetEl.classList.contains('is-open')) {
+              drawerTrackRaf = window.requestAnimationFrame(step);
+            } else {
+              drawerTrackRaf = null;
+            }
+          };
+          drawerTrackRaf = window.requestAnimationFrame(step);
+        };
+
+        const drawerAttrObserver = new MutationObserver(() => {
+          if (!targetEl.hidden && targetEl.classList.contains('is-open')) {
+            trackDrawerMotion();
+          } else {
+            scheduleRender();
+          }
+        });
+        drawerAttrObserver.observe(targetEl, { attributes: true, attributeFilter: ['hidden', 'class'] });
+
+        if ('ResizeObserver' in window) {
+          const ro = new ResizeObserver(scheduleRender);
+          ro.observe(targetEl);
+        }
+      } else {
+        window.addEventListener('scroll', scheduleRender, { passive: true });
+        window.addEventListener('resize', scheduleRender, { passive: true });
+        window.addEventListener('load', scheduleRender, { once: true });
+        window.addEventListener('portfolio-theme-change', scheduleRender);
+        window.addEventListener('portfolio-channel-change', scheduleRender);
+        window.addEventListener('portfolio-lang-change', scheduleRender);
+
+        if ('ResizeObserver' in window) {
+          const ro = new ResizeObserver(scheduleRender);
+          ro.observe(document.documentElement);
+          ro.observe(document.body);
+        }
+      }
+
+      scheduleRender();
+      return { update: scheduleRender, el: bar };
+    };
+
+    createHelixScrollbar({ mode: 'page' });
+    if (drawer) {
+      createHelixScrollbar({ mode: 'drawer', targetEl: drawer });
+    }
   };
 
   if (document.readyState === 'loading') {
