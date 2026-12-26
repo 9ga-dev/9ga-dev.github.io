@@ -5923,6 +5923,111 @@
     if (drawer) {
       createHelixScrollbar({ mode: 'drawer', targetEl: drawer });
     }
+
+    // =========================================================================
+    // 蛍光モード（ダーク）限定：励起光カーソル追従スポットライト（慣性補間＆自動スリープ）
+    // =========================================================================
+    if (fineHoverQuery.matches) {
+      const glowEl = document.createElement('div');
+      glowEl.className = 'cursor-excitation-glow';
+      glowEl.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(glowEl);
+
+      let hasCursor = false;
+      let targetX = window.innerWidth * 0.5;
+      let targetY = window.innerHeight * 0.5;
+      let curX = targetX;
+      let curY = targetY;
+      let glowRafId = null;
+
+      const isGlowAllowed = () =>
+        !isReducedMotion() && fineHoverQuery.matches && getCurrentTheme() === 'dark';
+
+      const stopGlowLoop = () => {
+        if (glowRafId !== null) {
+          window.cancelAnimationFrame(glowRafId);
+          glowRafId = null;
+        }
+      };
+
+      const hideGlow = () => {
+        glowEl.classList.remove('is-visible');
+        stopGlowLoop();
+      };
+
+      const stepGlow = () => {
+        glowRafId = null;
+        if (!isGlowAllowed() || !hasCursor) {
+          hideGlow();
+          return;
+        }
+
+        curX += (targetX - curX) * 0.16;
+        curY += (targetY - curY) * 0.16;
+
+        const dx = targetX - curX;
+        const dy = targetY - curY;
+        if (Math.hypot(dx, dy) < 0.35) {
+          curX = targetX;
+          curY = targetY;
+        }
+
+        glowEl.style.setProperty('--cursor-x', `${curX.toFixed(1)}px`);
+        glowEl.style.setProperty('--cursor-y', `${curY.toFixed(1)}px`);
+
+        if (Math.hypot(targetX - curX, targetY - curY) >= 0.35) {
+          glowRafId = window.requestAnimationFrame(stepGlow);
+        }
+      };
+
+      const startGlowLoop = () => {
+        if (glowRafId === null) {
+          glowRafId = window.requestAnimationFrame(stepGlow);
+        }
+      };
+
+      window.addEventListener(
+        'pointermove',
+        (event) => {
+          if (event.pointerType === 'touch') return;
+          targetX = event.clientX;
+          targetY = event.clientY;
+          if (!isGlowAllowed()) {
+            hideGlow();
+            return;
+          }
+          if (!hasCursor) {
+            hasCursor = true;
+            curX = targetX;
+            curY = targetY;
+            glowEl.style.setProperty('--cursor-x', `${curX.toFixed(1)}px`);
+            glowEl.style.setProperty('--cursor-y', `${curY.toFixed(1)}px`);
+          }
+          glowEl.classList.add('is-visible');
+          startGlowLoop();
+        },
+        { passive: true }
+      );
+
+      document.documentElement.addEventListener('mouseleave', () => {
+        hasCursor = false;
+        hideGlow();
+      });
+
+      window.addEventListener('blur', () => {
+        hasCursor = false;
+        hideGlow();
+      });
+
+      window.addEventListener('portfolio-theme-change', () => {
+        if (!isGlowAllowed()) {
+          hideGlow();
+        } else if (hasCursor) {
+          glowEl.classList.add('is-visible');
+          startGlowLoop();
+        }
+      });
+    }
   };
 
   if (document.readyState === 'loading') {

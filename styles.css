@@ -6513,3 +6513,43 @@ body.is-helix-dragging {
     display: none !important;
   }
 }
+
+
+/* ==========================================================================
+   蛍光モード（ダーク）限定：カーソル追従スポットライト（励起光グロー）
+   - PC（hover: hover & pointer: fine）かつ ダークモード時のみ表示
+   - 光学モード（ライト）および prefers-reduced-motion: reduce 時は完全非表示
+   ========================================================================== */
+.cursor-excitation-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  --cursor-x: 50vw;
+  --cursor-y: 50vh;
+  background: radial-gradient(
+    440px circle at var(--cursor-x) var(--cursor-y),
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(var(--fluo-rgb, 52, 211, 153), 0.095) 26%,
+    rgba(var(--fluo-secondary-rgb, 45, 212, 191), 0.042) 52%,
+    transparent 74%
+  );
+  transition: opacity 0.42s ease;
+  will-change: opacity;
+  view-transition-name: none;
+}
+
+[data-theme="dark"] .cursor-excitation-glow.is-visible {
+  opacity: 1;
+}
+
+[data-theme="light"] .cursor-excitation-glow {
+  opacity: 0 !important;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-excitation-glow {
+    display: none !important;
+  }
+}
